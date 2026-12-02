@@ -1660,6 +1660,12 @@ const Movimientos = () => {
 
           <div className="tabla-wrapper">
 
+            {/* Los filtros solo sirven si ya hay gastos guardados (las
+                filas nuevas se ven siempre) */}
+            {gastos.some(
+              (gasto) => !gasto.esNuevo
+            ) && (
+
             <div className="filtros-gastos">
 
               <input
@@ -1756,6 +1762,8 @@ const Movimientos = () => {
               )}
 
             </div>
+
+            )}
 
             <table className="tabla-gastos">
 
