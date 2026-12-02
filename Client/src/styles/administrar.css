@@ -114,9 +114,35 @@
   grid-template-columns: 1.4fr 1fr 1fr auto;
   gap: 10px;
 
-  align-items: center;
+  align-items: end;
 
   margin-bottom: 8px;
+}
+
+.form-regla-admin label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  min-width: 0;
+
+  color: var(--texto-suave);
+
+  font-size: 12px;
+}
+
+/* inputs y select del mismo alto, para que se vean parejos */
+.form-regla-admin .campo-input {
+  height: 48px;
+}
+
+.form-regla-admin > .boton-agregar {
+  height: 48px;
+}
+
+/* "Sin categoría" se ve como texto de ejemplo, no como dato cargado */
+.campo-input.sin-valor {
+  color: var(--texto-tenue);
 }
 
 .form-regla-admin .admin-error-fila {
@@ -163,13 +189,13 @@
   list-style: none;
 }
 
-.admin-lista li {
+.admin-lista > li {
   padding: 10px 0;
 
   border-top: 1px solid var(--borde);
 }
 
-.admin-lista li:first-child {
+.admin-lista > li:first-child {
   border-top: none;
 }
 

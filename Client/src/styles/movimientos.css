@@ -1427,6 +1427,19 @@
   letter-spacing: 0;
 }
 
+/* sin fecha cargada: más tenue, para que no parezca un dato faltante */
+.campo-vencimiento.sin-fecha input {
+  border-style: dashed;
+
+  color: var(--texto-tenue);
+}
+
+.campo-vencimiento.sin-fecha input:focus {
+  border-style: solid;
+
+  color: var(--texto);
+}
+
 @media (max-width: 700px) {
   .campo-vencimiento {
     display: flex;

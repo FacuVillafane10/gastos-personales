@@ -9,8 +9,10 @@
 
 .dashboard-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
 
   margin-bottom: 30px;
 }
@@ -42,8 +44,12 @@
 
 .usuario-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
+
+  min-width: 0;
 }
 
 .usuario-nombre {
@@ -59,8 +65,22 @@
   background: var(--superficie);
   color: var(--texto);
 
+  font-family: inherit;
   font-size: 14px;
   font-weight: 600;
+
+  cursor: pointer;
+}
+
+.usuario-nombre:hover,
+.usuario-nombre[aria-expanded="true"] {
+  border-color: var(--azul);
+}
+
+.usuario-nombre span {
+  color: var(--texto-tenue);
+
+  font-size: 11px;
 }
 
 .usuario-nombre::before {
@@ -115,29 +135,6 @@
   transform: scale(0.98);
 }
 
-.boton-cerrar-sesion {
-  padding: 9px 13px;
-
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-chico);
-
-  background: transparent;
-  color: var(--texto-suave);
-
-  font-size: 13px;
-  font-weight: 600;
-
-  cursor: pointer;
-}
-
-.boton-cerrar-sesion:hover {
-  border-color: rgba(255, 107, 122, 0.45);
-
-  background: var(--peligro-fondo);
-  color: var(--peligro);
-
-  transform: translateY(-1px);
-}
 
 
 /* =========================
@@ -364,21 +361,11 @@
     padding: 25px 15px;
   }
 
-  .dashboard-header {
-    align-items: flex-start;
-
-    gap: 20px;
-  }
-
   .usuario-header {
-    flex-direction: column;
-    align-items: flex-end;
-
     gap: 7px;
   }
 
   .usuario-nombre,
-  .boton-cerrar-sesion,
   .boton-cuenta {
     padding: 7px 10px;
 
@@ -399,18 +386,10 @@
 }
 
 @media (max-width: 430px) {
-  .dashboard-header {
-    flex-direction: column;
-  }
-
   .usuario-header {
     width: 100%;
 
-    flex-direction: row;
     justify-content: space-between;
-    align-items: center;
-
-    flex-wrap: wrap;
   }
 }
 
@@ -649,6 +628,16 @@
 }
 
 /* más específico que ".origen-total span" (la flecha) */
+.ahorros-card .origen-total .ahorros-etiqueta {
+  color: var(--texto-tenue);
+
+  font-family: var(--fuente);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .ahorros-card .origen-total .ahorros-usd {
   color: var(--texto-suave);
 

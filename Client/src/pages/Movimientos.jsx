@@ -35,6 +35,7 @@ import {
 import ConfirmarSalida from "../components/ConfirmarSalida";
 import CampoImporte from "../components/CampoImporte";
 import ImportarResumen from "../components/ImportarResumen";
+import MenuAcciones from "../components/MenuAcciones";
 import { useAvisoAlCerrar } from "../hooks/useAvisoAlCerrar";
 
 const nombresMeses = [
@@ -1433,8 +1434,18 @@ const Movimientos = () => {
 
           </span>
 
-          <label className="campo-vencimiento">
-            <span>Vence</span>
+          <label
+            className={
+              vencimiento
+                ? "campo-vencimiento"
+                : "campo-vencimiento sin-fecha"
+            }
+          >
+            <span>
+              {vencimiento
+                ? "Vence"
+                : "Vence (opcional)"}
+            </span>
 
             <input
               type="date"
@@ -1545,57 +1556,41 @@ const Movimientos = () => {
 
           <div className="acciones-header">
 
-            <button
-              type="button"
-              className="boton-secundario"
-              onClick={
-                abrirModalCategoria
-              }
-            >
-              + Categoría
-            </button>
-
-            <button
-              type="button"
-              className="boton-secundario"
-              onClick={
-                abrirModalCopia
-              }
-            >
-              Copiar de otro mes
-            </button>
-
-            <button
-              type="button"
-              className="boton-secundario"
-              onClick={() =>
-                setModalImportar(true)
-              }
-            >
-              Importar resumen PDF
-            </button>
-
-            {gastos.some(
-              (gasto) =>
-                Number(gasto.cuotaActual) <
-                Number(gasto.cuotasTotales)
-            ) && (
-
-              <button
-                type="button"
-                className="boton-secundario"
-                onClick={
-                  handleCuotasSiguientes
-                }
-                disabled={cargandoCuotas}
-                title="Carga en los meses siguientes las cuotas que faltan de los gastos en cuotas de este mes"
-              >
-                {cargandoCuotas
+            <MenuAcciones
+              etiqueta={
+                cargandoCuotas
                   ? "Cargando..."
-                  : "Cargar cuotas siguientes"}
-              </button>
-
-            )}
+                  : "Más ▾"
+              }
+              ariaLabel="Más acciones"
+              alinear="izquierda"
+              opciones={[
+                {
+                  texto: "Importar resumen PDF",
+                  onClick: () =>
+                    setModalImportar(true),
+                },
+                {
+                  texto: "Copiar de otro mes",
+                  onClick: abrirModalCopia,
+                },
+                gastos.some(
+                  (gasto) =>
+                    Number(gasto.cuotaActual) <
+                    Number(gasto.cuotasTotales)
+                ) && {
+                  texto: cargandoCuotas
+                    ? "Cargando cuotas..."
+                    : "Cargar cuotas siguientes",
+                  onClick: handleCuotasSiguientes,
+                  disabled: cargandoCuotas,
+                },
+                {
+                  texto: "+ Categoría",
+                  onClick: abrirModalCategoria,
+                },
+              ]}
+            />
 
             <button
               type="button"

@@ -24,6 +24,7 @@ import {
 
 import CuotasPendientes from "../components/CuotasPendientes";
 import GastoRapido from "../components/GastoRapido";
+import MenuAcciones from "../components/MenuAcciones";
 import { formatearMonto } from "../utils/moneda";
 import {
   textoVencimiento,
@@ -470,8 +471,8 @@ const handleCerrarSesion = async () => {
 
   const textoAhorroMes =
     movimientosAhorroMes.length > 0
-      ? `Este mes: ${movimientosAhorroMes.join(" · ")} · Total al cierre:`
-      : "Sin movimientos este mes · Total al cierre:";
+      ? `Este mes: ${movimientosAhorroMes.join(" · ")}`
+      : "Sin movimientos este mes";
 
   // Gastos ya pagados y lo que falta pagar del mes
   const totalPagado =
@@ -582,12 +583,6 @@ const handleCerrarSesion = async () => {
 
   <div className="usuario-header">
 
-    {usuario && (
-      <span className="usuario-nombre">
-        {usuario.nombre}
-      </span>
-    )}
-
     <Link
       to={`/administrar?anio=${anio}&mes=${mes}`}
       className="boton-cuenta"
@@ -595,20 +590,27 @@ const handleCerrarSesion = async () => {
       Orígenes y categorías
     </Link>
 
-    <Link
-      to="/cambiar-password"
-      className="boton-cuenta"
-    >
-      🔐 Cambiar contraseña
-    </Link>
-
-    <button
-      type="button"
-      className="boton-cerrar-sesion"
-      onClick={handleCerrarSesion}
-    >
-      Cerrar sesión
-    </button>
+    <MenuAcciones
+      className="usuario-nombre"
+      etiqueta={
+        <>
+          {usuario?.nombre || "Mi cuenta"}
+          <span aria-hidden="true">▾</span>
+        </>
+      }
+      ariaLabel="Opciones de la cuenta"
+      opciones={[
+        {
+          texto: "🔐 Cambiar contraseña",
+          to: "/cambiar-password",
+        },
+        {
+          texto: "Cerrar sesión",
+          onClick: handleCerrarSesion,
+          peligro: true,
+        },
+      ]}
+    />
 
   </div>
 
@@ -1091,6 +1093,10 @@ const handleCerrarSesion = async () => {
             <div className="origen-total">
 
               <strong className="ahorros-totales-card">
+                <small className="ahorros-etiqueta">
+                  Total ahorrado
+                </small>
+
                 {formatearDinero(
                   acumuladoAhorro.ARS
                 )}

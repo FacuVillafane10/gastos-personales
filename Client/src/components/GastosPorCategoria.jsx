@@ -39,19 +39,28 @@ const GastosPorCategoria = ({
   let comparacion = null;
 
   if (mesAnterior && mesAnterior.total > 0) {
+    const diferencia =
+      totalGeneral - mesAnterior.total;
+
     const variacion =
-      ((totalGeneral - mesAnterior.total) /
-        mesAnterior.total) *
-      100;
+      (diferencia / mesAnterior.total) * 100;
 
     const redondeada = Math.round(
       Math.abs(variacion)
     );
 
-    if (redondeada === 0) {
+    if (Math.round(diferencia) === 0) {
       comparacion = {
         tipo: "igual",
         texto: `Igual que ${nombreMesAnterior}`,
+      };
+    } else if (redondeada === 0) {
+      // menos de 0,5 %: se muestra la diferencia en pesos
+      comparacion = {
+        tipo: "igual",
+        texto: `Casi igual que ${nombreMesAnterior} (${
+          diferencia > 0 ? "+" : "−"
+        }${formatearDinero(Math.abs(diferencia))})`,
       };
     } else if (variacion > 0) {
       comparacion = {
@@ -102,6 +111,8 @@ const GastosPorCategoria = ({
             {comparacion.texto}
 
             <small>
+              {nombreMesAnterior.charAt(0).toUpperCase()}
+              {nombreMesAnterior.slice(1)}:{" "}
               {formatearDinero(
                 mesAnterior.total
               )}

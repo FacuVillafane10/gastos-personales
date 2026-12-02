@@ -12,6 +12,9 @@ import {
 import "../styles/administrar.css";
 
 import CampoImporte from "../components/CampoImporte";
+import MenuAcciones, {
+  IconoPuntos,
+} from "../components/MenuAcciones";
 
 import { formatearMonto } from "../utils/moneda";
 
@@ -249,29 +252,24 @@ const ListaEditable = ({
                     {item.nombre}
                   </span>
 
-                  <div className="admin-botones">
-
-                    <button
-                      type="button"
-                      className="boton-secundario"
-                      onClick={() =>
-                        empezarEdicion(item)
-                      }
-                    >
-                      Renombrar
-                    </button>
-
-                    <button
-                      type="button"
-                      className="boton-secundario boton-eliminar-item"
-                      onClick={() =>
-                        onPedirEliminar(item)
-                      }
-                    >
-                      Eliminar
-                    </button>
-
-                  </div>
+                  <MenuAcciones
+                    className="boton-secundario boton-menu-fila"
+                    etiqueta={<IconoPuntos />}
+                    ariaLabel={`Acciones de ${item.nombre}`}
+                    opciones={[
+                      {
+                        texto: "Renombrar",
+                        onClick: () =>
+                          empezarEdicion(item),
+                      },
+                      {
+                        texto: "Eliminar",
+                        onClick: () =>
+                          onPedirEliminar(item),
+                        peligro: true,
+                      },
+                    ]}
+                  />
 
                 </div>
 
@@ -329,50 +327,64 @@ const FormRegla = ({
   return (
     <form className="form-regla-admin" onSubmit={enviar}>
 
-      <input
-        type="text"
-        className="campo-input"
-        maxLength={100}
-        placeholder="Si empieza con… (ej: TRIUNFO SEG. 402-094)"
-        aria-label="Texto del banco"
-        value={regla.patron}
-        onChange={(event) =>
-          setRegla({ ...regla, patron: event.target.value })
-        }
-      />
+      <label>
+        <span>Si empieza con</span>
 
-      <input
-        type="text"
-        className="campo-input"
-        maxLength={255}
-        placeholder="Llamarlo (ej: Seguro auto)"
-        aria-label="Nombre"
-        value={regla.nombre}
-        onChange={(event) =>
-          setRegla({ ...regla, nombre: event.target.value })
-        }
-      />
+        <input
+          type="text"
+          className="campo-input"
+          maxLength={100}
+          placeholder="Ej: TRIUNFO SEG. 402-094"
+          value={regla.patron}
+          onChange={(event) =>
+            setRegla({ ...regla, patron: event.target.value })
+          }
+        />
+      </label>
 
-      <select
-        className="campo-input"
-        aria-label="Categoría"
-        value={regla.categoriaId}
-        onChange={(event) =>
-          setRegla({ ...regla, categoriaId: event.target.value })
-        }
-      >
-        <option value="">Sin categoría</option>
+      <label>
+        <span>Llamarlo</span>
 
-        {categorias.map((categoria) => (
-          <option key={categoria.id} value={categoria.id}>
-            {categoria.nombre}
-          </option>
-        ))}
-      </select>
+        <input
+          type="text"
+          className="campo-input"
+          maxLength={255}
+          placeholder="Ej: Seguro auto"
+          value={regla.nombre}
+          onChange={(event) =>
+            setRegla({ ...regla, nombre: event.target.value })
+          }
+        />
+      </label>
 
-      <div className="admin-botones">
+      <label>
+        <span>Categoría</span>
 
-        {onCancelar && (
+        <select
+          className={
+            regla.categoriaId
+              ? "campo-input"
+              : "campo-input sin-valor"
+          }
+          value={regla.categoriaId}
+          onChange={(event) =>
+            setRegla({ ...regla, categoriaId: event.target.value })
+          }
+        >
+          <option value="">Sin categoría</option>
+
+          {categorias.map((categoria) => (
+            <option key={categoria.id} value={categoria.id}>
+              {categoria.nombre}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {onCancelar ? (
+
+        <div className="admin-botones">
+
           <button
             type="button"
             className="boton-cancelar"
@@ -381,17 +393,28 @@ const FormRegla = ({
           >
             Cancelar
           </button>
-        )}
+
+          <button
+            type="submit"
+            className="boton-guardar"
+            disabled={guardando}
+          >
+            {guardando ? "Guardando..." : textoBoton}
+          </button>
+
+        </div>
+
+      ) : (
 
         <button
           type="submit"
-          className={onCancelar ? "boton-guardar" : "boton-agregar"}
+          className="boton-agregar"
           disabled={guardando}
         >
-          {guardando ? "Guardando..." : textoBoton}
+          {guardando ? "Agregando..." : textoBoton}
         </button>
 
-      </div>
+      )}
 
       {error && (
         <p className="modal-error admin-error-fila">
@@ -403,8 +426,6 @@ const FormRegla = ({
   );
 };
 
-// "Si la descripción del banco empieza con ... → nombre y categoría".
-// Se aplican al importar resúmenes.
 // Gastos que se cargan solos cada mes. Se marcan desde Movimientos
 // ("Fijo"); acá se edita el importe/día, se pausan o se borran.
 const SeccionFijos = ({ fijos, onCambio }) => {
@@ -454,9 +475,10 @@ const SeccionFijos = ({ fijos, onCambio }) => {
 
         <p>
           Se cargan solos en cada mes al abrirlo, con el importe del
-          último mes. Para agregar uno, tocá “Fijo” en el gasto desde
-          Movimientos. Si lo eliminás deja de repetirse, pero los gastos
-          ya cargados quedan.
+          último mes. Para agregar uno, abrí el origen y tocá “Fijo” en
+          la fila del gasto (en el celular, tocá la fila primero). Los
+          gastos en cuotas no pueden ser fijos. Si lo eliminás deja de
+          repetirse, pero los gastos ya cargados quedan.
         </p>
 
       </div>
@@ -614,46 +636,45 @@ const SeccionFijos = ({ fijos, onCambio }) => {
 
                     ) : (
 
-                      <>
-                        <button
-                          type="button"
-                          className="boton-secundario"
-                          onClick={() => {
-                            setBorrandoId(null);
-                            setEditando({
-                              id: fijo.id,
-                              descripcion: fijo.descripcion,
-                              monto: fijo.monto,
-                              dia: fijo.dia,
-                            });
-                          }}
-                        >
-                          Editar
-                        </button>
-
-                        <button
-                          type="button"
-                          className="boton-secundario"
-                          disabled={ocupadoId === fijo.id}
-                          onClick={() =>
-                            ejecutar(fijo.id, () =>
-                              actualizarGastoFijo(fijo.id, {
-                                activo: !fijo.activo,
-                              })
-                            )
-                          }
-                        >
-                          {fijo.activo ? "Pausar" : "Reanudar"}
-                        </button>
-
-                        <button
-                          type="button"
-                          className="boton-secundario boton-eliminar-item"
-                          onClick={() => setBorrandoId(fijo.id)}
-                        >
-                          Eliminar
-                        </button>
-                      </>
+                      <MenuAcciones
+                        className="boton-secundario boton-menu-fila"
+                        etiqueta={
+                          ocupadoId === fijo.id ? "…" : <IconoPuntos />
+                        }
+                        ariaLabel={`Acciones de ${fijo.descripcion}`}
+                        opciones={[
+                          {
+                            texto: "Editar",
+                            onClick: () => {
+                              setBorrandoId(null);
+                              setEditando({
+                                id: fijo.id,
+                                descripcion: fijo.descripcion,
+                                monto: fijo.monto,
+                                dia: fijo.dia,
+                              });
+                            },
+                          },
+                          {
+                            texto: fijo.activo
+                              ? "Pausar"
+                              : "Reanudar",
+                            disabled: ocupadoId === fijo.id,
+                            onClick: () =>
+                              ejecutar(fijo.id, () =>
+                                actualizarGastoFijo(fijo.id, {
+                                  activo: !fijo.activo,
+                                })
+                              ),
+                          },
+                          {
+                            texto: "Eliminar",
+                            peligro: true,
+                            onClick: () =>
+                              setBorrandoId(fijo.id),
+                          },
+                        ]}
+                      />
 
                     )}
 
@@ -675,6 +696,8 @@ const SeccionFijos = ({ fijos, onCambio }) => {
   );
 };
 
+// "Si la descripción del banco empieza con ... → nombre y categoría".
+// Se aplican al importar resúmenes.
 const SeccionReglas = ({ reglas, categorias, onCambio }) => {
   const [editandoId, setEditandoId] = useState(null);
 
@@ -792,26 +815,26 @@ const SeccionReglas = ({ reglas, categorias, onCambio }) => {
 
                     ) : (
 
-                      <>
-                        <button
-                          type="button"
-                          className="boton-secundario"
-                          onClick={() => {
-                            setBorrandoId(null);
-                            setEditandoId(regla.id);
-                          }}
-                        >
-                          Editar
-                        </button>
-
-                        <button
-                          type="button"
-                          className="boton-secundario boton-eliminar-item"
-                          onClick={() => setBorrandoId(regla.id)}
-                        >
-                          Eliminar
-                        </button>
-                      </>
+                      <MenuAcciones
+                        className="boton-secundario boton-menu-fila"
+                        etiqueta={<IconoPuntos />}
+                        ariaLabel={`Acciones de la regla ${regla.patron}`}
+                        opciones={[
+                          {
+                            texto: "Editar",
+                            onClick: () => {
+                              setBorrandoId(null);
+                              setEditandoId(regla.id);
+                            },
+                          },
+                          {
+                            texto: "Eliminar",
+                            peligro: true,
+                            onClick: () =>
+                              setBorrandoId(regla.id),
+                          },
+                        ]}
+                      />
 
                     )}
 
