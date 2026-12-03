@@ -19,7 +19,7 @@ const ConfirmarSalida = ({
         <div>
 
           <span className="modal-label">
-            CAMBIOS SIN GUARDAR
+            Cambios sin guardar
           </span>
 
           <h2 id="tituloConfirmarSalida">

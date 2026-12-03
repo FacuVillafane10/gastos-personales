@@ -197,7 +197,7 @@ const GastoRapido = ({
           <div>
 
             <span className="modal-label">
-              GASTO RÁPIDO
+              Gasto rápido
             </span>
 
             <h2>

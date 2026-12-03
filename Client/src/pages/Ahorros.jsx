@@ -435,17 +435,13 @@ const Ahorros = () => {
         className="boton-volver"
         onClick={intentarVolver}
       >
-        ← Volver
+        ← Mis gastos
       </button>
 
 
       <header className="movimientos-header">
 
-        <div>
-
-          <p className="dashboard-label">
-            AHORROS
-          </p>
+        <div className="movimientos-titulo">
 
           <h1>Ahorros</h1>
 

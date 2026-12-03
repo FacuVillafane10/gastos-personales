@@ -12,12 +12,13 @@
 .ahorro-total-card {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 
   padding: 20px 22px;
 
   border: 1px solid var(--borde);
-  border-radius: 16px;
+  border-left: 4px solid var(--ahorro);
+  border-radius: 12px;
 
   background: var(--superficie);
 }
@@ -25,40 +26,41 @@
 .ahorro-moneda {
   color: var(--texto-suave);
 
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .ahorro-total-card strong {
-  font-family: var(--fuente-mono);
-  font-size: 28px;
-  letter-spacing: -0.03em;
+  color: var(--ahorro);
+
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .ahorro-total-card small {
-  color: var(--texto-tenue);
+  color: var(--texto-suave);
 
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .ahorro-mes {
   margin: 8px 0 0;
 
-  color: var(--verde);
+  color: var(--ahorro);
 
-  font-family: var(--fuente-mono);
-  font-size: 13px;
+  font-size: 15px;
+  font-weight: 700;
 }
 
+/* un retiro neto no es un error: va en tinta, sin rojo */
 .ahorro-mes-negativo {
-  color: var(--peligro);
+  color: var(--texto);
 }
 
 /* los retiros se marcan con una barra a la izquierda */
 .tabla-gastos tr.fila-retiro {
-  box-shadow: inset 3px 0 0 var(--peligro);
+  box-shadow: inset 3px 0 0 var(--texto-suave);
 }
 
 .ahorro-compra {
@@ -66,13 +68,12 @@
 
   color: var(--texto-suave);
 
-  font-family: var(--fuente-mono);
-  font-size: 12px;
+  font-size: 14px;
 }
 
-/* las compras de dólares se marcan en azul */
+/* las compras de dólares se marcan en azul (ahorro) */
 .tabla-gastos tr.fila-compra {
-  box-shadow: inset 3px 0 0 var(--azul);
+  box-shadow: inset 3px 0 0 var(--ahorro);
 }
 
 .sin-valor {
@@ -156,14 +157,21 @@
   }
 
   .tabla-gastos tr.fila-compra {
-    border-left: 3px solid var(--azul);
+    border-left: 3px solid var(--ahorro);
 
     box-shadow: none;
   }
 
   .tabla-gastos tr.fila-retiro {
-    border-left: 3px solid var(--peligro);
+    border-left: 3px solid var(--texto-suave);
 
     box-shadow: none;
+  }
+}
+
+/* que "ARS" y "USD" entren completos en la columna Moneda */
+@media (min-width: 701px) {
+  .tabla-ahorros td:nth-child(3) select {
+    min-width: 84px;
   }
 }

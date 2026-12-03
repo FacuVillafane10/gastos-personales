@@ -2,45 +2,83 @@
    TOKENS DE DISEÑO
 ========================= */
 
+/* Claro por defecto; el oscuro se activa solo si el teléfono
+   o la compu están en modo oscuro.
+   Cada color significa una sola cosa:
+   - verde (billete): lo disponible, lo que entra, lo pagado
+     y las acciones principales
+   - pendiente (ámbar): lo que falta pagar
+   - peligro (rojo): vencimientos cercanos y eliminar
+   - ahorro (azul tinta): ahorros y dólares */
+
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --bg: #05080c;
-  --bg-elevado: #0a1017;
-  --superficie: #0d151d;
-  --superficie-2: #121c27;
-  --borde: #1b2836;
-  --borde-fuerte: #2a3b4d;
+  --bg: #f3f5f2;
+  --bg-elevado: #ffffff;
+  --superficie: #fbfcfa;
+  --superficie-2: #e9ede9;
+  --borde: #d5dbd6;
+  --borde-fuerte: #b5bfb8;
 
-  --texto: #e8eef5;
-  --texto-suave: #9aa9b9;
-  --texto-tenue: #66768a;
+  --texto: #1c2421;
+  --texto-suave: #4e5b55;
+  --texto-tenue: #6b7771;
 
-  --verde: #22e58f;
-  --verde-oscuro: #12b571;
-  --azul: #3da5ff;
-  --azul-oscuro: #2b7de0;
+  --verde: #2f6b4f;
+  --pendiente: #94600f;
+  --peligro: #b3362f;
+  --ahorro: #3b5b8c;
+  --grafico: #5d6b64;
 
-  --peligro: #ff6b7a;
-  --peligro-fondo: rgba(255, 107, 122, 0.1);
-  --exito-fondo: rgba(34, 229, 143, 0.1);
-
-  --degradado: linear-gradient(
-    135deg,
-    var(--verde) 0%,
-    var(--azul) 100%
-  );
+  --sobre-acento: #ffffff;
+  --sombra-color: rgba(28, 36, 33, 0.1);
+  --velo: rgba(28, 36, 33, 0.38);
 
   --radio: 14px;
   --radio-chico: 10px;
 
   --fuente:
-    Inter, system-ui, -apple-system,
-    BlinkMacSystemFont, "Segoe UI", sans-serif;
+    "Atkinson Hyperlegible Next", system-ui,
+    -apple-system, "Segoe UI", sans-serif;
 
-  --fuente-mono:
-    "JetBrains Mono", "SF Mono", ui-monospace,
-    Consolas, monospace;
+  /* los montos usan la misma familia con cifras tabulares */
+  --fuente-mono: var(--fuente);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --bg: #141917;
+    --bg-elevado: #101412;
+    --superficie: #1b211e;
+    --superficie-2: #242b28;
+    --borde: #2c3531;
+    --borde-fuerte: #3f4a45;
+
+    --texto: #e6ece8;
+    --texto-suave: #a9b5af;
+    --texto-tenue: #85918b;
+
+    --verde: #6fc79a;
+    --pendiente: #e0a84a;
+    --peligro: #f07167;
+    --ahorro: #8faedc;
+    --grafico: #93a19a;
+
+    --sobre-acento: #0f1a14;
+    --sombra-color: rgba(0, 0, 0, 0.4);
+    --velo: rgba(0, 0, 0, 0.6);
+  }
+}
+
+:root {
+  --azul: var(--verde);
+
+  --peligro-fondo: color-mix(in srgb, var(--peligro) 10%, transparent);
+  --exito-fondo: color-mix(in srgb, var(--verde) 10%, transparent);
+
 }
 
 * {
@@ -58,6 +96,8 @@ body {
   min-height: 100dvh;
 
   font-family: var(--fuente);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
 
   background: var(--bg);
   color: var(--texto);
@@ -66,51 +106,11 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-/* Fondo fijo: iOS Safari ignora background-attachment: fixed,
-   por eso va en una capa propia con position: fixed. */
-body::before {
-  content: "";
-
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-
-  pointer-events: none;
-
-  background:
-    radial-gradient(
-      900px 500px at 8% -10%,
-      rgba(34, 229, 143, 0.1),
-      transparent 60%
-    ),
-    radial-gradient(
-      800px 500px at 100% 0%,
-      rgba(61, 165, 255, 0.1),
-      transparent 60%
-    ),
-    linear-gradient(
-      rgba(255, 255, 255, 0.025) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.025) 1px,
-      transparent 1px
-    ),
-    var(--bg);
-
-  background-size:
-    auto,
-    auto,
-    44px 44px,
-    44px 44px,
-    auto;
-}
-
 h1,
 h2,
 h3 {
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
 a {
@@ -118,7 +118,7 @@ a {
 }
 
 ::selection {
-  background: rgba(61, 165, 255, 0.35);
+  background: color-mix(in srgb, var(--verde) 35%, transparent);
 }
 
 ::-webkit-scrollbar {
@@ -165,14 +165,12 @@ a:focus-visible {
 .campo-label {
   display: block;
 
-  margin-bottom: 8px;
+  margin-bottom: 7px;
 
   color: var(--texto-suave);
 
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .campo-input {
@@ -208,10 +206,8 @@ a:focus-visible {
 .campo-input:focus {
   border-color: var(--azul);
 
-  background: var(--superficie);
-
   box-shadow:
-    0 0 0 3px rgba(61, 165, 255, 0.18);
+    0 0 0 3px color-mix(in srgb, var(--verde) 18%, transparent);
 }
 
 
@@ -264,30 +260,23 @@ a:focus-visible {
   border: none;
   border-radius: var(--radio-chico);
 
-  background: var(--degradado);
-  color: #04110b;
+  background: var(--verde);
+  color: var(--sobre-acento);
 
   font-size: 14px;
   font-weight: 700;
 
   cursor: pointer;
-
-  box-shadow:
-    0 6px 20px rgba(34, 229, 143, 0.18);
 }
 
 .boton-guardar:hover:not(:disabled),
 .boton-agregar:hover:not(:disabled) {
-  transform: translateY(-1px);
-
-  box-shadow:
-    0 10px 28px rgba(34, 229, 143, 0.28),
-    0 0 0 1px rgba(61, 165, 255, 0.35);
+  background: color-mix(in srgb, var(--verde) 86%, var(--texto));
 }
 
 .boton-guardar:active:not(:disabled),
 .boton-agregar:active:not(:disabled) {
-  transform: translateY(0);
+  transform: scale(0.98);
 }
 
 .boton-guardar:disabled,
@@ -317,9 +306,9 @@ a:focus-visible {
 
 .boton-secundario:hover:not(:disabled),
 .boton-cancelar:hover:not(:disabled) {
-  border-color: var(--azul);
+  border-color: var(--texto-suave);
 
-  background: rgba(61, 165, 255, 0.08);
+  background: var(--superficie-2);
 }
 
 .boton-secundario:disabled,
@@ -345,10 +334,7 @@ a:focus-visible {
 
   padding: 20px;
 
-  background: rgba(2, 5, 8, 0.72);
-
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: var(--velo);
 
   animation: aparecer 0.15s ease;
 }
@@ -362,16 +348,9 @@ a:focus-visible {
   border: 1px solid var(--borde-fuerte);
   border-radius: 18px;
 
-  background:
-    linear-gradient(
-      180deg,
-      var(--superficie-2),
-      var(--superficie)
-    );
+  background: var(--superficie);
 
-  box-shadow:
-    0 30px 80px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(61, 165, 255, 0.06);
+  box-shadow: 0 24px 60px var(--sombra-color);
 
   animation: subir 0.2s ease;
 }
@@ -392,11 +371,10 @@ a:focus-visible {
 }
 
 .modal-label {
-  color: var(--verde);
+  color: var(--texto-suave);
 
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .modal-cerrar {
@@ -426,7 +404,7 @@ a:focus-visible {
 
   padding: 10px 12px;
 
-  border: 1px solid rgba(255, 107, 122, 0.3);
+  border: 1px solid color-mix(in srgb, var(--peligro) 30%, transparent);
   border-radius: 9px;
 
   background: var(--peligro-fondo);
@@ -540,7 +518,7 @@ a:focus-visible {
 
   color: var(--texto-suave);
 
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -596,7 +574,7 @@ a:focus-visible {
 ========================= */
 
 .boton-descartar:hover:not(:disabled) {
-  border-color: rgba(255, 107, 122, 0.55);
+  border-color: color-mix(in srgb, var(--peligro) 55%, transparent);
 
   background: var(--peligro-fondo);
   color: var(--peligro);
@@ -655,7 +633,7 @@ a:focus-visible {
 
   list-style: none;
 
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 14px 36px var(--sombra-color);
 }
 
 .menu-acciones-lista.izquierda {
@@ -688,7 +666,7 @@ a:focus-visible {
 
 .menu-acciones-item:hover:not(:disabled),
 .menu-acciones-item:focus-visible {
-  background: rgba(61, 165, 255, 0.1);
+  background: color-mix(in srgb, var(--verde) 10%, transparent);
 }
 
 .menu-acciones-item:disabled {
@@ -703,4 +681,99 @@ a:focus-visible {
 
 .menu-acciones-item.peligro:hover:not(:disabled) {
   background: var(--peligro-fondo);
+}
+
+
+/* =========================
+   BARRA DE REPARTO (el mes en una barra)
+========================= */
+
+.barra-reparto {
+  --tramo-pagado: var(--grafico);
+  --tramo-pendiente: var(--pendiente);
+  --tramo-ahorro: var(--ahorro);
+  --tramo-libre: var(--verde);
+}
+
+.barra-reparto-pista {
+  display: flex;
+  gap: 3px;
+
+  height: 16px;
+
+  overflow: hidden;
+
+  border-radius: 8px;
+}
+
+.barra-tramo {
+  flex-basis: 0;
+
+  min-width: 4px;
+}
+
+.barra-reparto-referencias {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  align-items: start;
+  gap: 14px 20px;
+
+  margin: 14px 0 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.barra-reparto-referencias li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+
+  padding-left: 12px;
+
+  border-left: 4px solid var(--color-tramo);
+}
+
+.barra-reparto-etiqueta {
+  color: var(--texto-suave);
+
+  font-size: 14px;
+}
+
+.barra-reparto-referencias b {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.barra-reparto-referencias small {
+  color: var(--texto-suave);
+
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.tramo-pagado {
+  --color-tramo: var(--tramo-pagado);
+}
+
+.tramo-pendiente {
+  --color-tramo: var(--tramo-pendiente);
+}
+
+.tramo-ahorro {
+  --color-tramo: var(--tramo-ahorro);
+}
+
+.tramo-libre {
+  --color-tramo: var(--tramo-libre);
+}
+
+.barra-tramo {
+  background: var(--color-tramo);
+}
+
+@media (max-width: 480px) {
+  .barra-reparto-referencias {
+    grid-template-columns: 1fr 1fr;
+  }
 }

@@ -115,8 +115,8 @@ const CambiarPassword = () => {
 
         <div className="login-header">
 
-          <p className="dashboard-label">
-            MI CUENTA
+          <p className="marca-app">
+            Control de Gastos
           </p>
 
           <h1>

@@ -3,15 +3,7 @@
    (la tabla tiene 5 columnas en lugar de 7). */
 
 .total-ingresos strong {
-  background: linear-gradient(
-    135deg,
-    var(--verde),
-    #7af0b8
-  );
-
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--verde);
 }
 
 @media (max-width: 700px) {

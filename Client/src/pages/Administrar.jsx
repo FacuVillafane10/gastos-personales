@@ -972,14 +972,10 @@ const Administrar = () => {
         className="boton-volver"
         onClick={volver}
       >
-        ← Volver
+        ← Mis gastos
       </button>
 
       <header className="admin-header">
-
-        <p className="dashboard-label">
-          CONFIGURACIÓN
-        </p>
 
         <h1>Orígenes, categorías y reglas</h1>
 
@@ -1067,8 +1063,8 @@ const Administrar = () => {
 
                 <span className="modal-label">
                   {aEliminar.tipo === "origen"
-                    ? "ELIMINAR ORIGEN"
-                    : "ELIMINAR CATEGORÍA"}
+                    ? "Eliminar origen"
+                    : "Eliminar categoría"}
                 </span>
 
                 <h2 id="tituloEliminar">

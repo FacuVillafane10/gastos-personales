@@ -4,71 +4,97 @@
 
   margin: 0 auto;
 
-  padding: 40px 20px;
+  padding: 32px 20px 48px;
 }
 
 .boton-volver {
-  padding: 0;
-
-  margin-bottom: 25px;
+  margin: 0 0 20px -8px;
+  padding: 6px 8px;
 
   border: none;
+  border-radius: 8px;
 
   background: transparent;
   color: var(--texto-suave);
 
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 
   cursor: pointer;
 }
 
 .boton-volver:hover {
-  color: var(--verde);
+  background: var(--superficie-2);
+  color: var(--texto);
 }
 
+/* nombre y mes | total y vencimiento | barra pagado/falta pagar */
 .movimientos-header {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
+  flex-direction: column;
+  gap: 20px;
 
-  margin-bottom: 30px;
+  margin-bottom: 32px;
+}
+
+.movimientos-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
 }
 
 .movimientos-header h1 {
-  margin: 5px 0;
+  margin: 0;
+
+  font-size: 34px;
+  font-weight: 800;
 }
 
 .movimientos-periodo {
-  color: var(--texto-suave);
+  display: inline-flex;
+  align-items: center;
+
+  color: var(--texto);
+
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.movimientos-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 48px;
 }
 
 .movimientos-total {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
 }
 
 .movimientos-total span {
   color: var(--texto-suave);
 
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .movimientos-total strong {
-  margin-top: 4px;
+  font-size: clamp(34px, 7vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
 
-  font-family: var(--fuente-mono);
-  font-size: 28px;
-  letter-spacing: -0.03em;
+.movimientos-vence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
 
-  background: var(--degradado);
-
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  padding-bottom: 6px;
 }
 
 
@@ -77,15 +103,12 @@
 ========================= */
 
 .grilla-container {
-  padding: 25px;
+  padding: 22px 24px 24px;
 
   border: 1px solid var(--borde);
-  border-radius: 18px;
+  border-radius: 14px;
 
   background: var(--superficie);
-
-  box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.35);
 }
 
 .grilla-header {
@@ -93,13 +116,14 @@
   justify-content: space-between;
   align-items: center;
 
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .grilla-header h2 {
   margin: 0;
 
-  font-size: 18px;
+  font-size: 20px;
+  font-weight: 700;
 }
 
 .acciones-header {
@@ -128,16 +152,12 @@
 
   border-bottom: 1px solid var(--borde-fuerte);
 
-  color: var(--texto-tenue);
+  color: var(--texto-suave);
 
   text-align: left;
 
-  font-size: 11px;
-  font-weight: 700;
-
-  text-transform: uppercase;
-
-  letter-spacing: 0.1em;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .tabla-gastos td {
@@ -147,7 +167,7 @@
 }
 
 .tabla-gastos tbody tr:hover {
-  background: rgba(61, 165, 255, 0.04);
+  background: color-mix(in srgb, var(--superficie-2) 60%, transparent);
 }
 
 .tabla-gastos input,
@@ -163,14 +183,13 @@
   color: var(--texto);
 
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
 
   outline: none;
 }
 
-.tabla-gastos input[type="number"],
 .tabla-gastos input.campo-importe-tabla {
-  font-family: var(--fuente-mono);
+  font-weight: 700;
 }
 
 .tabla-gastos select {
@@ -194,7 +213,7 @@
   background: var(--bg-elevado);
 
   box-shadow:
-    0 0 0 3px rgba(61, 165, 255, 0.15);
+    0 0 0 3px color-mix(in srgb, var(--verde) 15%, transparent);
 }
 
 .tabla-gastos input::placeholder {
@@ -202,7 +221,7 @@
 }
 
 .fila-modificada {
-  background: rgba(34, 229, 143, 0.05);
+  background: color-mix(in srgb, var(--verde) 5%, transparent);
 }
 
 
@@ -283,19 +302,20 @@
 ========================= */
 
 @media (max-width: 700px) {
-  .movimientos-header {
-    align-items: flex-start;
-    flex-direction: column;
-
-    gap: 20px;
+  .movimientos-page {
+    padding: 20px 16px 40px;
   }
 
-  .movimientos-total {
-    align-items: flex-start;
+  .movimientos-header {
+    gap: 16px;
+  }
+
+  .movimientos-header h1 {
+    font-size: 28px;
   }
 
   .grilla-container {
-    padding: 18px;
+    padding: 16px;
   }
 }
 
@@ -341,9 +361,9 @@
   }
 
   .tabla-gastos tr.fila-modificada {
-    border-color: rgba(34, 229, 143, 0.45);
+    border-color: color-mix(in srgb, var(--verde) 45%, transparent);
 
-    background: rgba(34, 229, 143, 0.05);
+    background: color-mix(in srgb, var(--verde) 5%, transparent);
   }
 
   .tabla-gastos tbody tr:hover {
@@ -351,7 +371,7 @@
   }
 
   .tabla-gastos tr.fila-modificada:hover {
-    background: rgba(34, 229, 143, 0.05);
+    background: color-mix(in srgb, var(--verde) 5%, transparent);
   }
 
   .tabla-gastos td {
@@ -372,10 +392,8 @@
 
     color: var(--texto-tenue);
 
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
   }
 
   /* orden: fecha | importe, luego el resto a ancho completo */
@@ -471,54 +489,37 @@
    CUOTAS FINALIZADAS (ej. 3/3)
 ========================= */
 
+/* Última cuota: se marca con la etiqueta "Final" en tinta, sin
+   usar el ámbar (que significa "falta pagar"). */
 :root {
-  --finalizado: #f5b84a;
+  --finalizado: var(--texto);
 }
 
 .tabla-gastos tr.fila-finalizada {
-  background: rgba(245, 184, 74, 0.08);
-
   box-shadow: inset 3px 0 0 var(--finalizado);
-}
-
-.tabla-gastos tbody tr.fila-finalizada:hover {
-  background: rgba(245, 184, 74, 0.12);
-}
-
-.tabla-gastos tr.fila-finalizada td:nth-child(5) input {
-  color: var(--finalizado);
 }
 
 .etiqueta-finalizada {
   margin-left: 6px;
 
-  padding: 3px 7px;
+  padding: 2px 8px;
 
-  border: 1px solid rgba(245, 184, 74, 0.45);
   border-radius: 999px;
 
-  background: rgba(245, 184, 74, 0.12);
-  color: var(--finalizado) !important;
+  background: var(--texto);
+  color: var(--superficie) !important;
 
-  font-size: 10px !important;
+  font-size: 11px !important;
   font-weight: 700 !important;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 
   white-space: nowrap;
 }
 
 @media (max-width: 700px) {
   .tabla-gastos tr.fila-finalizada {
-    border-color: rgba(245, 184, 74, 0.5);
-
-    background: rgba(245, 184, 74, 0.07);
+    border-color: var(--texto-suave);
 
     box-shadow: none;
-  }
-
-  .tabla-gastos tr.fila-finalizada:hover {
-    background: rgba(245, 184, 74, 0.07);
   }
 }
 
@@ -544,17 +545,17 @@
 
   padding: 10px 12px;
 
-  border: 1px solid rgba(245, 184, 74, 0.35);
+  border: 1px solid color-mix(in srgb, var(--pendiente) 35%, transparent);
   border-radius: 9px;
 
-  background: rgba(245, 184, 74, 0.08);
-  color: #f5b84a;
+  background: color-mix(in srgb, var(--pendiente) 8%, transparent);
+  color: var(--pendiente);
 
   font-size: 13px;
 }
 
 .importar-control.ok {
-  border-color: rgba(34, 229, 143, 0.3);
+  border-color: color-mix(in srgb, var(--verde) 30%, transparent);
 
   background: var(--exito-fondo);
   color: var(--verde);
@@ -646,10 +647,8 @@
 
   text-align: left;
 
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 
   white-space: nowrap;
 }
@@ -731,14 +730,12 @@
 
   color: var(--texto-suave);
 
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .importar-tipo.tipo-dolares {
-  border-color: rgba(61, 165, 255, 0.4);
+  border-color: color-mix(in srgb, var(--verde) 40%, transparent);
 
   color: var(--azul);
 }
@@ -762,7 +759,7 @@
   color: var(--azul);
 
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 
   cursor: pointer;
@@ -825,16 +822,16 @@
 .importar-tipo.tipo-cargado {
   margin-right: 6px;
 
-  border-color: rgba(245, 184, 74, 0.45);
+  border-color: color-mix(in srgb, var(--pendiente) 45%, transparent);
 
-  color: #f5b84a;
+  color: var(--pendiente);
 
   text-transform: none;
   letter-spacing: 0;
 }
 
 .importar-tipo.tipo-credito {
-  border-color: rgba(34, 229, 143, 0.35);
+  border-color: color-mix(in srgb, var(--verde) 35%, transparent);
 
   color: var(--verde);
 }
@@ -844,7 +841,7 @@
 
   padding: 10px 12px;
 
-  border: 1px solid rgba(255, 107, 122, 0.3);
+  border: 1px solid color-mix(in srgb, var(--peligro) 30%, transparent);
   border-radius: 9px;
 
   background: var(--peligro-fondo);
@@ -1023,23 +1020,24 @@
   color: var(--texto-tenue);
 
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 
   cursor: pointer;
 }
 
 .boton-fijo:hover {
-  border-color: var(--azul);
+  border-color: var(--texto-suave);
 
-  color: var(--azul);
+  color: var(--texto);
 }
 
+/* "Fijo" activado: tinta, para no confundirse con "pagado" (verde) */
 .boton-fijo[aria-pressed="true"] {
-  border-color: var(--azul);
+  border-color: var(--texto);
 
-  background: rgba(61, 165, 255, 0.14);
-  color: var(--azul);
+  background: var(--texto);
+  color: var(--superficie);
 }
 
 @media (max-width: 700px) {
@@ -1132,7 +1130,7 @@
 .chip-filtro[aria-pressed="true"] {
   border-color: var(--azul);
 
-  background: rgba(61, 165, 255, 0.12);
+  background: color-mix(in srgb, var(--verde) 12%, transparent);
   color: var(--azul);
 }
 
@@ -1177,12 +1175,12 @@
 
   padding: 12px 14px;
 
-  border: 1px solid rgba(34, 229, 143, 0.4);
+  border: 1px solid color-mix(in srgb, var(--verde) 40%, transparent);
   border-radius: 14px;
 
   background: var(--superficie-2);
 
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 12px 40px var(--sombra-color);
 }
 
 .barra-cambios-texto {
@@ -1369,34 +1367,26 @@
 
 .movimientos-pagos {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: flex-end;
-  gap: 2px;
-
-  margin-top: 6px;
+  gap: 14px 28px;
 }
 
-.movimientos-pagos small {
-  font-family: var(--fuente-mono);
-  font-size: 13px;
-}
-
-.monto-pagado {
-  color: var(--verde);
-}
-
-.monto-pendiente {
-  color: #f5b84a;
+.movimientos-pagos .barra-origen {
+  flex: 1 1 380px;
+  max-width: 640px;
 }
 
 .aviso-vencimiento {
   color: var(--texto-suave);
+
+  font-size: 15px;
 }
 
 .aviso-vencimiento.urgente {
   color: var(--peligro);
 
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .campo-vencimiento {
@@ -1404,26 +1394,23 @@
   align-items: center;
   gap: 8px;
 
-  margin-left: 12px;
+  color: var(--texto-suave);
 
-  color: var(--texto-tenue);
-
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .campo-vencimiento input {
-  padding: 4px 8px;
+  padding: 7px 10px;
 
-  border: 1px solid var(--borde);
+  border: 1px solid var(--borde-fuerte);
   border-radius: 8px;
 
   background: var(--bg-elevado);
   color: var(--texto);
 
   font-family: inherit;
-  font-size: 13px;
+  font-size: 15px;
   letter-spacing: 0;
 }
 
@@ -1441,12 +1428,6 @@
 }
 
 @media (max-width: 700px) {
-  .campo-vencimiento {
-    display: flex;
-
-    margin: 10px 0 0;
-  }
-
   .campo-vencimiento input {
     font-size: 16px;
   }
@@ -1457,26 +1438,23 @@
   align-items: center;
   gap: 6px;
 
-  margin-top: 8px;
-  padding: 6px 12px;
+  padding: 9px 14px;
 
-  border: 1px solid rgba(34, 229, 143, 0.45);
-  border-radius: 999px;
+  border: 1px solid var(--verde);
+  border-radius: var(--radio-chico);
 
-  background: var(--exito-fondo);
+  background: transparent;
   color: var(--verde);
 
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
 
   cursor: pointer;
 }
 
 .boton-marcar-todos:hover {
-  border-color: var(--verde);
-
-  background: rgba(34, 229, 143, 0.18);
+  background: var(--exito-fondo);
 }
 
 /* "Desmarcar todos": menos llamativo */
@@ -1525,14 +1503,14 @@
 .boton-pagado:hover {
   border-color: var(--verde);
 
-  color: rgba(34, 229, 143, 0.5);
+  color: color-mix(in srgb, var(--verde) 50%, transparent);
 }
 
 .boton-pagado[aria-pressed="true"] {
   border-color: var(--verde);
 
   background: var(--verde);
-  color: var(--bg);
+  color: var(--sobre-acento);
 }
 
 /* el texto solo se ve en la tarjeta del celular */
@@ -1541,10 +1519,6 @@
 }
 
 @media (max-width: 700px) {
-  .movimientos-pagos {
-    align-items: flex-start;
-  }
-
   .boton-pagado {
     height: 30px;
 
@@ -1563,6 +1537,50 @@
   }
 
   .boton-pagado[aria-pressed="true"] {
-    color: var(--bg);
+    color: var(--sobre-acento);
+  }
+}
+
+
+/* =========================
+   ANCHOS DE COLUMNA (escritorio)
+   Fecha | Descripción | Categoría | Cuotas | Importe | Observaciones
+   | Pagado | acciones. Observaciones casi siempre está vacía, así que
+   cede lugar a Descripción y Categoría.
+========================= */
+
+@media (min-width: 701px) {
+  /* si no entra, la tabla se desplaza dentro de su recuadro */
+  .tabla-movimientos {
+    min-width: 1010px;
+
+    table-layout: fixed;
+  }
+
+  .tabla-movimientos th:nth-child(1) { width: 150px; }
+  .tabla-movimientos th:nth-child(2) { width: auto; }
+  .tabla-movimientos th:nth-child(3) { width: 170px; }
+  .tabla-movimientos th:nth-child(4) { width: 160px; }
+  .tabla-movimientos th:nth-child(5) { width: 120px; }
+  .tabla-movimientos th:nth-child(6) { width: 14%; }
+  .tabla-movimientos th:nth-child(7) { width: 70px; }
+  .tabla-movimientos th:nth-child(8) { width: 92px; }
+
+  .tabla-movimientos select {
+    text-overflow: ellipsis;
+  }
+
+  /* las cuotas y la etiqueta "Final" entran en su columna */
+  .tabla-movimientos .campo-cuotas {
+    min-width: 0;
+  }
+}
+
+/* en el celular, los botones del encabezado de la grilla van en su
+   propia fila, alineados a la izquierda */
+@media (max-width: 700px) {
+  .grilla-header .acciones-header {
+    width: 100%;
+    justify-content: flex-start;
   }
 }

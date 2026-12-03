@@ -25,8 +25,11 @@ import {
 import CuotasPendientes from "../components/CuotasPendientes";
 import GastoRapido from "../components/GastoRapido";
 import MenuAcciones from "../components/MenuAcciones";
+import BarraReparto from "../components/BarraReparto";
 import { formatearMonto } from "../utils/moneda";
 import {
+  partesFecha,
+  textoDiasHasta,
   textoVencimiento,
   vencimientoUrgente,
 } from "../utils/fechas";
@@ -567,19 +570,11 @@ const handleCerrarSesion = async () => {
   return (
     <main className="dashboard">
 
-      {/* HEADER */}
-
 {/* HEADER */}
 
 <header className="dashboard-header">
 
-  <div>
-    <p className="dashboard-label">
-      CONTROL DE GASTOS
-    </p>
-
-    <h1>Mis gastos</h1>
-  </div>
+  <h1>Mis gastos</h1>
 
   <div className="usuario-header">
 
@@ -619,36 +614,35 @@ const handleCerrarSesion = async () => {
 
       {/* PERÍODO */}
 
-      <section className="periodo">
+      <div className="barra-periodo">
 
-        <button
-          type="button"
-          onClick={mesAnterior}
-          className="boton-periodo"
-        >
-          ‹
-        </button>
+        <section className="periodo">
 
-        <h2>
-          {nombresMeses[mes - 1]} {anio}
-        </h2>
+          <button
+            type="button"
+            onClick={mesAnterior}
+            className="boton-periodo"
+            aria-label="Mes anterior"
+          >
+            ‹
+          </button>
 
-        <button
-          type="button"
-          onClick={mesSiguiente}
-          className="boton-periodo"
-        >
-          ›
-        </button>
+          <h2>
+            {nombresMeses[mes - 1]} {anio}
+          </h2>
 
-      </section>
+          <button
+            type="button"
+            onClick={mesSiguiente}
+            className="boton-periodo"
+            aria-label="Mes siguiente"
+          >
+            ›
+          </button>
 
+        </section>
 
-      {/* GASTO RÁPIDO */}
-
-      {resumen && (
-        <>
-
+        {resumen && (
           <div className="acciones-rapidas">
 
             <button
@@ -662,6 +656,15 @@ const handleCerrarSesion = async () => {
             </button>
 
           </div>
+        )}
+
+      </div>
+
+
+      {/* GASTO RÁPIDO */}
+
+      {resumen && (
+        <>
 
           {/* En el celular, siempre a mano */}
           <button
@@ -713,109 +716,87 @@ const handleCerrarSesion = async () => {
 
           {/* TOTAL GENERAL */}
 
-          <section className="total-card">
+          <section
+            className={
+              balance < 0
+                ? "mes-balance negativo"
+                : "mes-balance"
+            }
+          >
 
-            <span>
-              Disponible del mes
-            </span>
+            <p className="mes-balance-titulo">
+              {balance < 0
+                ? "Te pasaste por"
+                : "Te quedan"}
+            </p>
 
-            <strong
-              className={
-                balance < 0
-                  ? "balance-negativo"
-                  : ""
-              }
-            >
-              {formatearDinero(balance)}
+            <strong className="mes-balance-monto">
+              {formatearDinero(Math.abs(balance))}
             </strong>
 
-            <div className="balance-detalle">
-
-              <div>
-
-                <small>
-                  Ingresos
-                </small>
-
-                <b className="monto-ingresos">
-                  {formatearDinero(
+            <p className="mes-balance-base">
+              {balance < 0 && totalIngresos <= 0
+                ? `Todavía no cargaste ingresos y entre gastos y ahorro salieron ${formatearDinero(
+                    -balance
+                  )}`
+                : balance < 0
+                ? `Entraron ${formatearDinero(
                     totalIngresos
-                  )}
-                </b>
+                  )} y entre gastos y ahorro salieron ${formatearDinero(
+                    totalIngresos - balance
+                  )}`
+                : totalIngresos > 0
+                ? `de ${formatearDinero(
+                    totalIngresos
+                  )} que entraron este mes`
+                : "Todavía no cargaste ingresos este mes"}
+            </p>
 
-              </div>
-
-              <div>
-
-                <small>
-                  Gastos
-                </small>
-
-                <b className="monto-gastos">
-                  {formatearDinero(
-                    resumen.totalGeneral
-                  )}
-                </b>
-
-                {resumen.totalGeneral > 0 && (
-                  <>
-                    <span className="gastos-pagados">
-                      Pagado{" "}
-                      {formatearDinero(totalPagado)}
-                    </span>
-
-                    <span
-                      className={
-                        totalPendiente > 0
-                          ? "gastos-pendientes"
-                          : "gastos-pagados"
-                      }
-                    >
-                      {totalPendiente > 0
-                        ? `Falta pagar ${formatearDinero(
-                            totalPendiente
-                          )}`
-                        : "Todo pagado"}
-                    </span>
-                  </>
-                )}
-
-              </div>
-
-              <div>
-
-                <small>
-                  Ahorros del mes
-                </small>
-
-                <b className="monto-ahorros">
-                  {formatearDinero(
-                    apartadoMesPesos
-                  )}
-                </b>
-
-                {pesosCompraMes > 0 && (
-                  <span className="monto-ahorros-usd">
-                    incluye{" "}
-                    {formatearDinero(pesosCompraMes)}{" "}
-                    en compra de US$
-                  </span>
-                )}
-
-                {ahorroMesDolares !== 0 && (
-                  <span className="monto-ahorros-usd">
-                    {ahorroMesDolares > 0 ? "+" : ""}
-                    {formatearMonto(
-                      ahorroMesDolares,
-                      "USD"
-                    )}{" "}
-                    en dólares
-                  </span>
-                )}
-
-              </div>
-
-            </div>
+            <BarraReparto
+              className="barra-mes"
+              formatearDinero={formatearDinero}
+              tramos={[
+                {
+                  clave: "pagado",
+                  etiqueta: "Pagado",
+                  monto: totalPagado,
+                },
+                {
+                  clave: "pendiente",
+                  etiqueta: "Falta pagar",
+                  monto: totalPendiente,
+                },
+                {
+                  clave: "ahorro",
+                  etiqueta: "Ahorro",
+                  monto: apartadoMesPesos,
+                  // "Incluye $ 142.000 en dólares (+US$ 100,00)"
+                  detalle:
+                    pesosCompraMes > 0
+                      ? `Incluye ${formatearDinero(
+                          pesosCompraMes
+                        )} en dólares${
+                          ahorroMesDolares !== 0
+                            ? ` (${conSigno(
+                                ahorroMesDolares,
+                                "USD"
+                              )})`
+                            : ""
+                        }`
+                      : ahorroMesDolares !== 0
+                        ? `${conSigno(
+                            ahorroMesDolares,
+                            "USD"
+                          )} en dólares`
+                        : "",
+                },
+                {
+                  clave: "libre",
+                  etiqueta: "Te queda",
+                  monto: balance,
+                },
+              ]}
+            />
 
           </section>
 
@@ -865,12 +846,19 @@ const handleCerrarSesion = async () => {
                           )
                         }
                       >
+                        <span className="vencimiento-dia">
+                          <b>
+                            {partesFecha(origen.vencimiento).dia}
+                          </b>
+                          {partesFecha(origen.vencimiento).mes}
+                        </span>
+
                         <span className="vencimiento-origen">
                           {origen.nombre}
                         </span>
 
                         <span className="vencimiento-fecha">
-                          {textoVencimiento(
+                          {textoDiasHasta(
                             origen.vencimiento
                           )}
                         </span>
@@ -1025,7 +1013,9 @@ const handleCerrarSesion = async () => {
           </section>
 
 
-          {/* ACCESO A INGRESOS */}
+          {/* ACCESO A INGRESOS Y AHORROS */}
+
+          <div className="origenes origenes-extra">
 
           <button
             type="button"
@@ -1119,6 +1109,8 @@ const handleCerrarSesion = async () => {
 
           </button>
 
+          </div>
+
 
           {/* GASTOS POR CATEGORÍA */}
 
@@ -1187,7 +1179,7 @@ const handleCerrarSesion = async () => {
               <div>
 
                 <span className="modal-label">
-                  NUEVO ORIGEN
+                  Nuevo origen
                 </span>
 
                 <h2>
@@ -1293,7 +1285,7 @@ const handleCerrarSesion = async () => {
               <div>
 
                 <span className="modal-label">
-                  COPIAR GASTOS
+                  Copiar gastos
                 </span>
 
                 <h2>

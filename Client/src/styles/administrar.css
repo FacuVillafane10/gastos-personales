@@ -15,6 +15,7 @@
   margin: 0;
 
   font-size: 30px;
+  font-weight: 800;
 }
 
 .admin-grilla {
@@ -29,7 +30,7 @@
   padding: 24px;
 
   border: 1px solid var(--borde);
-  border-radius: 18px;
+  border-radius: 14px;
 
   background: var(--superficie);
 }
@@ -41,15 +42,18 @@
 .admin-encabezado h2 {
   margin: 0 0 4px;
 
-  font-size: 18px;
+  font-size: 20px;
+  font-weight: 700;
 }
 
 .admin-encabezado p {
+  max-width: 70ch;
   margin: 0;
 
   color: var(--texto-suave);
 
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .admin-reglas {
@@ -68,7 +72,7 @@
 
   color: var(--texto-suave);
 
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .fijo-pausado {
@@ -77,12 +81,10 @@
   border: 1px solid var(--borde-fuerte);
   border-radius: 999px;
 
-  color: var(--texto-tenue);
+  color: var(--texto-suave);
 
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .form-fijo {
@@ -96,11 +98,12 @@
 .form-fijo label {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 
   color: var(--texto-suave);
 
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 @media (max-width: 700px) {
@@ -128,7 +131,8 @@
 
   color: var(--texto-suave);
 
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 /* inputs y select del mismo alto, para que se vean parejos */
@@ -226,11 +230,11 @@
 .admin-botones button {
   padding: 8px 12px;
 
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .boton-eliminar-item:hover:not(:disabled) {
-  border-color: rgba(255, 107, 122, 0.55);
+  border-color: color-mix(in srgb, var(--peligro) 55%, transparent);
 
   background: var(--peligro-fondo);
   color: var(--peligro);
@@ -255,16 +259,9 @@
 }
 
 .boton-peligro {
-  background: linear-gradient(
-    135deg,
-    #ff6b7a,
-    #ff8a5c
-  );
+  background: var(--peligro);
 
-  color: #1a0507;
-
-  box-shadow:
-    0 6px 20px rgba(255, 107, 122, 0.2);
+  color: var(--sobre-acento);
 }
 
 @media (max-width: 760px) {

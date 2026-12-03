@@ -28,9 +28,10 @@ import {
 
 import {
   obtenerFechaSugerida,
-  textoVencimiento,
+  textoDiasHasta,
   vencimientoUrgente,
 } from "../utils/fechas";
+import BarraReparto from "../components/BarraReparto";
 
 import ConfirmarSalida from "../components/ConfirmarSalida";
 import CampoImporte from "../components/CampoImporte";
@@ -1385,7 +1386,7 @@ const Movimientos = () => {
         className="boton-volver"
         onClick={intentarVolver}
       >
-        ← Volver
+        ← Mis gastos
       </button>
 
 
@@ -1393,11 +1394,7 @@ const Movimientos = () => {
 
       <header className="movimientos-header">
 
-        <div>
-
-          <p className="dashboard-label">
-            MOVIMIENTOS
-          </p>
+        <div className="movimientos-titulo">
 
           <h1>
             {origen?.nombre}
@@ -1434,87 +1431,98 @@ const Movimientos = () => {
 
           </span>
 
-          <label
-            className={
-              vencimiento
-                ? "campo-vencimiento"
-                : "campo-vencimiento sin-fecha"
-            }
-          >
+        </div>
+
+
+        <div className="movimientos-resumen">
+
+          <div className="movimientos-total">
+
             <span>
-              {vencimiento
-                ? "Vence"
-                : "Vence (opcional)"}
+              Total del mes
             </span>
 
-            <input
-              type="date"
-              value={vencimiento}
-              onChange={(event) => {
-                setVencimiento(
-                  event.target.value
-                );
-                setMensaje("");
-              }}
-            />
-          </label>
+            <strong>
+              {formatearDinero(
+                total
+              )}
+            </strong>
+
+          </div>
+
+          <div className="movimientos-vence">
+
+            <label
+              className={
+                vencimiento
+                  ? "campo-vencimiento"
+                  : "campo-vencimiento sin-fecha"
+              }
+            >
+              <span>
+                {vencimiento
+                  ? "Vence"
+                  : "Vence (opcional)"}
+              </span>
+
+              <input
+                type="date"
+                value={vencimiento}
+                onChange={(event) => {
+                  setVencimiento(
+                    event.target.value
+                  );
+                  setMensaje("");
+                }}
+              />
+            </label>
+
+            {totalPendiente > 0 &&
+              vencimiento && (
+
+              <small
+                className={
+                  vencimientoUrgente(
+                    vencimiento
+                  )
+                    ? "aviso-vencimiento urgente"
+                    : "aviso-vencimiento"
+                }
+              >
+                {textoDiasHasta(
+                  vencimiento
+                )}
+              </small>
+
+            )}
+
+          </div>
 
         </div>
 
 
-        <div className="movimientos-total">
+        {gastos.length > 0 && (
 
-          <span>
-            Total
-          </span>
+          <div className="movimientos-pagos">
 
-          <strong>
-            {formatearDinero(
-              total
+            {total > 0 && (
+              <BarraReparto
+                className="barra-origen"
+                formatearDinero={formatearDinero}
+                tramos={[
+                  {
+                    clave: "pagado",
+                    etiqueta: "Pagado",
+                    monto: totalPagado,
+                  },
+                  {
+                    clave: "pendiente",
+                    etiqueta: "Falta pagar",
+                    monto: totalPendiente,
+                  },
+                ]}
+              />
             )}
-          </strong>
-
-          {gastos.length > 0 && (
-
-            <div className="movimientos-pagos">
-
-              <small className="monto-pagado">
-                Pagado{" "}
-                {formatearDinero(totalPagado)}
-              </small>
-
-              <small
-                className={
-                  totalPendiente > 0
-                    ? "monto-pendiente"
-                    : "monto-pagado"
-                }
-              >
-                {totalPendiente > 0
-                  ? `Falta pagar ${formatearDinero(
-                      totalPendiente
-                    )}`
-                  : "Todo pagado"}
-              </small>
-
-              {totalPendiente > 0 &&
-                vencimiento && (
-
-                <small
-                  className={
-                    vencimientoUrgente(
-                      vencimiento
-                    )
-                      ? "aviso-vencimiento urgente"
-                      : "aviso-vencimiento"
-                  }
-                >
-                  {textoVencimiento(
-                    vencimiento
-                  )}
-                </small>
-
-              )}
 
               <button
                 type="button"
@@ -1534,11 +1542,9 @@ const Movimientos = () => {
                   : "Desmarcar todos"}
               </button>
 
-            </div>
+          </div>
 
-          )}
-
-        </div>
+        )}
 
       </header>
 
@@ -1760,7 +1766,7 @@ const Movimientos = () => {
 
             )}
 
-            <table className="tabla-gastos">
+            <table className="tabla-gastos tabla-movimientos">
 
               <thead>
 
@@ -2321,7 +2327,7 @@ const Movimientos = () => {
               <div>
 
                 <span className="modal-label">
-                  NUEVA CATEGORÍA
+                  Nueva categoría
                 </span>
 
                 <h2>
@@ -2455,7 +2461,7 @@ const Movimientos = () => {
               <div>
 
                 <span className="modal-label">
-                  COPIAR GASTOS
+                  Copiar gastos
                 </span>
 
                 <h2>

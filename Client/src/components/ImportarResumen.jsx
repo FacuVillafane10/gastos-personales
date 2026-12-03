@@ -407,7 +407,7 @@ const ImportarResumen = ({
           <div>
 
             <span className="modal-label">
-              IMPORTAR RESUMEN
+              Importar resumen
             </span>
 
             <h2>

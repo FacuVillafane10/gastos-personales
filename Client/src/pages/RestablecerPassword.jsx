@@ -121,8 +121,8 @@ const RestablecerPassword = () => {
 
         <div className="login-header">
 
-          <p className="dashboard-label">
-            CONTROL DE GASTOS
+          <p className="marca-app">
+            Control de Gastos
           </p>
 
           <h1>

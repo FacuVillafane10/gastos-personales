@@ -1,122 +1,71 @@
 .dashboard {
   width: 100%;
-  max-width: 900px;
+  max-width: 860px;
 
   margin: 0 auto;
 
-  padding: 40px 20px;
+  padding: 36px 20px 48px;
 }
+
+/* Lo usan los encabezados de otras pantallas (texto chico arriba
+   del título). */
+.dashboard-label {
+  margin: 0 0 4px;
+
+  color: var(--texto-suave);
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+
+/* =========================
+   ENCABEZADO
+========================= */
 
 .dashboard-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 16px;
 
-  margin-bottom: 30px;
-}
-
-.dashboard-label {
-  margin: 0 0 6px;
-
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-
-  background: var(--degradado);
-
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  margin-bottom: 28px;
 }
 
 .dashboard-header h1 {
   margin: 0;
 
-  font-size: 32px;
+  font-size: 30px;
+  font-weight: 800;
 }
-
-
-/* =========================
-   USUARIO
-========================= */
 
 .usuario-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
 
   min-width: 0;
 }
 
+.boton-cuenta,
 .usuario-nombre {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-
-  padding: 8px 13px;
-
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-chico);
-
-  background: var(--superficie);
-  color: var(--texto);
-
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-
-  cursor: pointer;
-}
-
-.usuario-nombre:hover,
-.usuario-nombre[aria-expanded="true"] {
-  border-color: var(--azul);
-}
-
-.usuario-nombre span {
-  color: var(--texto-tenue);
-
-  font-size: 11px;
-}
-
-.usuario-nombre::before {
-  content: "";
-
-  width: 8px;
-  height: 8px;
-
-  border-radius: 50%;
-
-  background: var(--verde);
-
-  box-shadow:
-    0 0 0 3px rgba(34, 229, 143, 0.15),
-    0 0 10px var(--verde);
-}
-
-
-/* =========================
-   CUENTA / SESIÓN
-========================= */
-
-.boton-cuenta {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 
-  padding: 10px 14px;
+  padding: 9px 13px;
 
-  border: 1px solid var(--borde);
+  border: 1px solid transparent;
   border-radius: var(--radio-chico);
 
-  background: var(--superficie);
+  background: transparent;
   color: var(--texto);
 
-  font-size: 14px;
+  font-family: inherit;
+  font-size: 15px;
   font-weight: 600;
 
   text-decoration: none;
@@ -125,45 +74,58 @@
   cursor: pointer;
 }
 
-.boton-cuenta:hover {
-  border-color: var(--azul);
+.boton-cuenta:hover,
+.usuario-nombre:hover,
+.usuario-nombre[aria-expanded="true"] {
+  border-color: var(--borde);
 
-  background: rgba(61, 165, 255, 0.08);
+  background: var(--superficie);
 }
 
-.boton-cuenta:active {
-  transform: scale(0.98);
+.usuario-nombre {
+  border-color: var(--borde);
 }
 
+.usuario-nombre span {
+  color: var(--texto-tenue);
+
+  font-size: 11px;
+}
 
 
 /* =========================
-   PERÍODO
+   MES Y GASTO RÁPIDO
 ========================= */
+
+.barra-periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-bottom: 36px;
+}
 
 .periodo {
   display: flex;
-  justify-content: center;
   align-items: center;
-
-  gap: 25px;
-
-  margin-bottom: 30px;
+  gap: 6px;
 }
 
 .periodo h2 {
-  width: 220px;
+  min-width: 170px;
 
   margin: 0;
 
-  text-align: center;
-
   font-size: 20px;
+  font-weight: 700;
+  text-align: center;
 }
 
 .boton-periodo {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
 
   border: 1px solid var(--borde);
   border-radius: 50%;
@@ -171,118 +133,122 @@
   background: var(--superficie);
   color: var(--texto);
 
-  font-size: 24px;
+  font-size: 22px;
   line-height: 1;
 
   cursor: pointer;
 }
 
 .boton-periodo:hover {
-  border-color: var(--verde);
+  border-color: var(--texto-suave);
+}
+
+.boton-gasto-rapido {
+  padding: 11px 20px;
+
+  font-size: 15px;
+}
+
+
+/* =========================
+   CUÁNTO QUEDA DEL MES
+========================= */
+
+.mes-balance {
+  margin-bottom: 44px;
+}
+
+.mes-balance-titulo {
+  margin: 0;
+
+  color: var(--texto-suave);
+
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.mes-balance-monto {
+  display: block;
+
+  margin: 2px 0 4px;
 
   color: var(--verde);
 
-  box-shadow:
-    0 0 18px rgba(34, 229, 143, 0.2);
+  font-size: clamp(44px, 9vw, 64px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
 }
 
-
-/* =========================
-   TOTAL
-========================= */
-
-.total-card {
-  position: relative;
-  overflow: hidden;
-
-  display: flex;
-  flex-direction: column;
-
-  padding: 30px;
-  margin-bottom: 30px;
-
-  border: 1px solid var(--borde-fuerte);
-  border-radius: 18px;
-
-  background:
-    radial-gradient(
-      500px 200px at 100% 0%,
-      rgba(61, 165, 255, 0.18),
-      transparent 70%
-    ),
-    radial-gradient(
-      500px 200px at 0% 100%,
-      rgba(34, 229, 143, 0.14),
-      transparent 70%
-    ),
-    var(--superficie);
-
-  box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.4);
+.mes-balance.negativo .mes-balance-monto {
+  color: var(--peligro);
 }
 
-.total-card span {
-  margin-bottom: 10px;
+.mes-balance-base {
+  max-width: 60ch;
 
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  margin: 0 0 22px;
 
   color: var(--texto-suave);
-}
 
-.total-card strong {
-  font-family: var(--fuente-mono);
-  font-size: 40px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-
-  background: var(--degradado);
-
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-size: 15px;
 }
 
 
 /* =========================
-   RESUMEN
+   ORÍGENES (lista con filas)
 ========================= */
 
 .resumen {
-  padding: 25px;
-
-  border: 1px solid var(--borde);
-  border-radius: 18px;
-
-  background: var(--superficie);
+  margin-bottom: 20px;
 }
 
 .resumen-header {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 
-.resumen-header h3 {
+.resumen-header h3,
+.vencimientos h3 {
   margin: 0;
 
-  font-size: 18px;
+  font-size: 19px;
+  font-weight: 700;
 }
 
+.resumen-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
 
-/* =========================
-   ORÍGENES
-========================= */
-
-.origenes {
+/* Las filas van dentro de un único recuadro, separadas por líneas */
+.origenes,
+.vencimientos ul {
   display: flex;
   flex-direction: column;
 
-  gap: 10px;
+  margin: 0;
+  padding: 0;
+
+  overflow: hidden;
+
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+
+  background: var(--superficie);
+
+  list-style: none;
+}
+
+.origenes-extra {
+  margin-bottom: 44px;
 }
 
 .origen-card {
@@ -291,106 +257,221 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
 
-  padding: 18px;
+  padding: 16px 18px;
 
-  border: 1px solid var(--borde);
-  border-radius: 12px;
+  border: none;
+  border-top: 1px solid var(--borde);
 
-  background: var(--bg-elevado);
+  background: transparent;
   color: var(--texto);
 
+  font-family: inherit;
   text-align: left;
 
   cursor: pointer;
 }
 
+.origen-card:first-child {
+  border-top: none;
+}
+
 .origen-card:hover {
-  border-color: rgba(34, 229, 143, 0.5);
-
   background: var(--superficie-2);
-
-  transform: translateY(-1px);
-
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.35),
-    0 0 0 1px rgba(34, 229, 143, 0.08);
 }
 
 .origen-card > div:first-child {
   display: flex;
   flex-direction: column;
+  gap: 3px;
 
-  gap: 4px;
+  min-width: 0;
 }
 
 .origen-nombre {
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .origen-card small {
-  color: var(--texto-tenue);
+  color: var(--texto-suave);
+
+  font-size: 14px;
+}
+
+.origen-card small.origen-pendiente {
+  color: var(--pendiente);
+  font-weight: 600;
+}
+
+.origen-card small.origen-pagado {
+  color: var(--verde);
+  font-weight: 600;
+}
+
+.origen-card small.origen-vencimiento.urgente {
+  color: var(--peligro);
+  font-weight: 600;
 }
 
 .origen-total {
   display: flex;
   align-items: center;
+  gap: 12px;
 
-  gap: 15px;
+  flex-shrink: 0;
 }
 
 .origen-total strong {
-  font-family: var(--fuente-mono);
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 700;
 }
 
 .origen-total span {
-  color: var(--verde);
+  color: var(--texto-tenue);
 
-  font-size: 25px;
+  font-size: 22px;
+}
+
+.sin-datos {
+  margin: 0;
+}
+
+.ingresos-card .origen-total strong {
+  color: var(--verde);
+}
+
+.ahorros-totales-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+
+  color: var(--ahorro);
+}
+
+/* más específico que ".origen-total span" (la flecha) */
+.ahorros-card .origen-total .ahorros-etiqueta {
+  color: var(--texto-suave);
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ahorros-card .origen-total .ahorros-usd {
+  color: var(--ahorro);
+
+  font-size: 14px;
 }
 
 
 /* =========================
-   RESPONSIVE
+   PRÓXIMOS VENCIMIENTOS
 ========================= */
 
-@media (max-width: 600px) {
-  .dashboard {
-    padding: 25px 15px;
-  }
-
-  .usuario-header {
-    gap: 7px;
-  }
-
-  .usuario-nombre,
-  .boton-cuenta {
-    padding: 7px 10px;
-
-    font-size: 12px;
-  }
-
-  .total-card strong {
-    font-size: 30px;
-  }
-
-  .origen-card {
-    padding: 15px;
-  }
-
-  .origen-total strong {
-    font-size: 14px;
-  }
+.vencimientos {
+  margin-bottom: 44px;
 }
 
-@media (max-width: 430px) {
-  .usuario-header {
-    width: 100%;
+.vencimientos h3 {
+  margin-bottom: 12px;
+}
 
-    justify-content: space-between;
-  }
+.vencimientos li + li {
+  border-top: 1px solid var(--borde);
+}
+
+/* fecha | origen y "en X días" | monto */
+.vencimiento-item {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  grid-template-areas:
+    "dia origen monto"
+    "dia fecha monto";
+  align-items: center;
+  gap: 0 14px;
+
+  width: 100%;
+
+  padding: 12px 18px 12px 12px;
+
+  border: none;
+
+  background: transparent;
+  color: var(--texto);
+
+  font-family: inherit;
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.vencimiento-item:hover {
+  background: var(--superficie-2);
+}
+
+.vencimiento-dia {
+  grid-area: dia;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 4px 0;
+
+  border-right: 1px solid var(--borde);
+
+  color: var(--texto-suave);
+
+  font-size: 13px;
+  line-height: 1.1;
+}
+
+.vencimiento-dia b {
+  color: var(--texto);
+
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.vencimiento-item.urgente .vencimiento-dia,
+.vencimiento-item.urgente .vencimiento-dia b {
+  color: var(--peligro);
+}
+
+.vencimiento-origen {
+  grid-area: origen;
+
+  align-self: end;
+
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.vencimiento-fecha {
+  grid-area: fecha;
+
+  align-self: start;
+
+  color: var(--texto-suave);
+
+  font-size: 14px;
+}
+
+.vencimiento-item.urgente .vencimiento-fecha {
+  color: var(--peligro);
+
+  font-weight: 600;
+}
+
+.vencimiento-monto {
+  grid-area: monto;
+
+  color: var(--pendiente);
+
+  font-size: 17px;
+  font-weight: 700;
 }
 
 
@@ -398,19 +479,12 @@
    COPIAR DE OTRO MES
 ========================= */
 
-.resumen-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
 .aviso-copia {
   margin: 0 0 20px;
 
   padding: 12px 14px;
 
-  border: 1px solid rgba(34, 229, 143, 0.3);
+  border: 1px solid color-mix(in srgb, var(--verde) 30%, transparent);
   border-radius: var(--radio-chico);
 
   background: var(--exito-fondo);
@@ -454,103 +528,63 @@
 
 
 /* =========================
-   BALANCE E INGRESOS
+   BOTÓN FLOTANTE (celular)
 ========================= */
 
-.total-card strong.balance-negativo {
-  background: linear-gradient(135deg, #ff6b7a, #ffa36b);
-
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.balance-detalle {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-
-  margin-top: 22px;
-  padding-top: 18px;
-
-  border-top: 1px solid var(--borde-fuerte);
-}
-
-.balance-detalle div {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.balance-detalle small {
-  color: var(--texto-suave);
-
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.balance-detalle b {
-  font-family: var(--fuente-mono);
-  font-size: 18px;
-  letter-spacing: -0.02em;
-}
-
-.monto-ingresos {
-  color: var(--verde);
-}
-
-.monto-gastos {
-  color: var(--azul);
-}
-
-.ingresos-card {
-  margin-bottom: 30px;
-
-  border-color: rgba(34, 229, 143, 0.3);
-}
-
-.ingresos-card .origen-total strong {
-  color: var(--verde);
-}
-
-@media (max-width: 600px) {
-  .balance-detalle b {
-    font-size: 15px;
-  }
-}
-
-
-/* =========================
-   GASTO RÁPIDO
-========================= */
-
-.acciones-rapidas {
-  display: flex;
-  justify-content: center;
-
-  margin: -10px 0 28px;
-}
-
-.boton-gasto-rapido {
-  padding: 13px 26px;
-
-  font-size: 15px;
-}
-
-/* botón flotante: solo en el celular */
 .boton-flotante {
   display: none;
 }
 
-.resumen {
-  margin-bottom: 30px;
-}
+
+/* =========================
+   RESPONSIVE
+========================= */
 
 @media (max-width: 600px) {
+  .dashboard {
+    padding: 22px 16px 104px;
+  }
+
+  .dashboard-header h1 {
+    font-size: 26px;
+  }
+
+  .boton-cuenta,
+  .usuario-nombre {
+    padding: 8px 10px;
+
+    font-size: 14px;
+  }
+
+  .barra-periodo {
+    margin-bottom: 28px;
+  }
+
+  .periodo {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .acciones-rapidas {
     display: none;
+  }
+
+  .mes-balance,
+  .vencimientos,
+  .origenes-extra {
+    margin-bottom: 34px;
+  }
+
+  .origen-card {
+    padding: 14px;
+  }
+
+  .origen-total strong {
+    font-size: 16px;
+  }
+
+  .vencimiento-item {
+    padding-right: 14px;
   }
 
   .boton-flotante {
@@ -571,16 +605,14 @@
     border: none;
     border-radius: 50%;
 
-    background: var(--degradado);
-    color: #04110b;
+    background: var(--verde);
+    color: var(--sobre-acento);
 
     font-size: 30px;
     font-weight: 600;
     line-height: 1;
 
-    box-shadow:
-      0 10px 28px rgba(0, 0, 0, 0.5),
-      0 0 0 1px rgba(61, 165, 255, 0.35);
+    box-shadow: 0 8px 22px var(--sombra-color);
 
     cursor: pointer;
   }
@@ -588,222 +620,17 @@
   .boton-flotante:active {
     transform: scale(0.95);
   }
-
-  /* que el botón no tape lo último de la pantalla */
-  .dashboard {
-    padding-bottom: 96px;
-  }
 }
 
+@media (max-width: 430px) {
+  .usuario-header {
+    width: 100%;
 
-/* =========================
-   AHORROS
-========================= */
-
-.balance-detalle {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.monto-ahorros {
-  color: #c9a7ff;
-}
-
-.ingresos-card {
-  margin-bottom: 12px;
-}
-
-.ahorros-card {
-  margin-bottom: 30px;
-
-  border-color: rgba(201, 167, 255, 0.3);
-}
-
-.ahorros-totales-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-
-  color: #c9a7ff;
-}
-
-/* más específico que ".origen-total span" (la flecha) */
-.ahorros-card .origen-total .ahorros-etiqueta {
-  color: var(--texto-tenue);
-
-  font-family: var(--fuente);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.ahorros-card .origen-total .ahorros-usd {
-  color: var(--texto-suave);
-
-  font-size: 13px;
-}
-
-@media (max-width: 480px) {
-  .balance-detalle {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .balance-detalle div:last-child {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 480px) {
-  .resumen-header {
-    flex-wrap: wrap;
-    gap: 12px;
+    justify-content: space-between;
   }
 
   .resumen-acciones {
     width: 100%;
     justify-content: flex-start;
   }
-}
-
-/* más específico que ".total-card span" (las etiquetas en mayúsculas) */
-.total-card .monto-ahorros-usd {
-  margin: 0;
-
-  color: var(--texto-suave);
-
-  font-family: var(--fuente-mono);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-
-/* =========================
-   GASTOS PAGADOS / PENDIENTES
-========================= */
-
-/* más específico que ".total-card span" (las etiquetas en mayúsculas) */
-.total-card .gastos-pagados,
-.total-card .gastos-pendientes {
-  margin: 0;
-
-  font-family: var(--fuente-mono);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.total-card .gastos-pagados {
-  color: var(--verde);
-}
-
-.total-card .gastos-pendientes {
-  color: #f5b84a;
-}
-
-.origen-card small.origen-pendiente {
-  color: #f5b84a;
-}
-
-.origen-card small.origen-pagado {
-  color: var(--verde);
-}
-
-/* =========================
-   PRÓXIMOS VENCIMIENTOS
-========================= */
-
-.vencimientos {
-  margin-bottom: 24px;
-}
-
-.vencimientos h3 {
-  margin: 0 0 10px;
-}
-
-.vencimientos ul {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-
-  margin: 0;
-  padding: 0;
-
-  list-style: none;
-}
-
-.vencimiento-item {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas:
-    "origen monto"
-    "fecha monto";
-  gap: 2px 12px;
-
-  width: 100%;
-
-  padding: 12px 16px;
-
-  border: 1px solid var(--borde);
-  border-left: 3px solid #f5b84a;
-  border-radius: 12px;
-
-  background: var(--superficie);
-  color: var(--texto);
-
-  font-family: inherit;
-  text-align: left;
-
-  cursor: pointer;
-}
-
-.vencimiento-item:hover {
-  border-color: var(--borde-fuerte);
-  border-left-color: #f5b84a;
-}
-
-.vencimiento-item.urgente {
-  border-left-color: var(--peligro);
-}
-
-.vencimiento-origen {
-  grid-area: origen;
-
-  font-weight: 600;
-}
-
-.vencimiento-fecha {
-  grid-area: fecha;
-
-  color: var(--texto-suave);
-
-  font-size: 13px;
-}
-
-.vencimiento-item.urgente .vencimiento-fecha {
-  color: var(--peligro);
-
-  font-weight: 600;
-}
-
-.vencimiento-monto {
-  grid-area: monto;
-
-  align-self: center;
-
-  font-family: var(--fuente-mono);
-  font-size: 16px;
-}
-
-.origen-card small.origen-vencimiento {
-  color: var(--texto-suave);
-}
-
-.origen-card small.origen-vencimiento.urgente {
-  color: var(--peligro);
-
-  font-weight: 600;
 }

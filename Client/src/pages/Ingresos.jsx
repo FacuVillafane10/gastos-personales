@@ -535,17 +535,13 @@ const Ingresos = () => {
         className="boton-volver"
         onClick={intentarVolver}
       >
-        ← Volver
+        ← Mis gastos
       </button>
 
 
       <header className="movimientos-header">
 
-        <div>
-
-          <p className="dashboard-label">
-            INGRESOS
-          </p>
+        <div className="movimientos-titulo">
 
           <h1>Ingresos</h1>
 
@@ -557,7 +553,7 @@ const Ingresos = () => {
 
         <div className="movimientos-total total-ingresos">
 
-          <span>Total</span>
+          <span>Total del mes</span>
 
           <strong>
             {formatearDinero(total)}
@@ -815,7 +811,7 @@ const Ingresos = () => {
               <div>
 
                 <span className="modal-label">
-                  COPIAR INGRESOS
+                  Copiar ingresos
                 </span>
 
                 <h2>Copiar de otro mes</h2>
