@@ -61,9 +61,11 @@ const Captura = ({ nombre, alt, ancho, alto, prioridad = false }) => (
   </picture>
 );
 
-// Los bloques con data-aparecer se muestran al entrar en pantalla (una
-// sola vez). Con "reducir movimiento" el CSS deja solo el fundido. Sin
-// IntersectionObserver se ven directamente.
+// Los bloques con data-aparecer se muestran al entrar en pantalla, cada
+// vez que se baja hasta ellos: si el bloque sale por abajo (porque se
+// volvió a subir), se oculta para animarse de nuevo; si sale por arriba
+// (porque se siguió bajando), queda visible. Con "reducir movimiento" el
+// CSS deja solo el fundido. Sin IntersectionObserver se ven directamente.
 const useAparecerAlScrollear = (contenedorRef) => {
   useEffect(() => {
     const elementos =
@@ -75,21 +77,40 @@ const useAparecerAlScrollear = (contenedorRef) => {
       return undefined;
     }
 
-    const observador = new IntersectionObserver(
+    // aparece cuando ya entró un poco en pantalla
+    const mostrar = new IntersectionObserver(
       (entradas) => {
         entradas.forEach((entrada) => {
           if (entrada.isIntersecting) {
             entrada.target.classList.add("visible");
-            observador.unobserve(entrada.target);
           }
         });
       },
       { rootMargin: "0px 0px -12% 0px" }
     );
 
-    elementos.forEach((el) => observador.observe(el));
+    // se oculta recién cuando salió del todo por abajo (se volvió a
+    // subir), así al bajar se anima de nuevo
+    const ocultar = new IntersectionObserver((entradas) => {
+      entradas.forEach((entrada) => {
+        if (
+          !entrada.isIntersecting &&
+          entrada.boundingClientRect.top > 0
+        ) {
+          entrada.target.classList.remove("visible");
+        }
+      });
+    });
 
-    return () => observador.disconnect();
+    elementos.forEach((el) => {
+      mostrar.observe(el);
+      ocultar.observe(el);
+    });
+
+    return () => {
+      mostrar.disconnect();
+      ocultar.disconnect();
+    };
   }, [contenedorRef]);
 };
 

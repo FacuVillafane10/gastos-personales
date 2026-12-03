@@ -1,4 +1,9 @@
 import "../styles/graficos.css";
+import MontoAnimado from "./MontoAnimado";
+import { useEnPantalla } from "../hooks/useEnPantalla";
+
+// Escalonado entre filas al animar (ms)
+const PASO_FILA = 70;
 
 const formatearPorcentaje = (parte, total) => {
   if (total <= 0) return "0%";
@@ -20,6 +25,10 @@ const GastosPorCategoria = ({
   periodo,
   formatearDinero,
 }) => {
+  // Las barras crecen y los montos cuentan cuando el gráfico entra en
+  // pantalla (una vez por mes abierto).
+  const [refTarjeta, enPantalla] = useEnPantalla();
+
   const filas = [...(categorias || [])]
     .filter((categoria) => categoria.total > 0)
     .sort((a, b) => b.total - a.total);
@@ -78,7 +87,14 @@ const GastosPorCategoria = ({
   // ---------- render ----------
 
   return (
-    <section className="grafico-card">
+    <section
+      ref={refTarjeta}
+      className={
+        enPantalla
+          ? "grafico-card en-pantalla"
+          : "grafico-card"
+      }
+    >
 
       <div className="grafico-encabezado">
 
@@ -138,9 +154,11 @@ const GastosPorCategoria = ({
           aria-label="Gastos por categoría"
         >
 
-          {filas.map((categoria) => {
+          {filas.map((categoria, indice) => {
             const sinCategoria =
               categoria.id === null;
+
+            const retraso = indice * PASO_FILA;
 
             return (
 
@@ -158,6 +176,7 @@ const GastosPorCategoria = ({
                   categoria.total,
                   suma
                 )})`}
+                style={{ "--retraso": `${retraso}ms` }}
               >
 
                 <div className="categoria-texto">
@@ -166,18 +185,23 @@ const GastosPorCategoria = ({
                     {categoria.nombre}
                   </span>
 
-                  <span className="categoria-monto">
-                    {formatearDinero(
-                      categoria.total
-                    )}
-                  </span>
+                  <MontoAnimado
+                    className="categoria-monto"
+                    valor={categoria.total}
+                    formatear={formatearDinero}
+                    activo={enPantalla}
+                    retraso={retraso}
+                  />
 
-                  <span className="categoria-porcentaje">
-                    {formatearPorcentaje(
-                      categoria.total,
-                      suma
-                    )}
-                  </span>
+                  <MontoAnimado
+                    className="categoria-porcentaje"
+                    valor={categoria.total}
+                    formatear={(parte) =>
+                      formatearPorcentaje(parte, suma)
+                    }
+                    activo={enPantalla}
+                    retraso={retraso}
+                  />
 
                 </div>
 

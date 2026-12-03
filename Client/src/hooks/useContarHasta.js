@@ -5,9 +5,16 @@ const prefiereSinMovimiento = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 // Devuelve un número que va de 0 (o del valor anterior) hasta `valor` en
-// `duracion` ms, frenando al final. Si el sistema pide menos movimiento,
-// devuelve el valor directamente.
-export const useContarHasta = (valor, duracion = 700) => {
+// `duracion` ms, frenando al final.
+// - activo: mientras sea false se queda en 0 (por ejemplo, hasta que el
+//   gráfico entre en pantalla).
+// - retraso: ms de espera antes de empezar (para escalonar filas).
+// Si el sistema pide menos movimiento, devuelve el valor directamente.
+export const useContarHasta = (
+  valor,
+  duracion = 700,
+  { activo = true, retraso = 0 } = {}
+) => {
   const [mostrado, setMostrado] = useState(
     prefiereSinMovimiento() ? valor : 0
   );
@@ -22,13 +29,21 @@ export const useContarHasta = (valor, duracion = 700) => {
       return undefined;
     }
 
+    if (!activo) {
+      return undefined;
+    }
+
     const desde = desdeRef.current;
-    const inicio = performance.now();
     let cuadro;
+    let inicio = null;
 
     const paso = (ahora) => {
+      if (inicio === null) {
+        inicio = ahora + retraso;
+      }
+
       const avance = Math.min(
-        (ahora - inicio) / duracion,
+        Math.max((ahora - inicio) / duracion, 0),
         1
       );
 
@@ -50,7 +65,7 @@ export const useContarHasta = (valor, duracion = 700) => {
     cuadro = requestAnimationFrame(paso);
 
     return () => cancelAnimationFrame(cuadro);
-  }, [valor, duracion]);
+  }, [valor, duracion, activo, retraso]);
 
   return mostrado;
 };

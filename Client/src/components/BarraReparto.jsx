@@ -1,3 +1,5 @@
+import MontoAnimado from "./MontoAnimado";
+
 // Barra horizontal que reparte un total en tramos (pagado, falta pagar,
 // ahorro, lo que queda...). El largo de cada tramo es proporcional a su
 // monto; debajo va la referencia con el nombre y el monto de cada uno.
@@ -40,8 +42,9 @@ const BarraReparto = ({
         ))}
       </div>
 
+      {/* los montos cuentan mientras la barra se descubre */}
       <ul className="barra-reparto-referencias">
-        {visibles.map((tramo) => (
+        {visibles.map((tramo, indice) => (
           <li
             key={tramo.clave}
             className={`tramo-${tramo.clave}`}
@@ -51,7 +54,11 @@ const BarraReparto = ({
             </span>
 
             <b>
-              {formatearDinero(tramo.monto)}
+              <MontoAnimado
+                valor={tramo.monto}
+                formatear={formatearDinero}
+                retraso={indice * 90}
+              />
             </b>
 
             {tramo.detalle && (

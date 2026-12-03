@@ -1,6 +1,11 @@
 import "../styles/graficos.css";
+import MontoAnimado from "./MontoAnimado";
+import { useEnPantalla } from "../hooks/useEnPantalla";
 
 const MESES_VISIBLES = 6;
+
+// Escalonado entre meses al animar (ms)
+const PASO_MES = 80;
 
 const CuotasPendientes = ({
   cuotas,
@@ -8,6 +13,9 @@ const CuotasPendientes = ({
   nombresMeses,
   formatearDinero,
 }) => {
+  // El total cuenta y las barras crecen al entrar en pantalla
+  const [refTarjeta, enPantalla] = useEnPantalla();
+
   if (!cuotas) {
     return (
       <section className="grafico-card">
@@ -59,7 +67,14 @@ const CuotasPendientes = ({
   } ${cuotas.ultimoMes.anio}`;
 
   return (
-    <section className="grafico-card">
+    <section
+      ref={refTarjeta}
+      className={
+        enPantalla
+          ? "grafico-card en-pantalla"
+          : "grafico-card"
+      }
+    >
 
       <div className="grafico-encabezado">
 
@@ -82,7 +97,12 @@ const CuotasPendientes = ({
       <div className="cuotas-resumen">
 
         <strong className="cuotas-total">
-          {formatearDinero(cuotas.total)}
+          <MontoAnimado
+            valor={cuotas.total}
+            formatear={formatearDinero}
+            activo={enPantalla}
+            duracion={1100}
+          />
         </strong>
 
         <p>
@@ -102,10 +122,13 @@ const CuotasPendientes = ({
         aria-label="Cuotas por mes"
       >
 
-        {visibles.map((mes) => (
+        {visibles.map((mes, indice) => (
 
           <li
             key={`${mes.anio}-${mes.mes}`}
+            style={{
+              "--retraso": `${indice * PASO_MES}ms`,
+            }}
             title={`${
               nombresMeses[mes.mes - 1]
             } ${mes.anio}: ${formatearDinero(
@@ -132,9 +155,13 @@ const CuotasPendientes = ({
 
             </span>
 
-            <span className="cuotas-mes-monto">
-              {formatearDinero(mes.total)}
-            </span>
+            <MontoAnimado
+              className="cuotas-mes-monto"
+              valor={mes.total}
+              formatear={formatearDinero}
+              activo={enPantalla}
+              retraso={indice * PASO_MES}
+            />
 
           </li>
 

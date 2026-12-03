@@ -287,3 +287,39 @@
     font-size: 26px;
   }
 }
+
+
+/* =========================
+   ANIMACIÓN AL ENTRAR EN PANTALLA
+   Las barras crecen desde la izquierda, una detrás de otra (--retraso
+   lo pone cada fila), mientras los montos cuentan. Una vez por mes.
+========================= */
+
+.grafico-card .categoria-barra,
+.grafico-card .cuotas-barra {
+  transform-origin: left center;
+
+  transition:
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--retraso, 0ms),
+    filter 0.15s ease;
+}
+
+.grafico-card:not(.en-pantalla) .categoria-barra,
+.grafico-card:not(.en-pantalla) .cuotas-barra {
+  transform: scaleX(0);
+}
+
+/* con "reducir movimiento": no crecen, solo se funden */
+@media (prefers-reduced-motion: reduce) {
+  .grafico-card .categoria-barra,
+  .grafico-card .cuotas-barra {
+    transform: none !important;
+
+    transition: opacity 0.5s ease var(--retraso, 0ms) !important;
+  }
+
+  .grafico-card:not(.en-pantalla) .categoria-barra,
+  .grafico-card:not(.en-pantalla) .cuotas-barra {
+    opacity: 0;
+  }
+}
