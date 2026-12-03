@@ -777,3 +777,115 @@ a:focus-visible {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+
+/* =========================
+   NOMBRE DE LA APP (con la barra del mes en miniatura)
+========================= */
+
+.marca-app {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin: 0 0 18px;
+
+  color: var(--texto);
+
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* pagado | falta pagar | ahorro | te queda */
+.marca-app::before {
+  content: "";
+
+  width: 34px;
+  height: 10px;
+
+  border-radius: 5px;
+
+  background: linear-gradient(
+    90deg,
+    var(--grafico) 0 34%,
+    var(--pendiente) 34% 60%,
+    var(--ahorro) 60% 74%,
+    var(--verde) 74% 100%
+  );
+}
+
+
+/* Texto que solo leen los lectores de pantalla */
+.solo-lectores {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  overflow: hidden;
+
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+
+/* =========================
+   ANIMACIÓN DE LA BARRA
+   Al aparecer, la barra se descubre de izquierda a derecha: muestra
+   cómo se fue repartiendo la plata. Una sola vez por mes abierto.
+========================= */
+
+.barra-reparto-pista {
+  animation: descubrir-barra 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes descubrir-barra {
+  from {
+    clip-path: inset(0 100% 0 0 round 8px);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round 8px);
+  }
+}
+
+
+/* =========================
+   PIE DE PÁGINA
+========================= */
+
+.pie-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+
+  margin-top: 56px;
+  padding: 22px 0 8px;
+
+  border-top: 1px solid var(--borde);
+
+  color: var(--texto-suave);
+
+  font-size: 14px;
+}
+
+.pie-pagina .marca-app {
+  margin: 0;
+}
+
+.pie-autor {
+  margin: 0;
+}
+
+.pie-autor a {
+  color: var(--texto);
+
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.pie-autor a:hover {
+  color: var(--verde);
+}

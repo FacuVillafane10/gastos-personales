@@ -26,6 +26,8 @@ import CuotasPendientes from "../components/CuotasPendientes";
 import GastoRapido from "../components/GastoRapido";
 import MenuAcciones from "../components/MenuAcciones";
 import BarraReparto from "../components/BarraReparto";
+import PiePagina from "../components/PiePagina";
+import { useContarHasta } from "../hooks/useContarHasta";
 import { formatearMonto } from "../utils/moneda";
 import {
   partesFecha,
@@ -489,6 +491,11 @@ const handleCerrarSesion = async () => {
     (resumen?.totalGeneral ?? 0) -
     apartadoMesPesos;
 
+  // "Te quedan $ X" cuenta hasta el monto al abrir el mes
+  const balanceAnimado = useContarHasta(
+    Math.abs(balance)
+  );
+
   // =========================
   // NAVEGACIÓN ENTRE MESES
   // =========================
@@ -731,7 +738,14 @@ const handleCerrarSesion = async () => {
             </p>
 
             <strong className="mes-balance-monto">
-              {formatearDinero(Math.abs(balance))}
+              <span aria-hidden="true">
+                {formatearDinero(balanceAnimado)}
+              </span>
+
+              {/* los lectores de pantalla leen el valor final */}
+              <span className="solo-lectores">
+                {formatearDinero(Math.abs(balance))}
+              </span>
             </strong>
 
             <p className="mes-balance-base">
@@ -1530,6 +1544,8 @@ const handleCerrarSesion = async () => {
         </div>
 
       )}
+
+      <PiePagina />
 
     </main>
   );

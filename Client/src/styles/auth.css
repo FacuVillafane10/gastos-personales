@@ -224,41 +224,6 @@
 }
 
 
-/* =========================
-   NOMBRE DE LA APP (con la barra del mes en miniatura)
-========================= */
-
-.marca-app {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  margin: 0 0 18px;
-
-  color: var(--texto);
-
-  font-size: 16px;
-  font-weight: 800;
-}
-
-/* pagado | falta pagar | ahorro | te queda */
-.marca-app::before {
-  content: "";
-
-  width: 34px;
-  height: 10px;
-
-  border-radius: 5px;
-
-  background: linear-gradient(
-    90deg,
-    var(--grafico) 0 34%,
-    var(--pendiente) 34% 60%,
-    var(--ahorro) 60% 74%,
-    var(--verde) 74% 100%
-  );
-}
-
 .login-header h1 {
   font-weight: 800;
 }

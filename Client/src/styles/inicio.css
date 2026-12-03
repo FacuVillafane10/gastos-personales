@@ -1,0 +1,354 @@
+/* =========================
+   PORTADA PÚBLICA (/inicio)
+========================= */
+
+.inicio {
+  --marco-celular: #1c2421;
+
+  width: 100%;
+  max-width: 1080px;
+
+  margin: 0 auto;
+  padding: 20px 24px 32px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .inicio {
+    --marco-celular: #050706;
+  }
+}
+
+.inicio-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  padding: 8px 0;
+}
+
+.inicio-barra .marca-app {
+  margin: 0;
+}
+
+.inicio-entrar {
+  padding: 9px 14px;
+
+  border-radius: var(--radio-chico);
+
+  color: var(--texto);
+
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.inicio-entrar:hover {
+  background: var(--superficie-2);
+}
+
+
+/* ---------- hero ---------- */
+
+.inicio-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: 48px;
+
+  padding: 56px 0 72px;
+}
+
+.inicio-hero h1 {
+  max-width: 13ch;
+
+  margin: 0 0 20px;
+
+  font-size: clamp(40px, 6.4vw, 68px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+
+  text-wrap: balance;
+}
+
+.inicio-hero-texto > p {
+  max-width: 46ch;
+
+  margin: 0;
+
+  color: var(--texto-suave);
+
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+.inicio-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin-top: 30px;
+}
+
+.inicio-boton {
+  padding: 13px 22px;
+
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.inicio-hero-texto > .inicio-nota {
+  margin-top: 16px;
+
+  color: var(--texto-tenue);
+
+  font-size: 14px;
+}
+
+
+/* ---------- capturas ---------- */
+
+.inicio img {
+  display: block;
+
+  width: 100%;
+  height: auto;
+}
+
+/* captura de pantalla completa: dentro de un marco de celular */
+.inicio-celular {
+  width: min(100%, 330px);
+
+  margin: 0 auto;
+  padding: 9px;
+
+  border-radius: 44px;
+
+  background: var(--marco-celular);
+
+  box-shadow: 0 30px 60px var(--sombra-color);
+}
+
+.inicio-celular img {
+  border-radius: 36px;
+}
+
+/* recorte de una parte de la pantalla */
+.inicio-recorte {
+  width: min(100%, 380px);
+
+  margin: 0 auto;
+  padding: 14px;
+
+  overflow: hidden;
+
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+
+  background: var(--bg);
+
+  box-shadow: 0 20px 44px var(--sombra-color);
+}
+
+.inicio-recorte img {
+  border-radius: 8px;
+}
+
+/* El único momento animado al cargar: el celular sube y aparece */
+.inicio-hero-imagen {
+  animation: subir-celular 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+@keyframes subir-celular {
+  from {
+    opacity: 0;
+
+    transform: translateY(32px);
+  }
+}
+
+
+/* ---------- funciones ---------- */
+
+.inicio-funciones {
+  display: flex;
+  flex-direction: column;
+  gap: 96px;
+
+  padding: 48px 0 24px;
+
+  border-top: 1px solid var(--borde);
+}
+
+.inicio-funcion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 56px;
+}
+
+/* una sí y una no, la imagen va a la izquierda */
+.inicio-funcion:nth-child(even) .inicio-funcion-texto {
+  order: 2;
+}
+
+.inicio-funcion h2 {
+  max-width: 18ch;
+
+  margin: 0 0 14px;
+
+  font-size: clamp(28px, 3.6vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+
+  text-wrap: balance;
+}
+
+.inicio-funcion p {
+  max-width: 44ch;
+
+  margin: 0;
+
+  color: var(--texto-suave);
+
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.inicio-funcion .inicio-celular {
+  width: min(100%, 300px);
+}
+
+
+/* ---------- cierre ---------- */
+
+.inicio-cierre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+
+  margin-top: 96px;
+  padding: 36px 40px;
+
+  border-radius: 20px;
+
+  background: var(--verde);
+  color: var(--sobre-acento);
+}
+
+.inicio-cierre h2 {
+  max-width: 20ch;
+
+  margin: 0;
+
+  font-size: clamp(26px, 3.4vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* sobre el fondo verde, el botón se invierte */
+.inicio-cierre .boton-agregar {
+  background: var(--sobre-acento);
+  color: var(--verde);
+}
+
+.inicio-cierre .boton-agregar:hover {
+  background: color-mix(in srgb, var(--sobre-acento) 88%, var(--verde));
+}
+
+
+/* ---------- aparecer al scrollear ---------- */
+
+.inicio [data-aparecer] {
+  opacity: 0;
+
+  transform: translateY(28px);
+
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.inicio [data-aparecer].visible {
+  opacity: 1;
+
+  transform: none;
+}
+
+/* la imagen llega un poco después que el texto */
+.inicio-funcion .inicio-funcion-imagen {
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+}
+
+.inicio-funcion:not(.visible) .inicio-funcion-imagen {
+  transform: translateY(20px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inicio [data-aparecer],
+  .inicio-funcion:not(.visible) .inicio-funcion-imagen {
+    opacity: 1;
+
+    transform: none;
+  }
+}
+
+
+/* ---------- celular ---------- */
+
+@media (max-width: 760px) {
+  .inicio {
+    padding: 12px 16px 24px;
+  }
+
+  .inicio-hero {
+    grid-template-columns: 1fr;
+    gap: 40px;
+
+    padding: 32px 0 56px;
+  }
+
+  .inicio-hero-texto > p {
+    font-size: 17px;
+  }
+
+  .inicio-acciones .inicio-boton {
+    flex: 1 1 auto;
+  }
+
+  .inicio-celular {
+    width: min(100%, 290px);
+  }
+
+  .inicio-funciones {
+    gap: 64px;
+  }
+
+  .inicio-funcion {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  /* en el celular siempre va primero el texto */
+  .inicio-funcion:nth-child(even) .inicio-funcion-texto {
+    order: 0;
+  }
+
+  .inicio-funcion p {
+    font-size: 17px;
+  }
+
+  .inicio-cierre {
+    margin-top: 64px;
+    padding: 28px 24px;
+  }
+
+  .inicio-cierre .inicio-boton {
+    width: 100%;
+  }
+}

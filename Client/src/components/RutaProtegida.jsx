@@ -13,6 +13,7 @@ import {
 
 const RutaProtegida = ({
   children,
+  redireccion = "/login",
 }) => {
   const [estado, setEstado] =
     useState("cargando");
@@ -49,7 +50,7 @@ const RutaProtegida = ({
   ) {
     return (
       <Navigate
-        to="/login"
+        to={redireccion}
         replace
       />
     );

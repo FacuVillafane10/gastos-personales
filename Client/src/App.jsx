@@ -16,10 +16,18 @@ import CambiarPassword from "./pages/CambiarPassword";
 import RutaProtegida from "./components/RutaProtegida";
 import OlvidePassword from "./pages/OlvidePassword";
 import RestablecerPassword from "./pages/RestablecerPassword";
+import Inicio from "./pages/Inicio";
 
 function App() {
   return (
     <Routes>
+
+      {/* PORTADA - RUTA PÚBLICA */}
+
+      <Route
+        path="/inicio"
+        element={<Inicio />}
+      />
 
       {/* LOGIN - RUTA PÚBLICA */}
 
@@ -50,12 +58,12 @@ function App() {
       />
 
 
-      {/* DASHBOARD - RUTA PRIVADA */}
+      {/* DASHBOARD - RUTA PRIVADA (sin sesión, va a la portada) */}
 
       <Route
         path="/"
         element={
-          <RutaProtegida>
+          <RutaProtegida redireccion="/inicio">
             <Dashboard />
           </RutaProtegida>
         }

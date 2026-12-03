@@ -162,6 +162,13 @@ const Login = () => {
             </Link>
           </p>
 
+          <Link
+            to="/inicio"
+            className="volver-inicio"
+          >
+            ¿Qué es Control de Gastos?
+          </Link>
+
         </form>
 
       </section>
