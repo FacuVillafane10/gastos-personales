@@ -29,6 +29,10 @@ import BarraReparto from "../components/BarraReparto";
 import PiePagina from "../components/PiePagina";
 import BotonTema from "../components/BotonTema";
 import { useContarHasta } from "../hooks/useContarHasta";
+import {
+  descartarVisitaNueva,
+  hayVisitaNuevaPendiente,
+} from "../utils/visita";
 import { formatearMonto } from "../utils/moneda";
 import {
   partesFecha,
@@ -79,7 +83,30 @@ const Dashboard = () => {
     searchParams.get("mes")
   );
 
+  // Al abrir la app de cero (por ejemplo, desde el ícono del iPhone, que
+  // guarda la dirección con el mes en que se creó), se arranca en el mes
+  // actual aunque la dirección diga otro. Dentro de la misma visita se
+  // respeta el mes de la dirección.
+  const [ignorarMesUrl, setIgnorarMesUrl] = useState(
+    () =>
+      hayVisitaNuevaPendiente() &&
+      (searchParams.has("anio") ||
+        searchParams.has("mes"))
+  );
+
+  useEffect(() => {
+    descartarVisitaNueva();
+
+    if (ignorarMesUrl) {
+      setSearchParams({}, { replace: true });
+      setIgnorarMesUrl(false);
+    }
+    // solo al montar
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const anio =
+    !ignorarMesUrl &&
     Number.isInteger(anioUrl) &&
     anioUrl >= 2000 &&
     anioUrl <= 2100
@@ -87,6 +114,7 @@ const Dashboard = () => {
       : fechaActual.getFullYear();
 
   const mes =
+    !ignorarMesUrl &&
     Number.isInteger(mesUrl) &&
     mesUrl >= 1 &&
     mesUrl <= 12

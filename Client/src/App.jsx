@@ -1,8 +1,13 @@
+import { useEffect } from "react";
+
 import {
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router";
+
+import { marcarActividad } from "./utils/visita";
 
 import Dashboard from "./pages/Dashboard";
 import Movimientos from "./pages/Movimientos";
@@ -18,8 +23,23 @@ import OlvidePassword from "./pages/OlvidePassword";
 import RestablecerPassword from "./pages/RestablecerPassword";
 import Inicio from "./pages/Inicio";
 
+// Registra que la app se está usando (ver utils/visita.js): así se
+// distingue una visita nueva de la misma visita de siempre.
+function MarcarActividad() {
+  const ubicacion = useLocation();
+
+  useEffect(() => {
+    marcarActividad();
+  }, [ubicacion]);
+
+  return null;
+}
+
 function App() {
   return (
+    <>
+    <MarcarActividad />
+
     <Routes>
 
       {/* PORTADA - RUTA PÚBLICA */}
@@ -143,6 +163,7 @@ function App() {
       />
 
     </Routes>
+    </>
   );
 }
 
