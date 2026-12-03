@@ -6,6 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#f3f5f2" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#141917" media="(prefers-color-scheme: dark)" />
+    <script>
+      // Tema elegido con el botón: se aplica antes de dibujar para que no
+      // parpadee (la lógica completa está en src/utils/tema.js).
+      try {
+        var tema = localStorage.getItem("tema");
+        if (tema === "claro" || tema === "oscuro") {
+          document.documentElement.dataset.tema = tema;
+          var color = tema === "oscuro" ? "#141917" : "#f3f5f2";
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+            m.setAttribute("content", color);
+          });
+        }
+      } catch (e) {}
+    </script>
     <title>Control de Gastos</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

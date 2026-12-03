@@ -1,5 +1,6 @@
 import { useState } from "react";
 import CampoPassword from "../components/CampoPassword";
+import BotonTema from "../components/BotonTema";
 import {
   Link,
   useNavigate,
@@ -59,6 +60,8 @@ const Login = () => {
     <main className="login-page">
 
       <section className="login-card">
+
+        <BotonTema className="boton-tema-tarjeta" />
 
         <div className="login-header">
 

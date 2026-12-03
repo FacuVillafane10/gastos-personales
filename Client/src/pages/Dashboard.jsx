@@ -27,6 +27,7 @@ import GastoRapido from "../components/GastoRapido";
 import MenuAcciones from "../components/MenuAcciones";
 import BarraReparto from "../components/BarraReparto";
 import PiePagina from "../components/PiePagina";
+import BotonTema from "../components/BotonTema";
 import { useContarHasta } from "../hooks/useContarHasta";
 import { formatearMonto } from "../utils/moneda";
 import {
@@ -592,6 +593,8 @@ const handleCerrarSesion = async () => {
     >
       Orígenes y categorías
     </Link>
+
+    <BotonTema />
 
     <MenuAcciones
       className="usuario-nombre"

@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 
 import PiePagina from "../components/PiePagina";
+import BotonTema from "../components/BotonTema";
+import { useTema } from "../hooks/useTema";
 import "../styles/inicio.css";
 
 // Portada pública: qué es la app, con capturas reales (cuenta de prueba
@@ -44,22 +46,21 @@ const funciones = [
 ];
 
 // Muestra la captura clara u oscura según el modo del dispositivo.
-const Captura = ({ nombre, alt, ancho, alto, prioridad = false }) => (
-  <picture>
-    <source
-      srcSet={`/portada/${nombre}-oscuro.jpg`}
-      media="(prefers-color-scheme: dark)"
-    />
+// (sigue al tema elegido con el botón, no solo al del dispositivo)
+const Captura = ({ nombre, alt, ancho, alto, prioridad = false }) => {
+  const [tema] = useTema();
+
+  return (
     <img
-      src={`/portada/${nombre}-claro.jpg`}
+      src={`/portada/${nombre}-${tema}.jpg`}
       alt={alt}
       width={ancho}
       height={alto}
       loading={prioridad ? "eager" : "lazy"}
       decoding="async"
     />
-  </picture>
-);
+  );
+};
 
 // Los bloques con data-aparecer se muestran al entrar en pantalla, cada
 // vez que se baja hasta ellos: si el bloque sale por abajo (porque se
@@ -128,12 +129,18 @@ const Inicio = () => {
           Control de Gastos
         </p>
 
-        <Link
-          to="/login"
-          className="inicio-entrar"
-        >
-          Iniciar sesión
-        </Link>
+        <div className="inicio-barra-acciones">
+
+          <BotonTema />
+
+          <Link
+            to="/login"
+            className="inicio-entrar"
+          >
+            Iniciar sesión
+          </Link>
+
+        </div>
 
       </header>
 

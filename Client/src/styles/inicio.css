@@ -12,8 +12,12 @@
   padding: 20px 24px 32px;
 }
 
+:root[data-tema="oscuro"] .inicio {
+  --marco-celular: #050706;
+}
+
 @media (prefers-color-scheme: dark) {
-  .inicio {
+  :root:not([data-tema="claro"]) .inicio {
     --marco-celular: #050706;
   }
 }
@@ -350,5 +354,28 @@
 
   .inicio-cierre .inicio-boton {
     width: 100%;
+  }
+}
+
+
+/* botón de tema junto a "Iniciar sesión" */
+.inicio-barra-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inicio-barra .marca-app,
+.inicio-entrar {
+  white-space: nowrap;
+}
+
+@media (max-width: 400px) {
+  .inicio-barra .marca-app {
+    font-size: 15px;
+  }
+
+  .inicio-entrar {
+    padding: 9px 8px;
   }
 }

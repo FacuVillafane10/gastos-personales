@@ -46,8 +46,35 @@
   --fuente-mono: var(--fuente);
 }
 
+/* Oscuro: si la persona lo eligió con el botón (data-tema="oscuro"), o
+   si el dispositivo está en modo oscuro y no eligió el claro. */
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+
+  --bg: #141917;
+  --bg-elevado: #101412;
+  --superficie: #1b211e;
+  --superficie-2: #242b28;
+  --borde: #2c3531;
+  --borde-fuerte: #3f4a45;
+
+  --texto: #e6ece8;
+  --texto-suave: #a9b5af;
+  --texto-tenue: #85918b;
+
+  --verde: #6fc79a;
+  --pendiente: #e0a84a;
+  --peligro: #f07167;
+  --ahorro: #8faedc;
+  --grafico: #93a19a;
+
+  --sobre-acento: #0f1a14;
+  --sombra-color: rgba(0, 0, 0, 0.4);
+  --velo: rgba(0, 0, 0, 0.6);
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema="claro"]) {
     color-scheme: dark;
 
     --bg: #141917;
@@ -906,4 +933,42 @@ a:focus-visible {
 
 .pie-autor a:hover {
   color: var(--verde);
+}
+
+
+/* =========================
+   BOTÓN DE TEMA (claro / oscuro)
+========================= */
+
+.boton-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+
+  padding: 0;
+
+  border: 1px solid var(--borde);
+  border-radius: 50%;
+
+  background: transparent;
+  color: var(--texto);
+
+  cursor: pointer;
+}
+
+.boton-tema:hover {
+  border-color: var(--texto-suave);
+
+  background: var(--superficie-2);
+}
+
+.boton-tema svg {
+  transition: transform 0.4s ease;
+}
+
+.boton-tema:active svg {
+  transform: rotate(-25deg) scale(0.9);
 }

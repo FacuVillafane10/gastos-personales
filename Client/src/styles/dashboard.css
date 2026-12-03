@@ -634,3 +634,10 @@
     justify-content: flex-start;
   }
 }
+
+/* en el celular, el botón de tema va junto al nombre, a la derecha */
+@media (max-width: 430px) {
+  .usuario-header .boton-tema {
+    margin-left: auto;
+  }
+}

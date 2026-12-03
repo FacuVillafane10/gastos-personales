@@ -227,3 +227,11 @@
 .login-header h1 {
   font-weight: 800;
 }
+
+
+/* botón de tema arriba a la derecha de la tarjeta */
+.boton-tema-tarjeta {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+}
