@@ -32,6 +32,7 @@ import {
   vencimientoUrgente,
 } from "../utils/fechas";
 import BarraReparto from "../components/BarraReparto";
+import MontoAnimado from "../components/MontoAnimado";
 
 import ConfirmarSalida from "../components/ConfirmarSalida";
 import CampoImporte from "../components/CampoImporte";
@@ -1442,10 +1443,13 @@ const Movimientos = () => {
               Total del mes
             </span>
 
+            {/* cuenta hasta el total, y de nuevo al editar */}
             <strong>
-              {formatearDinero(
-                total
-              )}
+              <MontoAnimado
+                valor={total}
+                formatear={formatearDinero}
+                duracion={1300}
+              />
             </strong>
 
           </div>

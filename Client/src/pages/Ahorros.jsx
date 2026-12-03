@@ -22,6 +22,7 @@ import { formatearMonto } from "../utils/moneda";
 
 import ConfirmarSalida from "../components/ConfirmarSalida";
 import CampoImporte from "../components/CampoImporte";
+import MontoAnimado from "../components/MontoAnimado";
 import { useAvisoAlCerrar } from "../hooks/useAvisoAlCerrar";
 
 const nombresMeses = [
@@ -470,8 +471,15 @@ const Ahorros = () => {
               {etiqueta}
             </span>
 
+            {/* el total y lo del mes cuentan hasta su valor */}
             <strong>
-              {formatearMonto(acumulado[valor], valor)}
+              <MontoAnimado
+                valor={acumulado[valor]}
+                formatear={(monto) =>
+                  formatearMonto(monto, valor)
+                }
+                duracion={1300}
+              />
             </strong>
 
             <small>Total ahorrado</small>
@@ -483,8 +491,17 @@ const Ahorros = () => {
                   : "ahorro-mes"
               }
             >
-              {netoMes[valor] > 0 ? "+" : ""}
-              {formatearMonto(netoMes[valor], valor)}{" "}
+              <MontoAnimado
+                valor={netoMes[valor]}
+                formatear={(monto) =>
+                  `${monto > 0 ? "+" : ""}${formatearMonto(
+                    monto,
+                    valor
+                  )}`
+                }
+                retraso={200}
+                duracion={1100}
+              />{" "}
               en {nombresMeses[mes - 1].toLowerCase()}
             </p>
 

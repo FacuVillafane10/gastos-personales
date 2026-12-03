@@ -455,7 +455,9 @@ a:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .barra-reparto .barra-reparto-pista,
-  .mes-balance .mes-balance-monto {
+  .mes-balance .mes-balance-monto,
+  .movimientos-total strong,
+  .ahorro-total-card strong {
     animation: fundir 0.5s ease both !important;
   }
 }

@@ -50,9 +50,12 @@ export const useContarHasta = (
       // ease-out cúbico
       const suavizado = 1 - (1 - avance) ** 3;
 
-      const actual = Math.round(
-        desde + (valor - desde) * suavizado
-      );
+      // los pasos intermedios van redondeados; el último es el valor
+      // exacto (para no perder los centavos de los dólares)
+      const actual =
+        avance === 1
+          ? valor
+          : Math.round(desde + (valor - desde) * suavizado);
 
       desdeRef.current = actual;
       setMostrado(actual);

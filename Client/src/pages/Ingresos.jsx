@@ -22,6 +22,7 @@ import { obtenerFechaSugerida } from "../utils/fechas";
 
 import ConfirmarSalida from "../components/ConfirmarSalida";
 import CampoImporte from "../components/CampoImporte";
+import MontoAnimado from "../components/MontoAnimado";
 import { useAvisoAlCerrar } from "../hooks/useAvisoAlCerrar";
 
 const nombresMeses = [
@@ -555,8 +556,13 @@ const Ingresos = () => {
 
           <span>Total del mes</span>
 
+          {/* cuenta hasta el total, y de nuevo al editar */}
           <strong>
-            {formatearDinero(total)}
+            <MontoAnimado
+              valor={total}
+              formatear={formatearDinero}
+              duracion={1300}
+            />
           </strong>
 
         </div>
