@@ -62,18 +62,14 @@ const Captura = ({ nombre, alt, ancho, alto, prioridad = false }) => (
 );
 
 // Los bloques con data-aparecer se muestran al entrar en pantalla (una
-// sola vez). Sin IntersectionObserver o con menos movimiento, se ven
-// directamente.
+// sola vez). Con "reducir movimiento" el CSS deja solo el fundido. Sin
+// IntersectionObserver se ven directamente.
 const useAparecerAlScrollear = (contenedorRef) => {
   useEffect(() => {
     const elementos =
       contenedorRef.current?.querySelectorAll("[data-aparecer]") ?? [];
 
-    const sinMovimiento = window.matchMedia?.(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (sinMovimiento || !("IntersectionObserver" in window)) {
+    if (!("IntersectionObserver" in window)) {
       elementos.forEach((el) => el.classList.add("visible"));
 
       return undefined;

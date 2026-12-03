@@ -444,6 +444,22 @@ a:focus-visible {
   }
 }
 
+/* Con "reducir movimiento" nada se desplaza ni crece, pero lo que
+   aparece lo hace con un fundido corto (solo opacidad). Estas reglas son
+   más específicas que la de arriba, por eso le ganan. */
+@keyframes fundir {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-reparto .barra-reparto-pista,
+  .mes-balance .mes-balance-monto {
+    animation: fundir 0.5s ease both !important;
+  }
+}
+
 
 /* iOS hace zoom al enfocar campos con fuente menor a 16px */
 @media (max-width: 700px) {

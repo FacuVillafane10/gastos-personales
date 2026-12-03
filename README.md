@@ -6,19 +6,21 @@ Aplicación web para llevar las finanzas personales mes a mes: gastos por tarjet
 
 > El backend corre en el plan gratuito de Render: si estuvo inactivo, la primera carga puede tardar unos 30 segundos.
 
-![Dashboard del mes](docs/dashboard.jpg)
+![Mis gastos: cuánto queda del mes, la barra que reparte lo pagado, lo que falta pagar, el ahorro y lo que queda, y los próximos vencimientos](docs/dashboard.jpg)
 
-![La app en el celular: dashboard, resumen por tarjeta y movimientos](docs/celular.jpg)
+![La app en el celular: Mis gastos en modo claro, el detalle de una tarjeta y Mis gastos en modo oscuro](docs/celular.jpg)
 
 | ¿En qué se va la plata? y cuotas pendientes | Movimientos de una tarjeta |
 |---|---|
-| ![Gastos por categoría y cuotas pendientes](docs/graficos.jpg) | ![Movimientos con cuotas y gastos fijos](docs/movimientos.jpg) |
+| ![Gastos por categoría y cuotas pendientes](docs/graficos.jpg) | ![Movimientos de una tarjeta con lo pagado y lo que falta pagar](docs/movimientos.jpg) |
+
+![Portada pública para quien todavía no tiene cuenta](docs/portada.jpg)
 
 <sub>Capturas hechas con una cuenta de demostración y datos inventados.</sub>
 
 ## Funcionalidades
 
-- **Dashboard mensual**: total gastado, pagado y pendiente, ingresos, disponible, gráfico por categoría, cuotas pendientes y próximos vencimientos.
+- **Dashboard mensual**: cuánto queda del mes, con una barra que reparte lo que entró en pagado, falta pagar, ahorro y lo que queda; gráfico por categoría, cuotas pendientes y próximos vencimientos.
 - **Movimientos por origen** (cada tarjeta o cuenta): alta y edición en tabla, buscador, filtros, tilde de "pagado" y navegación entre meses.
 - **Importación de resúmenes PDF** de tarjetas (Visa, Mastercard, Naranja X). El PDF se procesa en el navegador con pdf.js; se detectan consumos, cuotas, vencimiento y titulares adicionales, y el total se controla contra el del resumen.
 - **Reglas de importación**: renombran y categorizan automáticamente las descripciones que se repiten, y sugieren la categoría según el historial.
@@ -26,7 +28,8 @@ Aplicación web para llevar las finanzas personales mes a mes: gastos por tarjet
 - **Gastos fijos**: los gastos marcados como fijos se cargan solos al abrir cada mes.
 - **Ingresos y ahorros** en ARS y USD, con depósitos, retiros y compra de dólares.
 - **Cuentas de usuario**: registro, login, cambio de contraseña y recuperación por mail.
-- **Diseño adaptable**: en el celular las tablas pasan a tarjetas y la barra de guardado queda fija.
+- **Diseño adaptable**: en el celular las tablas pasan a tarjetas y la barra de guardado queda fija. Modo claro por defecto y oscuro automático según el dispositivo.
+- **Portada pública** con capturas de la app para quien todavía no tiene cuenta.
 
 ## Tecnologías
 

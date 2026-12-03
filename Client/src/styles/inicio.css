@@ -289,12 +289,20 @@
   transform: translateY(20px);
 }
 
+/* Con "reducir movimiento": los bloques no suben, solo se funden */
 @media (prefers-reduced-motion: reduce) {
-  .inicio [data-aparecer],
-  .inicio-funcion:not(.visible) .inicio-funcion-imagen {
-    opacity: 1;
-
+  .inicio [data-aparecer] {
     transform: none;
+
+    transition: opacity 0.6s ease !important;
+  }
+
+  .inicio-funcion:not(.visible) .inicio-funcion-imagen {
+    transform: none;
+  }
+
+  .inicio .inicio-hero-imagen {
+    animation: fundir 0.6s ease both !important;
   }
 }
 
