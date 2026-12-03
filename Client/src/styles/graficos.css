@@ -301,7 +301,7 @@
   transform-origin: left center;
 
   transition:
-    transform 1.3s cubic-bezier(0.16, 1, 0.3, 1) var(--retraso, 0ms),
+    transform 1.9s cubic-bezier(0.33, 1, 0.68, 1) var(--retraso, 0ms),
     filter 0.15s ease;
 }
 

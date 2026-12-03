@@ -854,7 +854,7 @@ a:focus-visible {
 ========================= */
 
 .barra-reparto-pista {
-  animation: descubrir-barra 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: descubrir-barra 1.9s cubic-bezier(0.33, 1, 0.68, 1) both;
 }
 
 @keyframes descubrir-barra {

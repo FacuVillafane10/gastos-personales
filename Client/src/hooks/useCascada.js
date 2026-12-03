@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 // Si entran varias juntas (por ejemplo, en la compu), se escalonan de
 // arriba hacia abajo con `paso` ms entre una y otra.
 export const useCascada = ({
-  paso = 110,
+  paso = 170,
   margen = "0px 0px -15% 0px",
 } = {}) => {
   const ref = useRef(null);

@@ -5,7 +5,7 @@ import { useCascada } from "../hooks/useCascada";
 const MESES_VISIBLES = 6;
 
 // Duración de la animación de cada mes (ms)
-const DURACION_MES = 1300;
+const DURACION_MES = 1900;
 
 const CuotasPendientes = ({
   cuotas,
@@ -102,7 +102,7 @@ const CuotasPendientes = ({
             formatear={formatearDinero}
             activo={"total" in retrasos}
             retraso={retrasos.total ?? 0}
-            duracion={1500}
+            duracion={2100}
           />
         </strong>
 

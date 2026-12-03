@@ -3,7 +3,7 @@ import MontoAnimado from "./MontoAnimado";
 import { useCascada } from "../hooks/useCascada";
 
 // Duración de la animación de cada fila (ms)
-const DURACION_FILA = 1300;
+const DURACION_FILA = 1900;
 
 const formatearPorcentaje = (parte, total) => {
   if (total <= 0) return "0%";

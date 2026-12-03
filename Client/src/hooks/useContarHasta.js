@@ -47,8 +47,8 @@ export const useContarHasta = (
         1
       );
 
-      // ease-out cúbico
-      const suavizado = 1 - (1 - avance) ** 3;
+      // ease-out suave (cuadrático): el número se ve avanzar todo el tiempo
+      const suavizado = 1 - (1 - avance) ** 2;
 
       // los pasos intermedios van redondeados; el último es el valor
       // exacto (para no perder los centavos de los dólares)

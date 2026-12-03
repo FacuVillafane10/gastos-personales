@@ -478,7 +478,7 @@ const Ahorros = () => {
                 formatear={(monto) =>
                   formatearMonto(monto, valor)
                 }
-                duracion={1300}
+                duracion={1900}
               />
             </strong>
 
@@ -499,8 +499,8 @@ const Ahorros = () => {
                     valor
                   )}`
                 }
-                retraso={200}
-                duracion={1100}
+                retraso={300}
+                duracion={1700}
               />{" "}
               en {nombresMeses[mes - 1].toLowerCase()}
             </p>

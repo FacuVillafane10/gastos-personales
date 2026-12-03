@@ -1448,7 +1448,7 @@ const Movimientos = () => {
               <MontoAnimado
                 valor={total}
                 formatear={formatearDinero}
-                duracion={1300}
+                duracion={1900}
               />
             </strong>
 
