@@ -1,34 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 
-const prefiereSinMovimiento = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
 // Devuelve un número que va de 0 (o del valor anterior) hasta `valor` en
 // `duracion` ms, frenando al final.
 // - activo: mientras sea false se queda en 0 (por ejemplo, hasta que el
 //   gráfico entre en pantalla).
 // - retraso: ms de espera antes de empezar (para escalonar filas).
-// Si el sistema pide menos movimiento, devuelve el valor directamente.
+// Cuenta también con "reducir movimiento": un número que cambia no se
+// desplaza por la pantalla. Lo que sí se desplaza (barras que crecen,
+// bloques que suben) se reemplaza por un fundido en el CSS.
 export const useContarHasta = (
   valor,
   duracion = 700,
   { activo = true, retraso = 0 } = {}
 ) => {
-  const [mostrado, setMostrado] = useState(
-    prefiereSinMovimiento() ? valor : 0
-  );
+  const [mostrado, setMostrado] = useState(0);
 
-  const desdeRef = useRef(mostrado);
+  const desdeRef = useRef(0);
 
   useEffect(() => {
-    if (prefiereSinMovimiento()) {
-      desdeRef.current = valor;
-      setMostrado(valor);
-
-      return undefined;
-    }
-
     if (!activo) {
       return undefined;
     }

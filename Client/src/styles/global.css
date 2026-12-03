@@ -445,8 +445,9 @@ a:focus-visible {
 }
 
 /* Con "reducir movimiento" nada se desplaza ni crece, pero lo que
-   aparece lo hace con un fundido corto (solo opacidad). Estas reglas son
-   más específicas que la de arriba, por eso le ganan. */
+   aparece lo hace con un fundido (solo opacidad). Los números igual
+   cuentan (eso está en useContarHasta). Estas reglas son más específicas
+   que la de arriba, por eso le ganan. */
 @keyframes fundir {
   from {
     opacity: 0;
@@ -454,11 +455,8 @@ a:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .barra-reparto .barra-reparto-pista,
-  .mes-balance .mes-balance-monto,
-  .movimientos-total strong,
-  .ahorro-total-card strong {
-    animation: fundir 0.5s ease both !important;
+  .barra-reparto .barra-reparto-pista {
+    animation: fundir 0.9s ease both !important;
   }
 }
 
@@ -724,10 +722,12 @@ a:focus-visible {
   border-radius: 8px;
 }
 
+/* un tramo muy chico (por ejemplo, poco pagado) igual se ve como el
+   comienzo de la barra y no como un punto suelto */
 .barra-tramo {
   flex-basis: 0;
 
-  min-width: 4px;
+  min-width: 12px;
 }
 
 .barra-reparto-referencias {
