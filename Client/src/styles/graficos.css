@@ -291,8 +291,9 @@
 
 /* =========================
    ANIMACIÓN AL ENTRAR EN PANTALLA
-   Las barras crecen desde la izquierda, una detrás de otra (--retraso
-   lo pone cada fila), mientras los montos cuentan. Una vez por mes.
+   Cada barra crece desde la izquierda cuando SU fila entra en pantalla
+   (.en-pantalla), mientras el monto cuenta. Si entran varias juntas,
+   --retraso las escalona. Una vez por mes abierto.
 ========================= */
 
 .grafico-card .categoria-barra,
@@ -300,12 +301,12 @@
   transform-origin: left center;
 
   transition:
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--retraso, 0ms),
+    transform 1.3s cubic-bezier(0.16, 1, 0.3, 1) var(--retraso, 0ms),
     filter 0.15s ease;
 }
 
-.grafico-card:not(.en-pantalla) .categoria-barra,
-.grafico-card:not(.en-pantalla) .cuotas-barra {
+.grafico-card li:not(.en-pantalla) .categoria-barra,
+.grafico-card li:not(.en-pantalla) .cuotas-barra {
   transform: scaleX(0);
 }
 
@@ -315,11 +316,11 @@
   .grafico-card .cuotas-barra {
     transform: none !important;
 
-    transition: opacity 0.5s ease var(--retraso, 0ms) !important;
+    transition: opacity 0.6s ease var(--retraso, 0ms) !important;
   }
 
-  .grafico-card:not(.en-pantalla) .categoria-barra,
-  .grafico-card:not(.en-pantalla) .cuotas-barra {
+  .grafico-card li:not(.en-pantalla) .categoria-barra,
+  .grafico-card li:not(.en-pantalla) .cuotas-barra {
     opacity: 0;
   }
 }

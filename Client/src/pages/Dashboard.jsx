@@ -493,7 +493,8 @@ const handleCerrarSesion = async () => {
 
   // "Te quedan $ X" cuenta hasta el monto al abrir el mes
   const balanceAnimado = useContarHasta(
-    Math.abs(balance)
+    Math.abs(balance),
+    1300
   );
 
   // =========================

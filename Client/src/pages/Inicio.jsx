@@ -203,13 +203,17 @@ const Inicio = () => {
 
           {funciones.map((funcion) => (
 
+            // el texto y la captura aparecen por separado: en el celular
+            // la captura queda debajo y se anima recién al llegar a ella
             <article
               key={funcion.clave}
               className="inicio-funcion"
-              data-aparecer
             >
 
-              <div className="inicio-funcion-texto">
+              <div
+                className="inicio-funcion-texto"
+                data-aparecer
+              >
 
                 <h2>{funcion.titulo}</h2>
 
@@ -223,6 +227,7 @@ const Inicio = () => {
                     ? "inicio-celular inicio-funcion-imagen"
                     : "inicio-recorte inicio-funcion-imagen"
                 }
+                data-aparecer
               >
                 <Captura
                   nombre={funcion.clave}

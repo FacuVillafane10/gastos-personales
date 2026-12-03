@@ -1,11 +1,11 @@
 import "../styles/graficos.css";
 import MontoAnimado from "./MontoAnimado";
-import { useEnPantalla } from "../hooks/useEnPantalla";
+import { useCascada } from "../hooks/useCascada";
 
 const MESES_VISIBLES = 6;
 
-// Escalonado entre meses al animar (ms)
-const PASO_MES = 80;
+// Duración de la animación de cada mes (ms)
+const DURACION_MES = 1300;
 
 const CuotasPendientes = ({
   cuotas,
@@ -13,8 +13,9 @@ const CuotasPendientes = ({
   nombresMeses,
   formatearDinero,
 }) => {
-  // El total cuenta y las barras crecen al entrar en pantalla
-  const [refTarjeta, enPantalla] = useEnPantalla();
+  // El total cuenta y cada barra crece cuando ESE elemento entra en
+  // pantalla (una vez por mes abierto)
+  const [refTarjeta, retrasos] = useCascada();
 
   if (!cuotas) {
     return (
@@ -69,11 +70,7 @@ const CuotasPendientes = ({
   return (
     <section
       ref={refTarjeta}
-      className={
-        enPantalla
-          ? "grafico-card en-pantalla"
-          : "grafico-card"
-      }
+      className="grafico-card"
     >
 
       <div className="grafico-encabezado">
@@ -94,14 +91,18 @@ const CuotasPendientes = ({
       </div>
 
 
-      <div className="cuotas-resumen">
+      <div
+        className="cuotas-resumen"
+        data-cascada="total"
+      >
 
         <strong className="cuotas-total">
           <MontoAnimado
             valor={cuotas.total}
             formatear={formatearDinero}
-            activo={enPantalla}
-            duracion={1100}
+            activo={"total" in retrasos}
+            retraso={retrasos.total ?? 0}
+            duracion={1500}
           />
         </strong>
 
@@ -122,12 +123,23 @@ const CuotasPendientes = ({
         aria-label="Cuotas por mes"
       >
 
-        {visibles.map((mes, indice) => (
+        {visibles.map((mes) => {
+          const clave = `${mes.anio}-${mes.mes}`;
+
+          const enPantalla = clave in retrasos;
+
+          const retraso = retrasos[clave] ?? 0;
+
+          return (
 
           <li
-            key={`${mes.anio}-${mes.mes}`}
+            key={clave}
+            data-cascada={clave}
+            className={
+              enPantalla ? "en-pantalla" : undefined
+            }
             style={{
-              "--retraso": `${indice * PASO_MES}ms`,
+              "--retraso": `${retraso}ms`,
             }}
             title={`${
               nombresMeses[mes.mes - 1]
@@ -160,12 +172,14 @@ const CuotasPendientes = ({
               valor={mes.total}
               formatear={formatearDinero}
               activo={enPantalla}
-              retraso={indice * PASO_MES}
+              retraso={retraso}
+              duracion={DURACION_MES}
             />
 
           </li>
 
-        ))}
+          );
+        })}
 
       </ul>
 

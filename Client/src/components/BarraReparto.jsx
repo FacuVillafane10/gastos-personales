@@ -57,7 +57,8 @@ const BarraReparto = ({
               <MontoAnimado
                 valor={tramo.monto}
                 formatear={formatearDinero}
-                retraso={indice * 90}
+                retraso={indice * 120}
+                duracion={1200}
               />
             </b>
 

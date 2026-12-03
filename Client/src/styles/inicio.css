@@ -157,14 +157,14 @@
 
 /* El único momento animado al cargar: el celular sube y aparece */
 .inicio-hero-imagen {
-  animation: subir-celular 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  animation: subir-celular 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
 }
 
 @keyframes subir-celular {
   from {
     opacity: 0;
 
-    transform: translateY(32px);
+    transform: translateY(56px);
   }
 }
 
@@ -267,11 +267,11 @@
 .inicio [data-aparecer] {
   opacity: 0;
 
-  transform: translateY(28px);
+  transform: translateY(44px);
 
   transition:
-    opacity 0.7s ease,
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 1s ease,
+    transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .inicio [data-aparecer].visible {
@@ -280,13 +280,9 @@
   transform: none;
 }
 
-/* la imagen llega un poco después que el texto */
-.inicio-funcion .inicio-funcion-imagen {
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
-}
-
-.inicio-funcion:not(.visible) .inicio-funcion-imagen {
-  transform: translateY(20px);
+/* si el texto y la captura aparecen juntos, la captura llega después */
+.inicio .inicio-funcion-imagen[data-aparecer] {
+  transition-delay: 0.18s;
 }
 
 /* Con "reducir movimiento": los bloques no suben, solo se funden */
@@ -294,15 +290,11 @@
   .inicio [data-aparecer] {
     transform: none;
 
-    transition: opacity 0.6s ease !important;
-  }
-
-  .inicio-funcion:not(.visible) .inicio-funcion-imagen {
-    transform: none;
+    transition: opacity 0.8s ease !important;
   }
 
   .inicio .inicio-hero-imagen {
-    animation: fundir 0.6s ease both !important;
+    animation: fundir 0.8s ease both !important;
   }
 }
 

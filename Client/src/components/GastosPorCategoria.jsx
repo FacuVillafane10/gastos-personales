@@ -1,9 +1,9 @@
 import "../styles/graficos.css";
 import MontoAnimado from "./MontoAnimado";
-import { useEnPantalla } from "../hooks/useEnPantalla";
+import { useCascada } from "../hooks/useCascada";
 
-// Escalonado entre filas al animar (ms)
-const PASO_FILA = 70;
+// Duración de la animación de cada fila (ms)
+const DURACION_FILA = 1300;
 
 const formatearPorcentaje = (parte, total) => {
   if (total <= 0) return "0%";
@@ -25,9 +25,9 @@ const GastosPorCategoria = ({
   periodo,
   formatearDinero,
 }) => {
-  // Las barras crecen y los montos cuentan cuando el gráfico entra en
-  // pantalla (una vez por mes abierto).
-  const [refTarjeta, enPantalla] = useEnPantalla();
+  // Cada barra crece y su monto cuenta cuando ESA fila entra en pantalla
+  // (una vez por mes abierto).
+  const [refTarjeta, retrasos] = useCascada();
 
   const filas = [...(categorias || [])]
     .filter((categoria) => categoria.total > 0)
@@ -89,11 +89,7 @@ const GastosPorCategoria = ({
   return (
     <section
       ref={refTarjeta}
-      className={
-        enPantalla
-          ? "grafico-card en-pantalla"
-          : "grafico-card"
-      }
+      className="grafico-card"
     >
 
       <div className="grafico-encabezado">
@@ -154,19 +150,25 @@ const GastosPorCategoria = ({
           aria-label="Gastos por categoría"
         >
 
-          {filas.map((categoria, indice) => {
+          {filas.map((categoria) => {
             const sinCategoria =
               categoria.id === null;
 
-            const retraso = indice * PASO_FILA;
+            const clave = sinCategoria
+              ? "sin-categoria"
+              : String(categoria.id);
+
+            const enPantalla = clave in retrasos;
+
+            const retraso = retrasos[clave] ?? 0;
 
             return (
 
               <li
-                key={
-                  sinCategoria
-                    ? "sin-categoria"
-                    : categoria.id
+                key={clave}
+                data-cascada={clave}
+                className={
+                  enPantalla ? "en-pantalla" : undefined
                 }
                 title={`${
                   categoria.nombre
@@ -191,6 +193,7 @@ const GastosPorCategoria = ({
                     formatear={formatearDinero}
                     activo={enPantalla}
                     retraso={retraso}
+                    duracion={DURACION_FILA}
                   />
 
                   <MontoAnimado
@@ -201,6 +204,7 @@ const GastosPorCategoria = ({
                     }
                     activo={enPantalla}
                     retraso={retraso}
+                    duracion={DURACION_FILA}
                   />
 
                 </div>
