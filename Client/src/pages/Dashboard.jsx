@@ -28,6 +28,7 @@ import GastoRapido from "../components/GastoRapido";
 import MenuAcciones from "../components/MenuAcciones";
 import BarraReparto from "../components/BarraReparto";
 import PiePagina from "../components/PiePagina";
+import { TarjetaInstalar } from "../components/InstalarApp";
 import BotonTema from "../components/BotonTema";
 import { useContarHasta } from "../hooks/useContarHasta";
 import {
@@ -795,6 +796,11 @@ const handleCerrarSesion = async () => {
           Cargando gastos...
         </p>
       )}
+
+
+      {/* INSTALAR LA APP (celular, desde la segunda visita) */}
+
+      <TarjetaInstalar />
 
 
       {/* AVISO DE COPIA */}

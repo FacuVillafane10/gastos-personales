@@ -1,4 +1,6 @@
 // Pie de página: nombre de la app, autor y enlace al código.
+import { BotonInstalar } from "./InstalarApp";
+
 const PiePagina = () => (
   <footer className="pie-pagina">
 
@@ -24,6 +26,8 @@ const PiePagina = () => (
         Ver el código en GitHub
       </a>
     </p>
+
+    <BotonInstalar />
 
   </footer>
 );

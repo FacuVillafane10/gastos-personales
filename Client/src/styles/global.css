@@ -935,6 +935,72 @@ a:focus-visible {
   color: var(--verde);
 }
 
+.pie-instalar {
+  padding: 0;
+
+  border: 0;
+  background: none;
+  color: var(--texto);
+
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  cursor: pointer;
+}
+
+.pie-instalar:hover {
+  color: var(--verde);
+}
+
+
+/* =========================
+   INSTALAR LA APP
+========================= */
+
+.instalar-tarjeta {
+  margin: 0 0 20px;
+
+  padding: 16px;
+
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+
+  background: var(--superficie);
+}
+
+.instalar-cuerpo h2 {
+  margin: 0 0 4px;
+
+  font-size: 17px;
+}
+
+.instalar-cuerpo p {
+  margin: 0 0 14px;
+
+  color: var(--texto-suave);
+
+  font-size: 14px;
+}
+
+.instalar-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.instalar-pasos {
+  margin: 0 0 18px;
+  padding-left: 22px;
+
+  line-height: 1.5;
+}
+
+.instalar-pasos li + li {
+  margin-top: 8px;
+}
+
 
 /* =========================
    BOTÓN DE TEMA (claro / oscuro)

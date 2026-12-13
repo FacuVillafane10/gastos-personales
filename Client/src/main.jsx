@@ -5,6 +5,9 @@ import { BrowserRouter } from "react-router";
 //import "./index.css";
 import "./styles/global.css";
 import App from "./App.jsx";
+import { registrarServiceWorker } from "./utils/instalar";
+
+registrarServiceWorker();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
