@@ -123,3 +123,84 @@ export const emparejarPorDescripcion = (
     };
   });
 };
+
+// Sirve para las filas de la grilla (cuotaActual) y para las que
+// vienen del servidor (cuota_actual).
+const cuotaDe = (fila) => ({
+  actual: Number(fila.cuotaActual ?? fila.cuota_actual) || 0,
+  totales:
+    Number(fila.cuotasTotales ?? fila.cuotas_totales) || 0,
+});
+
+const mismoImporte = (a, b) =>
+  Math.abs(Number(a) - Number(b)) < 0.005;
+
+// Empareja las copias con lo que ya hay en el mes destino:
+// - Una cuota (ej. 3/6) que ya está en el mes (mismo número y total, y
+//   misma descripción o mismo importe) no se vuelve a traer: queda con
+//   yaEsta = true para mostrarla y no copiarla. Así no se duplican las
+//   cuotas que se cargaron solas o se importaron del resumen, aunque
+//   tengan otro nombre.
+// - Un gasto sin cuotas con la misma descripción que uno sin cuotas ya
+//   cargado lo actualiza (existente); si no, es un gasto nuevo.
+// Cada gasto existente se usa una sola vez.
+export const emparejarCopias = (copias, existentes) => {
+  const usados = new Set();
+
+  const libres = (condicion) =>
+    existentes.filter(
+      (fila) => !usados.has(fila.id) && condicion(fila)
+    );
+
+  return copias.map((copia) => {
+    const cuota = cuotaDe(copia);
+
+    if (cuota.actual > 0) {
+      const candidatos = libres((fila) => {
+        const otra = cuotaDe(fila);
+
+        return (
+          otra.actual === cuota.actual &&
+          otra.totales === cuota.totales
+        );
+      });
+
+      const existente =
+        candidatos.find(
+          (fila) =>
+            normalizar(fila.descripcion) ===
+            normalizar(copia.descripcion)
+        ) ||
+        candidatos.find((fila) =>
+          mismoImporte(fila.monto, copia.monto)
+        );
+
+      if (existente) {
+        usados.add(existente.id);
+      }
+
+      return {
+        copia,
+        existente: existente || null,
+        yaEsta: Boolean(existente),
+      };
+    }
+
+    const existente = libres(
+      (fila) =>
+        cuotaDe(fila).actual === 0 &&
+        normalizar(fila.descripcion) ===
+          normalizar(copia.descripcion)
+    )[0];
+
+    if (existente) {
+      usados.add(existente.id);
+    }
+
+    return {
+      copia,
+      existente: existente || null,
+      yaEsta: false,
+    };
+  });
+};

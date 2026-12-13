@@ -37,16 +37,21 @@ const formatearFecha = (fecha) =>
       ).padStart(2, "0")}/${String(fecha.anio).slice(-2)}`
     : "—";
 
+// Tipos que se marcan solos para cargar.
+const TIPOS_A_CARGAR = ["consumo", "cuota", "impuesto"];
+
 // Los créditos (devoluciones, bonificaciones) no se pueden cargar como
 // gasto; los consumos en dólares quedan sin marcar para revisarlos. Si
 // el movimiento reemplaza a un gasto cargado a mano, toma su categoría.
-const preparaFilas = (movimientos) =>
+// Los de titulares no elegidos se muestran sin marcar, para poder
+// cargar alguno suelto.
+const preparaFilas = (movimientos, titularesElegidos) =>
   movimientos.map((movimiento, indice) => ({
     ...movimiento,
     clave: movimiento.indice ?? indice,
-    seleccionado: ["consumo", "cuota", "impuesto"].includes(
-      movimiento.tipo
-    ),
+    seleccionado:
+      TIPOS_A_CARGAR.includes(movimiento.tipo) &&
+      titularesElegidos.has(claveTitular(movimiento)),
     montoCarga: Math.abs(movimiento.monto),
     categoriaId:
       movimiento.reemplaza?.categoriaId ||
@@ -114,16 +119,15 @@ const ImportarResumen = ({
 
   const [filas, setFilas] = useState([]);
 
-  // El PDF reemplaza lo cargado en el mes: se borran los gastos que ya
-  // había, salvo los que se marquen para conservar.
-  const [conservar, setConservar] = useState(
+  // El PDF reemplaza solo los gastos que coinciden con un movimiento
+  // marcado; el resto de lo cargado en el mes se conserva, salvo los
+  // que se marquen acá para borrar.
+  const [borrarOtros, setBorrarOtros] = useState(
     () => new Set()
   );
 
-  // Titulares cuyos movimientos se muestran y se pueden cargar.
-  const [elegidos, setElegidos] = useState(
-    () => new Set()
-  );
+  // Orden de los titulares en el resumen (para agruparlos).
+  const [ordenTitulares, setOrdenTitulares] = useState([]);
 
   // Reglas de nombre/categoría y categorías usadas antes.
   const [reglas, setReglas] = useState([]);
@@ -142,36 +146,54 @@ const ImportarResumen = ({
     categorias.map((categoria) => categoria.id)
   );
 
-  // Las filas se arman solo con los titulares elegidos, así el
-  // emparejamiento con lo ya cargado no usa movimientos ocultos.
+  // Se muestran los movimientos de todos los titulares, agrupados por
+  // titular. Los de los titulares elegidos se emparejan primero con lo
+  // ya cargado, así un gasto tuyo lo reemplaza un movimiento que se va
+  // a cargar y no uno de otro titular.
   const armarFilas = (
     leido,
     titularesElegidos,
+    orden,
     reglasActuales = reglas,
     sugeridasActuales = sugeridas
-  ) =>
-    preparaFilas(
-      aplicarReglas(
-        emparejarConExistentes(
-          leido.movimientos
-            .map((movimiento, indice) => ({
-              ...movimiento,
-              indice,
-            }))
-            .filter((movimiento) =>
-              titularesElegidos.has(claveTitular(movimiento))
-            ),
-          existentes
+  ) => {
+    const conIndice = leido.movimientos.map(
+      (movimiento, indice) => ({ ...movimiento, indice })
+    );
+
+    const posicion = (movimiento) =>
+      orden.indexOf(claveTitular(movimiento));
+
+    const emparejados = emparejarConExistentes(
+      [
+        ...conIndice.filter((movimiento) =>
+          titularesElegidos.has(claveTitular(movimiento))
         ),
+        ...conIndice.filter(
+          (movimiento) =>
+            !titularesElegidos.has(claveTitular(movimiento))
+        ),
+      ],
+      existentes
+    ).sort(
+      (a, b) =>
+        posicion(a) - posicion(b) || a.indice - b.indice
+    );
+
+    return preparaFilas(
+      aplicarReglas(
+        emparejados,
         reglasActuales,
         sugeridasActuales
-      )
+      ),
+      titularesElegidos
     ).map((fila) =>
       // solo categorías que se pueden elegir
       idsCategorias.has(Number(fila.categoriaId))
         ? fila
         : { ...fila, categoriaId: "" }
     );
+  };
 
   const leerArchivo = async (event) => {
     event.preventDefault();
@@ -192,9 +214,14 @@ const ImportarResumen = ({
 
       setResumen(leido);
 
-      const disponibles = new Set(
-        leido.movimientos.map(claveTitular)
+      // Titulares en el orden del resumen; "Cargos generales" al final
+      const orden = [
+        ...new Set(leido.movimientos.map(claveTitular)),
+      ].sort(
+        (a, b) => (a === GENERALES) - (b === GENERALES)
       );
+
+      const disponibles = new Set(orden);
 
       const anteriores = (leerElegidos(origenId) || []).filter(
         (clave) => disponibles.has(clave)
@@ -205,7 +232,7 @@ const ImportarResumen = ({
           ? new Set(anteriores)
           : disponibles;
 
-      setElegidos(iniciales);
+      setOrdenTitulares(orden);
 
       // Si el servidor no responde, se importa igual sin automatismos.
       const [reglasLeidas, sugeridasLeidas] = await Promise.all([
@@ -221,12 +248,13 @@ const ImportarResumen = ({
         armarFilas(
           leido,
           iniciales,
+          orden,
           reglasLeidas,
           sugeridasLeidas
         )
       );
 
-      setConservar(new Set());
+      setBorrarOtros(new Set());
     } catch (error) {
       if (error instanceof ErrorClave) {
         setPideClave(true);
@@ -246,28 +274,44 @@ const ImportarResumen = ({
     );
   };
 
-  const titulares = resumen
-    ? [...new Set(resumen.movimientos.map(claveTitular))].map(
-        (clave) => ({
-          clave,
-          cantidad: resumen.movimientos.filter(
-            (movimiento) => claveTitular(movimiento) === clave
-          ).length,
-        })
+  // Movimientos de cada titular, con cuántos están marcados.
+  const titulares = ordenTitulares.map((clave) => {
+    const delTitular = filas.filter(
+      (fila) => claveTitular(fila) === clave
+    );
+
+    const marcadas = delTitular.filter(
+      (fila) => fila.seleccionado
+    );
+
+    return {
+      clave,
+      cantidad: delTitular.length,
+      marcadas: marcadas.length,
+      total: marcadas.reduce(
+        (suma, fila) => suma + (Number(fila.montoCarga) || 0),
+        0
+      ),
+    };
+  });
+
+  const hayVariosTitulares = titulares.length > 1;
+
+  // Marca o desmarca todos los movimientos de un titular (sin perder
+  // lo que ya se editó en las filas). Al marcar, toma los que se cargan
+  // normalmente (no los créditos ni los consumos en dólares).
+  const cambiarTitular = (clave, marcar) => {
+    setFilas((actuales) =>
+      actuales.map((fila) =>
+        claveTitular(fila) !== clave
+          ? fila
+          : {
+              ...fila,
+              seleccionado:
+                marcar && TIPOS_A_CARGAR.includes(fila.tipo),
+            }
       )
-    : [];
-
-  const cambiarTitular = (clave) => {
-    const nuevos = new Set(elegidos);
-
-    if (nuevos.has(clave)) nuevos.delete(clave);
-    else nuevos.add(clave);
-
-    setElegidos(nuevos);
-
-    setFilas(armarFilas(resumen, nuevos));
-
-    setReglaNueva(null);
+    );
   };
 
   const abrirReglaNueva = (fila) => {
@@ -338,12 +382,23 @@ const ImportarResumen = ({
       .map((fila) => [fila.reemplaza.id, fila])
   );
 
+  // Gastos ya cargados que reemplaza un movimiento marcado
+  const reemplazado = (gasto) =>
+    reemplazadoPor.get(gasto.id)?.seleccionado === true;
+
+  const cantidadReemplazados = existentes.filter(
+    reemplazado
+  ).length;
+
   const idsABorrar = existentes
-    .filter((gasto) => !conservar.has(gasto.id))
+    .filter(
+      (gasto) =>
+        reemplazado(gasto) || borrarOtros.has(gasto.id)
+    )
     .map((gasto) => gasto.id);
 
-  const cambiarConservar = (id, valor) => {
-    setConservar((actual) => {
+  const cambiarBorrarOtro = (id, valor) => {
+    setBorrarOtros((actual) => {
       const nuevo = new Set(actual);
 
       if (valor) nuevo.add(id);
@@ -372,12 +427,20 @@ const ImportarResumen = ({
       return;
     }
 
-    if (titulares.length > 1) {
-      guardarElegidos(origenId, elegidos);
+    if (hayVariosTitulares) {
+      guardarElegidos(
+        origenId,
+        new Set(
+          titulares
+            .filter((titular) => titular.marcadas > 0)
+            .map((titular) => titular.clave)
+        )
+      );
     }
 
     onImportar(
       armarGastos({
+        conTitular: hayVariosTitulares,
         movimientos: seleccionadas.map((fila) => ({
           ...fila,
           montoCarga: Number(fila.montoCarga),
@@ -528,12 +591,12 @@ const ImportarResumen = ({
           <>
 
             <p className="modal-ayuda">
-              Marcá los movimientos que querés cargar. El
-              resumen reemplaza lo cargado este mes: si un gasto
-              tuyo coincide (mismo importe y cuota), se mantiene
-              su nombre y categoría. Los consumos en dólares
-              quedan sin marcar: si los cargás, poné el importe
-              en pesos.
+              Marcá los movimientos que querés cargar. Si un
+              gasto tuyo del mes coincide (mismo importe y
+              cuota), el movimiento lo reemplaza y mantiene su
+              nombre y categoría; el resto de lo cargado se
+              conserva. Los consumos en dólares quedan sin
+              marcar: si los cargás, poné el importe en pesos.
             </p>
 
             {diferenciaControl !== null && (
@@ -585,24 +648,36 @@ const ImportarResumen = ({
               </div>
             )}
 
-            {titulares.length > 1 && (
+            {hayVariosTitulares && (
 
               <div className="importar-titulares">
 
                 <span>Titulares:</span>
 
-                {titulares.map(({ clave, cantidad }) => (
+                {titulares.map(({ clave, cantidad, marcadas }) => (
                   <button
                     key={clave}
                     type="button"
                     className="chip-titular"
-                    aria-pressed={elegidos.has(clave)}
-                    onClick={() => cambiarTitular(clave)}
+                    aria-pressed={marcadas > 0}
+                    title={
+                      marcadas > 0
+                        ? "Desmarcar todos los de este titular"
+                        : "Marcar todos los de este titular"
+                    }
+                    onClick={() =>
+                      cambiarTitular(clave, marcadas === 0)
+                    }
                   >
-                    {elegidos.has(clave) ? "✓ " : ""}
-                    {nombreTitular(clave)} ({cantidad})
+                    {marcadas > 0 ? "✓ " : ""}
+                    {nombreTitular(clave)} ({marcadas}/{cantidad})
                   </button>
                 ))}
+
+                <small>
+                  Podés marcar gastos sueltos de otro titular en
+                  su grupo.
+                </small>
 
               </div>
 
@@ -625,9 +700,54 @@ const ImportarResumen = ({
 
                 <tbody>
 
-                  {filas.map((fila) => (
+                  {filas.map((fila, indiceFila) => (
 
                     <Fragment key={fila.clave}>
+
+                    {hayVariosTitulares &&
+                      (indiceFila === 0 ||
+                        claveTitular(filas[indiceFila - 1]) !==
+                          claveTitular(fila)) && (() => {
+                        const grupo = titulares.find(
+                          (titular) =>
+                            titular.clave === claveTitular(fila)
+                        );
+
+                        return (
+                          <tr className="fila-titular">
+
+                            <td className="importar-check">
+                              <input
+                                type="checkbox"
+                                aria-label={`Marcar todos los de ${nombreTitular(
+                                  grupo.clave
+                                )}`}
+                                checked={grupo.marcadas > 0}
+                                onChange={(event) =>
+                                  cambiarTitular(
+                                    grupo.clave,
+                                    event.target.checked
+                                  )
+                                }
+                              />
+                            </td>
+
+                            <td colSpan={5}>
+                              <strong>
+                                {nombreTitular(grupo.clave)}
+                              </strong>{" "}
+                              <span>
+                                {grupo.marcadas} de {grupo.cantidad}{" "}
+                                marcado
+                                {grupo.cantidad === 1 ? "" : "s"}
+                                {grupo.marcadas > 0 &&
+                                  ` · ${formatearMonto(grupo.total)}`}
+                              </span>
+                            </td>
+
+                          </tr>
+                        );
+                      })()}
 
                     <tr
                       className={
@@ -873,23 +993,56 @@ const ImportarResumen = ({
               <details className="importar-borrar">
 
                 <summary>
-                  Se borran {idsABorrar.length} de los{" "}
+                  Se reemplazan {cantidadReemplazados} de los{" "}
                   {existentes.length} gastos cargados en{" "}
-                  {nombreMes} (tocá para elegir cuáles conservar)
+                  {nombreMes}; el resto se conserva
+                  {idsABorrar.length > cantidadReemplazados &&
+                    ` y se borran ${
+                      idsABorrar.length - cantidadReemplazados
+                    }`}{" "}
+                  (tocá para elegir si borrar otros)
                 </summary>
 
                 <ul>
                   {existentes.map((gasto) => {
                     const fila = reemplazadoPor.get(gasto.id);
 
+                    const nombre = (
+                      <>
+                        <b>
+                          {gasto.descripcion ||
+                            "(sin descripción)"}
+                        </b>{" "}
+                        {formatearMonto(
+                          Number(gasto.monto) || 0
+                        )}
+                      </>
+                    );
+
+                    // El que reemplaza un movimiento marcado se borra
+                    // siempre (si no, quedaría duplicado). Para
+                    // conservarlo, desmarcá ese movimiento.
+                    if (fila && fila.seleccionado) {
+                      return (
+                        <li key={gasto.id}>
+                          <span>{nombre}</span>
+
+                          <small>
+                            Lo reemplaza {fila.descripcion} del
+                            resumen
+                          </small>
+                        </li>
+                      );
+                    }
+
                     return (
                       <li key={gasto.id}>
                         <label>
                           <input
                             type="checkbox"
-                            checked={conservar.has(gasto.id)}
+                            checked={borrarOtros.has(gasto.id)}
                             onChange={(event) =>
-                              cambiarConservar(
+                              cambiarBorrarOtro(
                                 gasto.id,
                                 event.target.checked
                               )
@@ -897,20 +1050,14 @@ const ImportarResumen = ({
                           />
 
                           <span>
-                            Conservar{" "}
-                            <b>
-                              {gasto.descripcion ||
-                                "(sin descripción)"}
-                            </b>{" "}
-                            {formatearMonto(
-                              Number(gasto.monto) || 0
-                            )}
+                            Borrar {nombre}
                           </span>
                         </label>
 
-                        {fila && fila.seleccionado && (
+                        {fila && (
                           <small>
-                            Lo reemplaza {fila.descripcion}
+                            Coincide con {fila.descripcion} del
+                            resumen, que no está marcado
                           </small>
                         )}
                       </li>

@@ -498,7 +498,7 @@
   flex-direction: column;
   gap: 8px;
 
-  max-height: 260px;
+  max-height: min(60vh, 520px);
   margin: 0;
   padding: 0;
 
@@ -524,6 +524,31 @@
   color: var(--texto-suave);
 
   font-size: 13px;
+}
+
+.copia-lista .copia-detalle {
+  margin-top: 6px;
+}
+
+.copia-lista .copia-detalle summary {
+  color: var(--verde);
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.copia-lista .copia-detalle .elegir-gastos {
+  margin-top: 8px;
+}
+
+.copia-lista .elegir-gastos span {
+  font-size: inherit;
+}
+
+.copia-lista .elegir-gastos ul {
+  max-height: 220px;
 }
 
 

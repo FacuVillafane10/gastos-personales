@@ -18,11 +18,12 @@ import {
 } from "../services/api";
 
 import {
-  emparejarPorDescripcion,
+  emparejarCopias,
   generarCopias,
 } from "../utils/copiarGastos";
 
 import CuotasPendientes from "../components/CuotasPendientes";
+import ElegirGastos from "../components/ElegirGastos";
 import GastoRapido from "../components/GastoRapido";
 import MenuAcciones from "../components/MenuAcciones";
 import BarraReparto from "../components/BarraReparto";
@@ -178,6 +179,10 @@ const Dashboard = () => {
   const [procesandoCopia, setProcesandoCopia] =
     useState(false);
 
+  // Gastos elegidos para copiar: "origenId:índice" de cada par
+  const [elegidasCopia, setElegidasCopia] =
+    useState(() => new Set());
+
   const [avisoCopia, setAvisoCopia] =
     useState("");
 
@@ -253,6 +258,7 @@ const handleCerrarSesion = async () => {
     setAnioOrigen(anioPrevio);
     setPasoCopia("elegir");
     setPlanCopia([]);
+    setElegidasCopia(new Set());
     setErrorCopia("");
     setModalCopia(true);
   };
@@ -324,12 +330,8 @@ const handleCerrarSesion = async () => {
               idsCategoriasValidas,
             });
 
-            const emparejadas =
-              emparejarPorDescripcion(
-                copias,
-                gastosDestino
-              );
-
+            // Las cuotas que ya están en el mes destino no se
+            // vuelven a traer (yaEsta).
             return {
               origen,
 
@@ -338,20 +340,10 @@ const handleCerrarSesion = async () => {
 
               cuotasFinalizadas,
 
-              crear: emparejadas
-                .filter(
-                  (par) => !par.existente
-                )
-                .map((par) => par.copia),
-
-              actualizar: emparejadas
-                .filter(
-                  (par) => par.existente
-                )
-                .map((par) => ({
-                  id: par.existente.id,
-                  ...par.copia,
-                })),
+              pares: emparejarCopias(
+                copias,
+                gastosDestino
+              ),
             };
           }
         )
@@ -361,27 +353,38 @@ const handleCerrarSesion = async () => {
         (item) => item.tieneGastos
       );
 
-      const totalACopiar = conGastos.reduce(
-        (suma, item) =>
-          suma +
-          item.crear.length +
-          item.actualizar.length,
-        0
+      const claves = conGastos.flatMap((item) =>
+        item.pares
+          .map((par, indice) =>
+            par.yaEsta
+              ? null
+              : `${item.origen.id}:${indice}`
+          )
+          .filter(Boolean)
       );
 
-      if (totalACopiar === 0) {
+      if (claves.length === 0) {
+        const hayCopias = conGastos.some(
+          (item) => item.pares.length > 0
+        );
+
         setErrorCopia(
           conGastos.length === 0
             ? `No hay gastos cargados en ${
                 nombresMeses[mesOrigen - 1]
               } ${anioOrigen}.`
-            : "Todos los gastos de ese mes son cuotas que ya terminaron."
+            : hayCopias
+              ? "Las cuotas de ese mes ya están cargadas en este mes."
+              : "Todos los gastos de ese mes son cuotas que ya terminaron."
         );
 
         return;
       }
 
       setPlanCopia(conGastos);
+
+      // Por defecto se trae todo lo que no está ya en el mes
+      setElegidasCopia(new Set(claves));
 
       setPasoCopia("revisar");
     } catch (error) {
@@ -404,9 +407,11 @@ const handleCerrarSesion = async () => {
     let copiados = 0;
 
     for (const item of planCopia) {
+      const { crear, actualizar } =
+        elegidosDe(item);
+
       const cantidad =
-        item.crear.length +
-        item.actualizar.length;
+        crear.length + actualizar.length;
 
       if (cantidad === 0) continue;
 
@@ -414,8 +419,8 @@ const handleCerrarSesion = async () => {
         await guardarCambiosGastos(
           item.origen.id,
           {
-            crear: item.crear,
-            actualizar: item.actualizar,
+            crear,
+            actualizar,
           }
         );
 
@@ -456,11 +461,73 @@ const handleCerrarSesion = async () => {
     );
   };
 
+  // Lo elegido de un origen: gastos nuevos y gastos a actualizar (el
+  // que ya estaba conserva si estaba pagado).
+  const elegidosDe = (item) => {
+    const elegidos = item.pares.filter(
+      (par, indice) =>
+        !par.yaEsta &&
+        elegidasCopia.has(`${item.origen.id}:${indice}`)
+    );
+
+    return {
+      crear: elegidos
+        .filter((par) => !par.existente)
+        .map((par) => par.copia),
+
+      actualizar: elegidos
+        .filter((par) => par.existente)
+        .map((par) => ({
+          id: par.existente.id,
+          ...par.copia,
+          pagado: par.existente.pagado === true,
+        })),
+    };
+  };
+
+  // Elegir/quitar en la lista de un origen sin tocar los demás.
+  const cambiarElegidasOrigen = (origenId, nuevas) => {
+    const prefijo = `${origenId}:`;
+
+    setElegidasCopia(
+      new Set([
+        ...[...elegidasCopia].filter(
+          (clave) => !clave.startsWith(prefijo)
+        ),
+        ...[...nuevas].filter((clave) =>
+          clave.startsWith(prefijo)
+        ),
+      ])
+    );
+  };
+
+  const itemsCopiaDe = (item) =>
+    item.pares.map(
+      ({ copia, existente, yaEsta }, indice) => ({
+        clave: `${item.origen.id}:${indice}`,
+        descripcion: copia.descripcion,
+        monto: copia.monto,
+        detalle: copia.cuotaActual
+          ? `Cuota ${copia.cuotaActual}/${copia.cuotasTotales}`
+          : null,
+        bloqueado: yaEsta,
+        nota: yaEsta
+          ? "Ya está en este mes: no se duplica"
+          : existente
+            ? "Actualiza al que ya está cargado con ese nombre"
+            : null,
+      })
+    );
+
   const totalPlanCopia = planCopia.reduce(
-    (suma, item) =>
-      suma +
-      item.crear.length +
-      item.actualizar.length,
+    (suma, item) => {
+      const { crear, actualizar } =
+        elegidosDe(item);
+
+      return (
+        suma + crear.length + actualizar.length
+      );
+    },
     0
   );
 
@@ -1364,8 +1431,10 @@ const handleCerrarSesion = async () => {
                   {nombresMeses[mes - 1]} {anio}.
                   Si ya hay un gasto con la misma
                   descripción, se actualiza con
-                  los datos del mes elegido. Antes
-                  de guardar vas a ver un resumen.
+                  los datos del mes elegido; las
+                  cuotas que ya están no se
+                  duplican. Antes de guardar elegís
+                  si copiar todo o solo algunos.
                 </p>
 
                 <div className="fila-selectores">
@@ -1489,7 +1558,15 @@ const handleCerrarSesion = async () => {
 
                 <ul className="copia-lista">
 
-                  {planCopia.map((item) => (
+                  {planCopia.map((item) => {
+                    const { crear, actualizar } =
+                      elegidosDe(item);
+
+                    const yaEstan = item.pares.filter(
+                      (par) => par.yaEsta
+                    ).length;
+
+                    return (
 
                     <li key={item.origen.id}>
 
@@ -1498,14 +1575,20 @@ const handleCerrarSesion = async () => {
                       </strong>
 
                       <span>
-                        {item.crear.length} nuevo
-                        {item.crear.length === 1
+                        {crear.length} nuevo
+                        {crear.length === 1
                           ? ""
                           : "s"}
-                        {item.actualizar.length > 0 &&
+                        {actualizar.length > 0 &&
                           ` · ${
-                            item.actualizar.length
+                            actualizar.length
                           } a actualizar`}
+                        {yaEstan > 0 &&
+                          ` · ${yaEstan} cuota${
+                            yaEstan === 1
+                              ? " ya está"
+                              : "s ya están"
+                          } en este mes`}
                         {item.cuotasFinalizadas >
                           0 &&
                           ` · ${
@@ -1523,9 +1606,34 @@ const handleCerrarSesion = async () => {
                           } sin copiar`}
                       </span>
 
+                      {item.pares.length > 0 && (
+
+                        <details className="copia-detalle">
+
+                          <summary>
+                            Elegir cuáles
+                          </summary>
+
+                          <ElegirGastos
+                            items={itemsCopiaDe(item)}
+                            elegidos={elegidasCopia}
+                            onCambiar={(nuevas) =>
+                              cambiarElegidasOrigen(
+                                item.origen.id,
+                                nuevas
+                              )
+                            }
+                            disabled={procesandoCopia}
+                          />
+
+                        </details>
+
+                      )}
+
                     </li>
 
-                  ))}
+                    );
+                  })}
 
                 </ul>
 
@@ -1554,7 +1662,10 @@ const handleCerrarSesion = async () => {
                     type="button"
                     className="boton-guardar"
                     onClick={confirmarCopia}
-                    disabled={procesandoCopia}
+                    disabled={
+                      procesandoCopia ||
+                      totalPlanCopia === 0
+                    }
                   >
                     {procesandoCopia
                       ? "Copiando..."

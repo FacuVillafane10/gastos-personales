@@ -56,13 +56,15 @@ export const obtenerGastosMensuales = async (
 // faltan (2/6 a 6/6) en los meses siguientes, mismo día del mes (si el
 // mes es más corto, el último día). No se duplica una cuota que ya
 // existe en ese mes con la misma descripción, número e importe (por
-// ejemplo, si se cargó antes o se importó del resumen). Devuelve
-// cuántas cuotas se crearon.
+// ejemplo, si se cargó antes o se importó del resumen). Con maxMeses
+// se cargan solo las próximas N cuotas (null = todas las que faltan).
+// Devuelve cuántas cuotas se crearon.
 const crearCuotasFuturas = async (
   client,
   usuarioId,
   origenId,
-  gastos
+  gastos,
+  maxMeses = null
 ) => {
   let creadas = 0;
 
@@ -88,7 +90,8 @@ const crearCuotasFuturas = async (
 
     for (
       let meses = 1;
-      gasto.cuotaActual + meses <= gasto.cuotasTotales;
+      gasto.cuotaActual + meses <= gasto.cuotasTotales &&
+      (maxMeses === null || meses <= maxMeses);
       meses++
     ) {
       const cuota = gasto.cuotaActual + meses;
@@ -199,11 +202,14 @@ const crearCuotasFuturas = async (
 // Carga en los meses siguientes las cuotas que faltan de los gastos en
 // cuotas del mes indicado (para gastos guardados antes de que existiera
 // la carga automática). No duplica las que ya están.
+// ids: solo esos gastos (null = todos los del mes en cuotas).
+// cantidad: solo las próximas N cuotas de cada uno (null = todas).
 export const cargarCuotasSiguientes = async (
   usuarioId,
   origenId,
   anio,
-  mes
+  mes,
+  { ids = null, cantidad = null } = {}
 ) => {
   const client = await pool.connect();
 
@@ -240,9 +246,10 @@ export const cargarCuotasSiguientes = async (
           AND cuota_actual < cuotas_totales
           AND fecha >= MAKE_DATE($3, $4, 1)
           AND fecha < MAKE_DATE($3, $4, 1) + INTERVAL '1 month'
+          AND ($5::INTEGER[] IS NULL OR id = ANY($5::INTEGER[]))
         ORDER BY fecha, id
       `,
-      [origenId, usuarioId, anio, mes]
+      [origenId, usuarioId, anio, mes, ids]
     );
 
     const creadas = await crearCuotasFuturas(
@@ -257,7 +264,8 @@ export const cargarCuotasSiguientes = async (
         cuotaActual: fila.cuota_actual,
         cuotasTotales: fila.cuotas_totales,
         observaciones: fila.observaciones,
-      }))
+      })),
+      cantidad
     );
 
     await client.query("COMMIT");

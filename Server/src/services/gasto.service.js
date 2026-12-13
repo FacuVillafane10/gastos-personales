@@ -202,21 +202,68 @@ export const listarGastosMensuales = async (
   }));
 };
 
+// ids: gastos elegidos (si no viene, todos los del mes en cuotas).
+// cantidad: cuántas cuotas siguientes cargar de cada uno (si no
+// viene, todas las que faltan).
 export const generarCuotasSiguientes = async (
   usuarioId,
   origenId,
   anio,
-  mes
+  mes,
+  { ids = null, cantidad = null } = {}
 ) => {
   const id = validarOrigenId(origenId);
 
   const periodo = validarPeriodo(anio, mes);
 
+  let idsGastos = null;
+
+  if (ids !== null && ids !== undefined) {
+    if (!Array.isArray(ids)) {
+      throw new Error("Los gastos elegidos son inválidos");
+    }
+
+    idsGastos = ids.map((gastoId) => {
+      const numero = Number(gastoId);
+
+      if (!Number.isInteger(numero) || numero <= 0) {
+        throw new Error("Existe un ID de gasto inválido");
+      }
+
+      return numero;
+    });
+
+    if (idsGastos.length === 0) {
+      throw new Error("Elegí al menos un gasto en cuotas");
+    }
+  }
+
+  let cantidadCuotas = null;
+
+  if (
+    cantidad !== null &&
+    cantidad !== undefined &&
+    cantidad !== ""
+  ) {
+    cantidadCuotas = Number(cantidad);
+
+    if (
+      !Number.isInteger(cantidadCuotas) ||
+      cantidadCuotas <= 0 ||
+      cantidadCuotas > 120
+    ) {
+      throw new Error(
+        "La cantidad de cuotas a cargar es inválida"
+      );
+    }
+  }
+
   return await cargarCuotasSiguientes(
     usuarioId,
     id,
     periodo.anio,
-    periodo.mes
+    periodo.mes,
+    { ids: idsGastos, cantidad: cantidadCuotas }
   );
 };
 

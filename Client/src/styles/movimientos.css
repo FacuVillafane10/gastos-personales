@@ -608,6 +608,12 @@
   cursor: pointer;
 }
 
+.importar-titulares small {
+  flex-basis: 100%;
+
+  color: var(--texto-tenue);
+}
+
 .chip-titular[aria-pressed="true"] {
   border-color: var(--verde);
 
@@ -663,6 +669,16 @@
 
 .tabla-importar tr.fila-apagada td {
   opacity: 0.5;
+}
+
+/* Encabezado de cada titular (resumen con tarjetas adicionales) */
+.tabla-importar tr.fila-titular td {
+  background: var(--superficie-2);
+  color: var(--texto-suave);
+}
+
+.tabla-importar tr.fila-titular strong {
+  color: var(--texto);
 }
 
 .tabla-importar input[type="checkbox"] {
@@ -841,18 +857,22 @@
 
   padding: 10px 12px;
 
-  border: 1px solid color-mix(in srgb, var(--peligro) 30%, transparent);
+  border: 1px solid var(--borde);
   border-radius: 9px;
 
-  background: var(--peligro-fondo);
+  background: var(--superficie-2);
 
   font-size: 13px;
 }
 
 .importar-borrar summary {
-  color: var(--peligro);
+  color: var(--texto-suave);
 
   cursor: pointer;
+}
+
+.importar-borrar li > span {
+  color: var(--texto-suave);
 }
 
 .importar-borrar ul {
@@ -884,7 +904,7 @@
   width: 16px;
   height: 16px;
 
-  accent-color: var(--verde);
+  accent-color: var(--peligro);
 }
 
 .importar-borrar small {
@@ -947,6 +967,16 @@
 
   .tabla-importar .importar-check {
     grid-area: check;
+  }
+
+  .tabla-importar tr.fila-titular {
+    grid-template-areas: "check desc desc";
+
+    background: var(--superficie-2);
+  }
+
+  .tabla-importar tr.fila-titular td:last-child {
+    grid-area: desc;
   }
 
   .tabla-importar .importar-celda-descripcion {

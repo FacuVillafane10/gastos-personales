@@ -330,9 +330,16 @@ export const obtenerVencimiento =
 
 // CARGAR CUOTAS SIGUIENTES
 // (las cuotas que faltan de los gastos en cuotas del mes)
+// ids: solo esos gastos (null = todos). cantidad: solo las próximas N
+// cuotas de cada uno (null = todas las que faltan).
 
 export const cargarCuotasSiguientes =
-  async (origenId, anio, mes) => {
+  async (
+    origenId,
+    anio,
+    mes,
+    { ids = null, cantidad = null } = {}
+  ) => {
     return await apiFetch(
       "/gastos/cuotas-siguientes",
       {
@@ -342,6 +349,8 @@ export const cargarCuotasSiguientes =
           origenId,
           anio,
           mes,
+          ids,
+          cantidad,
         }),
       }
     );
