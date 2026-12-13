@@ -1,23 +1,12 @@
 import pool from "../database/db.js";
 
-export const buscarUsuarioPorEmail = async (email) => {
-  const { rows } = await pool.query(
-    `
-      SELECT
-        id,
-        nombre,
-        email,
-        password_hash,
-        activo
-      FROM usuarios
-      WHERE email = $1
-      LIMIT 1
-    `,
-    [email]
-  );
-
-  return rows[0] || null;
-};
+const COLUMNAS = `
+  id,
+  nombre,
+  email,
+  activo,
+  google_sub
+`;
 
 export const buscarUsuarioPorId = async (id) => {
   const { rows } = await pool.query(
@@ -37,15 +26,58 @@ export const buscarUsuarioPorId = async (id) => {
   return rows[0] || null;
 };
 
+// Cuenta ya vinculada a esa cuenta de Google.
+export const buscarUsuarioPorGoogle = async (googleSub) => {
+  const { rows } = await pool.query(
+    `
+      SELECT ${COLUMNAS}
+      FROM usuarios
+      WHERE google_sub = $1
+      LIMIT 1
+    `,
+    [googleSub]
+  );
 
-// ===================================
-// CREAR USUARIO
-// ===================================
+  return rows[0] || null;
+};
 
-export const crearUsuario = async ({
+export const buscarUsuarioPorEmail = async (email) => {
+  const { rows } = await pool.query(
+    `
+      SELECT ${COLUMNAS}
+      FROM usuarios
+      WHERE LOWER(email) = $1
+      LIMIT 1
+    `,
+    [email]
+  );
+
+  return rows[0] || null;
+};
+
+// Vincula una cuenta existente (de las de email y contraseña) con su
+// cuenta de Google. Solo si todavía no tiene otra vinculada.
+export const vincularGoogle = async (id, googleSub) => {
+  const { rows } = await pool.query(
+    `
+      UPDATE usuarios
+      SET google_sub = $2
+      WHERE id = $1
+        AND google_sub IS NULL
+      RETURNING ${COLUMNAS}
+    `,
+    [id, googleSub]
+  );
+
+  return rows[0] || null;
+};
+
+// Cuenta nueva creada desde Google. password_hash queda con un valor
+// que no es una contraseña (ya no se ingresa con contraseña).
+export const crearUsuarioGoogle = async ({
   nombre,
   email,
-  passwordHash,
+  googleSub,
 }) => {
   const { rows } = await pool.query(
     `
@@ -53,65 +85,14 @@ export const crearUsuario = async ({
         nombre,
         email,
         password_hash,
-        activo
+        activo,
+        google_sub
       )
-      VALUES ($1, $2, $3, true)
-      RETURNING
-        id,
-        nombre,
-        email,
-        activo
+      VALUES ($1, $2, 'google', TRUE, $3)
+      RETURNING ${COLUMNAS}
     `,
-    [
-      nombre,
-      email,
-      passwordHash,
-    ]
+    [nombre, email, googleSub]
   );
 
   return rows[0];
-};
-
-export const buscarCredencialesUsuarioPorId = async (
-  id
-) => {
-  const { rows } = await pool.query(
-    `
-      SELECT
-        id,
-        password_hash,
-        activo
-      FROM usuarios
-      WHERE id = $1
-      LIMIT 1
-    `,
-    [id]
-  );
-
-  return rows[0] || null;
-};
-
-
-export const actualizarPasswordUsuario = async (
-  id,
-  passwordHash
-) => {
-  const { rows } = await pool.query(
-    `
-      UPDATE usuarios
-      SET password_hash = $2
-      WHERE id = $1
-      RETURNING
-        id,
-        nombre,
-        email,
-        activo
-    `,
-    [
-      id,
-      passwordHash,
-    ]
-  );
-
-  return rows[0] || null;
 };

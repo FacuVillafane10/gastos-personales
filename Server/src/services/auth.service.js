@@ -1,171 +1,135 @@
-import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-
-import {
-  randomBytes,
-  createHash,
-} from "node:crypto";
+import { OAuth2Client } from "google-auth-library";
 
 import {
   buscarUsuarioPorEmail,
+  buscarUsuarioPorGoogle,
   buscarUsuarioPorId,
-  crearUsuario,
-  buscarCredencialesUsuarioPorId,
-  actualizarPasswordUsuario,
+  crearUsuarioGoogle,
+  vincularGoogle,
 } from "../repositories/usuario.repository.js";
+import { aceptarInvitaciones } from "../repositories/familia.repository.js";
 
-import {
-  eliminarTokensUsuario,
-  crearTokenRecuperacion,
-  buscarTokenRecuperacion,
-} from "../repositories/passwordReset.repository.js";
+const conEstado = (mensaje, status) =>
+  Object.assign(new Error(mensaje), { status });
 
-// ===================================
-// REGISTRAR USUARIO
-// ===================================
+const clienteGoogle = new OAuth2Client();
 
-const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// ID de cliente de Google de la app (el mismo que usa el frontend). Es
+// público, no es el secreto. GOOGLE_CLIENT_ID lo reemplaza si se define.
+const GOOGLE_CLIENT_ID =
+  process.env.GOOGLE_CLIENT_ID ||
+  "630891781057-87lpudquqnmavo0br3ma6fn13f1orl8b.apps.googleusercontent.com";
 
-export const registrarUsuario = async (
-  nombre,
-  email,
-  password
-) => {
+// Verifica el token que devuelve el botón de Google (firma, emisor,
+// vencimiento y que sea para esta app) y devuelve sus datos.
+const verificarTokenGoogle = async (credencial) => {
   if (
-    typeof nombre !== "string" ||
-    typeof email !== "string" ||
-    typeof password !== "string" ||
-    !nombre.trim() ||
-    !email.trim() ||
-    !password
+    typeof credencial !== "string" ||
+    !credencial ||
+    credencial.length > 5000
   ) {
-    throw new Error(
-      "Nombre, email y contraseña son obligatorios"
-    );
+    throw conEstado("Falta el token de Google", 400);
   }
 
-  if (password.length < 6) {
-    throw new Error(
-      "La contraseña debe tener al menos 6 caracteres"
-    );
-  }
+  let datos;
 
-  const nombreNormalizado =
-    nombre.trim();
-
-  const emailNormalizado = email
-    .trim()
-    .toLowerCase();
-
-  if (
-    nombreNormalizado.length > 100 ||
-    emailNormalizado.length > 255 ||
-    password.length > 200
-  ) {
-    throw new Error(
-      "Alguno de los datos supera el largo permitido"
-    );
-  }
-
-  if (!EMAIL_VALIDO.test(emailNormalizado)) {
-    throw new Error(
-      "El email no tiene un formato válido"
-    );
-  }
-
-  const usuarioExistente =
-    await buscarUsuarioPorEmail(
-      emailNormalizado
-    );
-
-  if (usuarioExistente) {
-    throw new Error(
-      "Ya existe una cuenta con ese email"
-    );
-  }
-
-  const passwordHash =
-    await bcrypt.hash(
-      password,
-      12
-    );
-
-  const usuario =
-    await crearUsuario({
-      nombre: nombreNormalizado,
-      email: emailNormalizado,
-      passwordHash,
+  try {
+    const ticket = await clienteGoogle.verifyIdToken({
+      idToken: credencial,
+      audience: GOOGLE_CLIENT_ID,
     });
 
+    datos = ticket.getPayload();
+  } catch {
+    throw conEstado("No se pudo verificar la cuenta de Google", 401);
+  }
+
+  if (!datos?.sub || !datos.email) {
+    throw conEstado("La cuenta de Google no tiene email", 401);
+  }
+
+  // Sin email verificado no se puede saber si la cuenta es de quien
+  // dice: no se vincula ni se crea.
+  if (datos.email_verified !== true) {
+    throw conEstado(
+      "El email de tu cuenta de Google no está verificado",
+      401
+    );
+  }
+
   return {
-    id: usuario.id,
-    nombre: usuario.nombre,
-    email: usuario.email,
+    googleSub: datos.sub,
+    email: datos.email.trim().toLowerCase(),
+    nombre: (datos.name || datos.given_name || datos.email)
+      .trim()
+      .slice(0, 100),
   };
 };
 
-
-// ===================================
-// INICIAR SESIÓN
-// ===================================
-
-export const iniciarSesion = async (
-  email,
-  password
-) => {
-  if (
-    typeof email !== "string" ||
-    typeof password !== "string" ||
-    !email.trim() ||
-    !password
-  ) {
-    throw new Error(
-      "Email y contraseña son obligatorios"
-    );
-  }
-
+// Ingresa con Google:
+// 1. Si la cuenta de Google ya está vinculada, entra a esa cuenta.
+// 2. Si no, y hay una cuenta con el mismo email, la vincula (así se
+//    conservan los datos de quien se registró con email y contraseña).
+// 3. Si no hay ninguna, crea una cuenta nueva.
+export const ingresarConGoogle = async (credencial) => {
   if (!process.env.JWT_SECRET) {
-    throw new Error(
-      "JWT_SECRET no está configurado"
-    );
+    throw conEstado("JWT_SECRET no está configurado", 500);
   }
 
-  const emailNormalizado = email
-    .trim()
-    .toLowerCase();
+  const { googleSub, email, nombre } =
+    await verificarTokenGoogle(credencial);
 
-  const usuario =
-    await buscarUsuarioPorEmail(
-      emailNormalizado
-    );
+  let usuario = await buscarUsuarioPorGoogle(googleSub);
 
-  if (!usuario || !usuario.activo) {
-    throw new Error(
-      "Email o contraseña incorrectos"
-    );
-  }
+  if (!usuario) {
+    const existente = await buscarUsuarioPorEmail(email);
 
-  const passwordCorrecto =
-    await bcrypt.compare(
-      password,
-      usuario.password_hash
-    );
+    if (existente) {
+      // Ya vinculada a otra cuenta de Google con el mismo email (no
+      // debería pasar): no se cambia.
+      if (existente.google_sub) {
+        throw conEstado(
+          "Esta cuenta ya está vinculada a otra cuenta de Google",
+          403
+        );
+      }
 
-  if (!passwordCorrecto) {
-    throw new Error(
-      "Email o contraseña incorrectos"
-    );
-  }
+      usuario =
+        (await vincularGoogle(existente.id, googleSub)) ||
+        (await buscarUsuarioPorGoogle(googleSub));
+    } else {
+      try {
+        usuario = await crearUsuarioGoogle({
+          nombre,
+          email,
+          googleSub,
+        });
+      } catch (error) {
+        // Dos ingresos a la vez: el otro ya la creó
+        if (error.code !== "23505") throw error;
 
-  const token = jwt.sign(
-    {},
-    process.env.JWT_SECRET,
-    {
-      subject: String(usuario.id),
-      expiresIn: "30d",
-      algorithm: "HS256",
+        usuario = await buscarUsuarioPorGoogle(googleSub);
+      }
     }
-  );
+  }
+
+  if (!usuario || usuario.google_sub !== googleSub) {
+    throw conEstado("No se pudo ingresar con Google", 401);
+  }
+
+  if (!usuario.activo) {
+    throw conEstado("La cuenta está desactivada", 403);
+  }
+
+  // Si invitaron a este mail a una familia, entra a esa familia.
+  await aceptarInvitaciones(usuario.id, email);
+
+  const token = jwt.sign({}, process.env.JWT_SECRET, {
+    subject: String(usuario.id),
+    expiresIn: "30d",
+    algorithm: "HS256",
+  });
 
   return {
     token,
@@ -177,239 +141,22 @@ export const iniciarSesion = async (
   };
 };
 
+// Quien inició sesión, si es titular de la familia cuyos datos ve y,
+// si no lo es, el nombre del titular de esa familia.
+export const obtenerUsuarioActual = async (usuario) => {
+  const persona = await buscarUsuarioPorId(usuario.personaId);
 
-// ===================================
-// USUARIO ACTUAL
-// ===================================
-
-export const obtenerUsuarioActual =
-  async (usuarioId) => {
-    return await buscarUsuarioPorId(
-      usuarioId
-    );
-  };
-
-  export const cambiarPassword = async (
-  usuarioId,
-  passwordActual,
-  passwordNueva
-) => {
-  if (
-    typeof passwordActual !== "string" ||
-    typeof passwordNueva !== "string" ||
-    !passwordActual ||
-    !passwordNueva
-  ) {
-    throw new Error(
-      "La contraseña actual y la nueva son obligatorias"
-    );
+  if (!persona) {
+    return null;
   }
 
-  if (passwordNueva.length < 6) {
-    throw new Error(
-      "La nueva contraseña debe tener al menos 6 caracteres"
-    );
-  }
-
-  if (passwordNueva.length > 200) {
-    throw new Error(
-      "La contraseña no puede superar los 200 caracteres"
-    );
-  }
-
-  if (passwordActual === passwordNueva) {
-    throw new Error(
-      "La nueva contraseña debe ser diferente de la actual"
-    );
-  }
-
-  const usuario =
-    await buscarCredencialesUsuarioPorId(
-      usuarioId
-    );
-
-  if (!usuario || !usuario.activo) {
-    throw new Error(
-      "Usuario inválido"
-    );
-  }
-
-  const passwordCorrecto =
-    await bcrypt.compare(
-      passwordActual,
-      usuario.password_hash
-    );
-
-  if (!passwordCorrecto) {
-    throw new Error(
-      "La contraseña actual es incorrecta"
-    );
-  }
-
-  const passwordHash =
-    await bcrypt.hash(
-      passwordNueva,
-      12
-    );
-
-  await actualizarPasswordUsuario(
-    usuarioId,
-    passwordHash
-  );
+  const titular = usuario.esTitular
+    ? null
+    : await buscarUsuarioPorId(usuario.id);
 
   return {
-    message:
-      "Contraseña actualizada correctamente",
+    ...persona,
+    esTitular: usuario.esTitular,
+    familiaDe: titular?.nombre || null,
   };
 };
-
-// ===================================
-// SOLICITAR RECUPERACIÓN DE CONTRASEÑA
-// ===================================
-
-// ===================================
-// SOLICITAR RECUPERACIÓN DE CONTRASEÑA
-// ===================================
-
-export const solicitarRecuperacionPassword =
-  async (email) => {
-    if (
-      typeof email !== "string" ||
-      !email.trim()
-    ) {
-      throw Object.assign(
-        new Error(
-          "El email es obligatorio"
-        ),
-        { status: 400 }
-      );
-    }
-
-    const emailNormalizado = email
-      .trim()
-      .toLowerCase();
-
-    const usuario =
-      await buscarUsuarioPorEmail(
-        emailNormalizado
-      );
-
-    // No revelamos si el email existe
-    if (!usuario || !usuario.activo) {
-      return {
-        token: null,
-        usuario: null,
-      };
-    }
-
-    // Eliminamos tokens anteriores
-    await eliminarTokensUsuario(
-      usuario.id
-    );
-
-    // Token real
-    const token = randomBytes(32)
-      .toString("hex");
-
-    // Guardamos solamente el hash
-    const tokenHash = createHash(
-      "sha256"
-    )
-      .update(token)
-      .digest("hex");
-
-    // Válido durante 30 minutos
-    const expiraEn = new Date(
-      Date.now() +
-        30 * 60 * 1000
-    );
-
-    await crearTokenRecuperacion({
-      usuarioId: usuario.id,
-      tokenHash,
-      expiraEn,
-    });
-
-    return {
-      token,
-
-      usuario: {
-        nombre: usuario.nombre,
-        email: usuario.email,
-      },
-    };
-  };
-
-  // ===================================
-// RESTABLECER CONTRASEÑA
-// ===================================
-
-export const restablecerPassword =
-  async (
-    token,
-    passwordNueva
-  ) => {
-    if (
-      typeof token !== "string" ||
-      !token.trim()
-    ) {
-      throw new Error(
-        "El enlace de recuperación es inválido"
-      );
-    }
-
-    if (
-      typeof passwordNueva !==
-        "string" ||
-      passwordNueva.length < 6
-    ) {
-      throw new Error(
-        "La nueva contraseña debe tener al menos 6 caracteres"
-      );
-    }
-
-    if (passwordNueva.length > 200) {
-      throw new Error(
-        "La contraseña no puede superar los 200 caracteres"
-      );
-    }
-
-    const tokenHash = createHash(
-      "sha256"
-    )
-      .update(token)
-      .digest("hex");
-
-    const tokenRecuperacion =
-      await buscarTokenRecuperacion(
-        tokenHash
-      );
-
-    if (!tokenRecuperacion) {
-      throw new Error(
-        "El enlace de recuperación es inválido o venció"
-      );
-    }
-
-    const passwordHash =
-      await bcrypt.hash(
-        passwordNueva,
-        12
-      );
-
-    await actualizarPasswordUsuario(
-      tokenRecuperacion.usuario_id,
-      passwordHash
-    );
-
-    // Al utilizar el enlace eliminamos
-    // todos los tokens del usuario
-    await eliminarTokensUsuario(
-      tokenRecuperacion.usuario_id
-    );
-
-    return {
-      message:
-        "Contraseña restablecida correctamente",
-    };
-  };

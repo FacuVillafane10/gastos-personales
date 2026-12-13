@@ -379,3 +379,53 @@
     padding: 9px 8px;
   }
 }
+
+
+/* ---------- política de privacidad (/privacidad) ---------- */
+
+.inicio-barra a.marca-app {
+  text-decoration: none;
+}
+
+.privacidad {
+  max-width: 720px;
+
+  margin: 24px auto 48px;
+
+  color: var(--texto);
+
+  line-height: 1.6;
+}
+
+.privacidad h1 {
+  margin: 0 0 4px;
+}
+
+.privacidad h2 {
+  margin: 32px 0 8px;
+
+  font-size: 20px;
+}
+
+.privacidad-fecha {
+  margin: 0 0 24px;
+
+  color: var(--texto-tenue);
+
+  font-size: 14px;
+}
+
+.privacidad ul {
+  padding-left: 20px;
+}
+
+.privacidad li + li {
+  margin-top: 8px;
+}
+
+.privacidad a {
+  color: var(--verde);
+
+  font-weight: 600;
+  text-underline-offset: 3px;
+}

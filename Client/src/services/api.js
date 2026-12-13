@@ -77,44 +77,18 @@ const apiFetch = async (
 // ===================================
 
 
-// REGISTRAR USUARIO
+// INGRESAR CON GOOGLE (credential: el token que da el botón de
+// Google). La primera vez también crea la cuenta.
 
-export const registrarUsuario =
-  async (
-    nombre,
-    email,
-    password
-  ) => {
+export const ingresarConGoogle =
+  async (credential) => {
     return await apiFetch(
-      "/auth/register",
+      "/auth/google",
       {
         method: "POST",
 
         body: JSON.stringify({
-          nombre,
-          email,
-          password,
-        }),
-      }
-    );
-  };
-
-
-// INICIAR SESIÓN
-
-export const iniciarSesion =
-  async (
-    email,
-    password
-  ) => {
-    return await apiFetch(
-      "/auth/login",
-      {
-        method: "POST",
-
-        body: JSON.stringify({
-          email,
-          password,
+          credential,
         }),
       }
     );
@@ -144,63 +118,40 @@ export const cerrarSesion =
   };
 
 
-// CAMBIAR CONTRASEÑA
+// ===================================
+// FAMILIA (cuentas que comparten los gastos)
+// ===================================
 
-export const cambiarPassword =
-  async (
-    passwordActual,
-    passwordNueva
-  ) => {
-    return await apiFetch(
-      "/auth/password",
-      {
-        method: "PATCH",
+export const obtenerFamilia = async () =>
+  await apiFetch("/familia");
 
-        body: JSON.stringify({
-          passwordActual,
-          passwordNueva,
-        }),
-      }
-    );
-  };
+export const invitarAFamilia = async (email) =>
+  await apiFetch("/familia/invitaciones", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
 
-// SOLICITAR RECUPERACIÓN DE CONTRASEÑA
+export const cancelarInvitacionFamilia = async (id) =>
+  await apiFetch(`/familia/invitaciones/${id}`, {
+    method: "DELETE",
+  });
 
-export const solicitarRecuperacionPassword =
-  async (email) => {
-    return await apiFetch(
-      "/auth/forgot-password",
-      {
-        method: "POST",
+export const quitarMiembroFamilia = async (id) =>
+  await apiFetch(`/familia/miembros/${id}`, {
+    method: "DELETE",
+  });
 
-        body: JSON.stringify({
-          email,
-        }),
-      }
-    );
-  };
+export const salirDeFamilia = async () =>
+  await apiFetch("/familia/salir", {
+    method: "POST",
+  });
 
+export const elegirFamilia = async (cuentaId) =>
+  await apiFetch("/familia/activa", {
+    method: "PUT",
+    body: JSON.stringify({ cuentaId }),
+  });
 
-// RESTABLECER CONTRASEÑA
-
-export const restablecerPassword =
-  async (
-    token,
-    passwordNueva
-  ) => {
-    return await apiFetch(
-      "/auth/reset-password",
-      {
-        method: "POST",
-
-        body: JSON.stringify({
-          token,
-          passwordNueva,
-        }),
-      }
-    );
-  };
-  
 // ===================================
 // RESUMEN
 // ===================================

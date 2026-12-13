@@ -15,13 +15,10 @@ import Ingresos from "./pages/Ingresos";
 import Ahorros from "./pages/Ahorros";
 import Administrar from "./pages/Administrar";
 import Login from "./pages/Login";
-import Registro from "./pages/Registro";
-import CambiarPassword from "./pages/CambiarPassword";
 
 import RutaProtegida from "./components/RutaProtegida";
-import OlvidePassword from "./pages/OlvidePassword";
-import RestablecerPassword from "./pages/RestablecerPassword";
 import Inicio from "./pages/Inicio";
+import Privacidad from "./pages/Privacidad";
 
 // Registra que la app se está usando (ver utils/visita.js): así se
 // distingue una visita nueva de la misma visita de siempre.
@@ -49,6 +46,13 @@ function App() {
         element={<Inicio />}
       />
 
+      {/* POLÍTICA DE PRIVACIDAD - RUTA PÚBLICA */}
+
+      <Route
+        path="/privacidad"
+        element={<Privacidad />}
+      />
+
       {/* LOGIN - RUTA PÚBLICA */}
 
       <Route
@@ -56,26 +60,20 @@ function App() {
         element={<Login />}
       />
 
-      {/* OLVIDÉ CONTRASEÑA - RUTA PÚBLICA */}
+      {/* Se ingresa solo con Google: las pantallas de contraseña y
+          registro llevan al login */}
 
-      <Route
-        path="/olvide-password"
-        element={<OlvidePassword />}
-      />
-
-
-      {/* RESTABLECER CONTRASEÑA - RUTA PÚBLICA */}
-
-      <Route
-        path="/restablecer-password"
-        element={<RestablecerPassword />}
-      />
-      {/* REGISTRO - RUTA PÚBLICA */}
-
-      <Route
-        path="/registro"
-        element={<Registro />}
-      />
+      {[
+        "/registro",
+        "/olvide-password",
+        "/restablecer-password",
+      ].map((ruta) => (
+        <Route
+          key={ruta}
+          path={ruta}
+          element={<Navigate to="/login" replace />}
+        />
+      ))}
 
 
       {/* DASHBOARD - RUTA PRIVADA (sin sesión, va a la portada) */}
@@ -85,18 +83,6 @@ function App() {
         element={
           <RutaProtegida redireccion="/inicio">
             <Dashboard />
-          </RutaProtegida>
-        }
-      />
-
-
-      {/* CAMBIAR CONTRASEÑA - RUTA PRIVADA */}
-
-      <Route
-        path="/cambiar-password"
-        element={
-          <RutaProtegida>
-            <CambiarPassword />
           </RutaProtegida>
         }
       />
