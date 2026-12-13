@@ -1,4 +1,7 @@
-// Pie de página: nombre de la app, autor y enlace al código.
+// Pie de página: nombre de la app, autor, enlace al código y a la
+// política de privacidad.
+import { Link } from "react-router";
+
 import { BotonInstalar } from "./InstalarApp";
 
 const PiePagina = () => (
@@ -25,6 +28,10 @@ const PiePagina = () => (
       >
         Ver el código en GitHub
       </a>
+      .{" "}
+      <Link to="/privacidad">
+        Privacidad
+      </Link>
     </p>
 
     <BotonInstalar />

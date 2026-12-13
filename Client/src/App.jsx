@@ -18,6 +18,7 @@ import Login from "./pages/Login";
 
 import RutaProtegida from "./components/RutaProtegida";
 import Inicio from "./pages/Inicio";
+import Privacidad from "./pages/Privacidad";
 
 // Registra que la app se está usando (ver utils/visita.js): así se
 // distingue una visita nueva de la misma visita de siempre.
@@ -43,6 +44,13 @@ function App() {
       <Route
         path="/inicio"
         element={<Inicio />}
+      />
+
+      {/* POLÍTICA DE PRIVACIDAD - RUTA PÚBLICA */}
+
+      <Route
+        path="/privacidad"
+        element={<Privacidad />}
       />
 
       {/* LOGIN - RUTA PÚBLICA */}

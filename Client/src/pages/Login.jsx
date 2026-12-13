@@ -104,6 +104,13 @@ const Login = () => {
             ¿Qué es Control de Gastos?
           </Link>
 
+          <Link
+            to="/privacidad"
+            className="volver-inicio"
+          >
+            Política de privacidad
+          </Link>
+
         </div>
 
       </section>
