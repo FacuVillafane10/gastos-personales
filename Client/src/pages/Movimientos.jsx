@@ -482,9 +482,10 @@ const Movimientos = () => {
   const [modalImportar, setModalImportar] =
     useState(false);
 
-  // El resumen reemplaza lo cargado en el mes: se quitan los gastos
-  // elegidos para borrar (los guardados se eliminan al guardar) y se
-  // agregan los del PDF como filas nuevas.
+  // El resumen reemplaza los gastos del mes que coinciden con un
+  // movimiento marcado (y los que se eligieron para borrar): se quitan
+  // de la grilla (los guardados se eliminan al guardar) y se agregan
+  // los del PDF como filas nuevas. El resto se conserva.
   const handleImportarResumen = (
     nuevos,
     idsABorrar,
@@ -531,7 +532,7 @@ const Movimientos = () => {
         nuevos.length === 1 ? "" : "s"
       } del resumen${
         borrar.size > 0
-          ? ` y se van a borrar ${borrar.size} de los que estaban cargados`
+          ? ` (reemplazan o borran ${borrar.size} de los que estaban cargados; el resto se conserva)`
           : ""
       }. Revisalos y tocá "Guardar cambios".`
     );

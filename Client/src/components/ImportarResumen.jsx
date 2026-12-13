@@ -119,9 +119,10 @@ const ImportarResumen = ({
 
   const [filas, setFilas] = useState([]);
 
-  // El PDF reemplaza lo cargado en el mes: se borran los gastos que ya
-  // había, salvo los que se marquen para conservar.
-  const [conservar, setConservar] = useState(
+  // El PDF reemplaza solo los gastos que coinciden con un movimiento
+  // marcado; el resto de lo cargado en el mes se conserva, salvo los
+  // que se marquen acá para borrar.
+  const [borrarOtros, setBorrarOtros] = useState(
     () => new Set()
   );
 
@@ -253,7 +254,7 @@ const ImportarResumen = ({
         )
       );
 
-      setConservar(new Set());
+      setBorrarOtros(new Set());
     } catch (error) {
       if (error instanceof ErrorClave) {
         setPideClave(true);
@@ -381,12 +382,23 @@ const ImportarResumen = ({
       .map((fila) => [fila.reemplaza.id, fila])
   );
 
+  // Gastos ya cargados que reemplaza un movimiento marcado
+  const reemplazado = (gasto) =>
+    reemplazadoPor.get(gasto.id)?.seleccionado === true;
+
+  const cantidadReemplazados = existentes.filter(
+    reemplazado
+  ).length;
+
   const idsABorrar = existentes
-    .filter((gasto) => !conservar.has(gasto.id))
+    .filter(
+      (gasto) =>
+        reemplazado(gasto) || borrarOtros.has(gasto.id)
+    )
     .map((gasto) => gasto.id);
 
-  const cambiarConservar = (id, valor) => {
-    setConservar((actual) => {
+  const cambiarBorrarOtro = (id, valor) => {
+    setBorrarOtros((actual) => {
       const nuevo = new Set(actual);
 
       if (valor) nuevo.add(id);
@@ -579,12 +591,12 @@ const ImportarResumen = ({
           <>
 
             <p className="modal-ayuda">
-              Marcá los movimientos que querés cargar. El
-              resumen reemplaza lo cargado este mes: si un gasto
-              tuyo coincide (mismo importe y cuota), se mantiene
-              su nombre y categoría. Los consumos en dólares
-              quedan sin marcar: si los cargás, poné el importe
-              en pesos.
+              Marcá los movimientos que querés cargar. Si un
+              gasto tuyo del mes coincide (mismo importe y
+              cuota), el movimiento lo reemplaza y mantiene su
+              nombre y categoría; el resto de lo cargado se
+              conserva. Los consumos en dólares quedan sin
+              marcar: si los cargás, poné el importe en pesos.
             </p>
 
             {diferenciaControl !== null && (
@@ -981,23 +993,56 @@ const ImportarResumen = ({
               <details className="importar-borrar">
 
                 <summary>
-                  Se borran {idsABorrar.length} de los{" "}
+                  Se reemplazan {cantidadReemplazados} de los{" "}
                   {existentes.length} gastos cargados en{" "}
-                  {nombreMes} (tocá para elegir cuáles conservar)
+                  {nombreMes}; el resto se conserva
+                  {idsABorrar.length > cantidadReemplazados &&
+                    ` y se borran ${
+                      idsABorrar.length - cantidadReemplazados
+                    }`}{" "}
+                  (tocá para elegir si borrar otros)
                 </summary>
 
                 <ul>
                   {existentes.map((gasto) => {
                     const fila = reemplazadoPor.get(gasto.id);
 
+                    const nombre = (
+                      <>
+                        <b>
+                          {gasto.descripcion ||
+                            "(sin descripción)"}
+                        </b>{" "}
+                        {formatearMonto(
+                          Number(gasto.monto) || 0
+                        )}
+                      </>
+                    );
+
+                    // El que reemplaza un movimiento marcado se borra
+                    // siempre (si no, quedaría duplicado). Para
+                    // conservarlo, desmarcá ese movimiento.
+                    if (fila && fila.seleccionado) {
+                      return (
+                        <li key={gasto.id}>
+                          <span>{nombre}</span>
+
+                          <small>
+                            Lo reemplaza {fila.descripcion} del
+                            resumen
+                          </small>
+                        </li>
+                      );
+                    }
+
                     return (
                       <li key={gasto.id}>
                         <label>
                           <input
                             type="checkbox"
-                            checked={conservar.has(gasto.id)}
+                            checked={borrarOtros.has(gasto.id)}
                             onChange={(event) =>
-                              cambiarConservar(
+                              cambiarBorrarOtro(
                                 gasto.id,
                                 event.target.checked
                               )
@@ -1005,24 +1050,11 @@ const ImportarResumen = ({
                           />
 
                           <span>
-                            Conservar{" "}
-                            <b>
-                              {gasto.descripcion ||
-                                "(sin descripción)"}
-                            </b>{" "}
-                            {formatearMonto(
-                              Number(gasto.monto) || 0
-                            )}
+                            Borrar {nombre}
                           </span>
                         </label>
 
-                        {fila && fila.seleccionado && (
-                          <small>
-                            Lo reemplaza {fila.descripcion}
-                          </small>
-                        )}
-
-                        {fila && !fila.seleccionado && (
+                        {fila && (
                           <small>
                             Coincide con {fila.descripcion} del
                             resumen, que no está marcado

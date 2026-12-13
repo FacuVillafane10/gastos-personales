@@ -857,18 +857,22 @@
 
   padding: 10px 12px;
 
-  border: 1px solid color-mix(in srgb, var(--peligro) 30%, transparent);
+  border: 1px solid var(--borde);
   border-radius: 9px;
 
-  background: var(--peligro-fondo);
+  background: var(--superficie-2);
 
   font-size: 13px;
 }
 
 .importar-borrar summary {
-  color: var(--peligro);
+  color: var(--texto-suave);
 
   cursor: pointer;
+}
+
+.importar-borrar li > span {
+  color: var(--texto-suave);
 }
 
 .importar-borrar ul {
@@ -900,7 +904,7 @@
   width: 16px;
   height: 16px;
 
-  accent-color: var(--verde);
+  accent-color: var(--peligro);
 }
 
 .importar-borrar small {
