@@ -211,6 +211,12 @@ export const obtenerUsuarioActual =
     );
   }
 
+  if (passwordNueva.length > 200) {
+    throw new Error(
+      "La contraseña no puede superar los 200 caracteres"
+    );
+  }
+
   if (passwordActual === passwordNueva) {
     throw new Error(
       "La nueva contraseña debe ser diferente de la actual"
@@ -359,6 +365,12 @@ export const restablecerPassword =
     ) {
       throw new Error(
         "La nueva contraseña debe tener al menos 6 caracteres"
+      );
+    }
+
+    if (passwordNueva.length > 200) {
+      throw new Error(
+        "La contraseña no puede superar los 200 caracteres"
       );
     }
 

@@ -77,7 +77,14 @@ const GastoRapido = ({
   const [guardando, setGuardando] =
     useState(false);
 
-  const sinOrigenes = origenes.length === 0;
+  // Origen creado acá (sin orígenes todavía). Si después falla el
+  // gasto, el reintento lo usa en vez de crearlo otra vez (daría
+  // "nombre duplicado").
+  const [origenCreado, setOrigenCreado] =
+    useState(null);
+
+  const sinOrigenes =
+    origenes.length === 0 && !origenCreado;
 
   const cerrar = () => {
     if (!guardando) onCerrar();
@@ -131,7 +138,10 @@ const GastoRapido = ({
 
       let idDestino = Number(origenId);
 
-      let nombreDestino = origenes.find(
+      let nombreDestino = [
+        ...origenes,
+        ...(origenCreado ? [origenCreado] : []),
+      ].find(
         (origen) => origen.id === idDestino
       )?.nombre;
 
@@ -143,6 +153,10 @@ const GastoRapido = ({
         idDestino = creado.id;
 
         nombreDestino = creado.nombre;
+
+        setOrigenCreado(creado);
+
+        setOrigenId(creado.id);
       }
 
       await guardarCambiosGastos(idDestino, {
@@ -317,7 +331,10 @@ const GastoRapido = ({
                     )
                   }
                 >
-                  {origenes.map((origen) => (
+                  {(origenes.length > 0
+                    ? origenes
+                    : [origenCreado]
+                  ).map((origen) => (
                     <option
                       key={origen.id}
                       value={origen.id}

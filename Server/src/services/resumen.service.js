@@ -7,6 +7,7 @@ import {
 import { obtenerTotalIngresos } from "../repositories/ingreso.repository.js";
 import { obtenerTotalesAhorro } from "../repositories/ahorro.repository.js";
 import { generarFijos } from "../repositories/gastoFijo.repository.js";
+import { validarPeriodo } from "./validaciones.js";
 
 const sumarMeses = (anio, mes, cantidad) => {
   const indice = anio * 12 + (mes - 1) + cantidad;
@@ -90,20 +91,8 @@ export const generarResumenMensual = async (
   anio,
   mes
 ) => {
-  const anioNumero = Number(anio);
-  const mesNumero = Number(mes);
-
-  if (!Number.isInteger(anioNumero)) {
-    throw new Error("El año es inválido");
-  }
-
-  if (
-    !Number.isInteger(mesNumero) ||
-    mesNumero < 1 ||
-    mesNumero > 12
-  ) {
-    throw new Error("El mes es inválido");
-  }
+  const { anio: anioNumero, mes: mesNumero } =
+    validarPeriodo(anio, mes);
 
   // Al abrir el mes se cargan los gastos fijos que falten. Si falla,
   // el resumen se muestra igual.
