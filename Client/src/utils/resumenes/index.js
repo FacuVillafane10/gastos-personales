@@ -168,13 +168,16 @@ const formatearFecha = ({ anio, mes, dia }) =>
 
 // Pasa los movimientos elegidos a filas de gasto del mes que se está
 // viendo: mismo día de la compra (ajustado al largo del mes) y la
-// fecha original en observaciones.
+// fecha original en observaciones. Con conTitular (resumen con varios
+// titulares) también queda el titular en observaciones, para poder
+// buscarlo.
 export const armarGastos = ({
   movimientos,
   marca,
   cierre,
   anio,
   mes,
+  conTitular = false,
 }) => {
   const diasDelMes = new Date(anio, mes, 0).getDate();
 
@@ -230,6 +233,9 @@ export const armarGastos = ({
           : "") +
         (movimiento.moneda === "USD"
           ? ` · consumo de US$ ${movimiento.monto}`
+          : "") +
+        (conTitular && movimiento.titular
+          ? ` · Titular: ${movimiento.titular}`
           : ""),
     };
   });

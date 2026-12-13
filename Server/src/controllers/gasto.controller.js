@@ -63,13 +63,14 @@ export const postCuotasSiguientes = async (
   res
 ) => {
   try {
-    const { origenId, anio, mes } = req.body;
+    const { origenId, anio, mes, ids, cantidad } = req.body;
 
     const resultado = await generarCuotasSiguientes(
       req.usuario.id,
       origenId,
       anio,
-      mes
+      mes,
+      { ids, cantidad }
     );
 
     res.json(resultado);

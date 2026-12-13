@@ -22,7 +22,7 @@ import {
 } from "../services/api";
 
 import {
-  emparejarPorDescripcion,
+  emparejarCopias,
   generarCopias,
 } from "../utils/copiarGastos";
 
@@ -37,6 +37,7 @@ import MontoAnimado from "../components/MontoAnimado";
 import ConfirmarSalida from "../components/ConfirmarSalida";
 import CampoImporte from "../components/CampoImporte";
 import ImportarResumen from "../components/ImportarResumen";
+import ElegirGastos from "../components/ElegirGastos";
 import MenuAcciones from "../components/MenuAcciones";
 import { useAvisoAlCerrar } from "../hooks/useAvisoAlCerrar";
 
@@ -90,6 +91,11 @@ const cuotasTerminadas = (gasto) => {
     actual === total
   );
 };
+
+// Línea agrupada de Naranja X (cuotas 2/3 y 3/3 del Plan Z): no
+// genera cuotas siguientes (ya salen de cada compra).
+const esLineaZeta = (descripcion) =>
+  /^ZETA\s+[A-Z]{3}\/\d{2}$/i.test(String(descripcion || "").trim());
 
 const Movimientos = () => {
   const { id } = useParams();
@@ -290,6 +296,23 @@ const Movimientos = () => {
   const [copiando, setCopiando] =
     useState(false);
 
+  // "elegir" (mes) o "revisar" (qué gastos traer)
+  const [pasoCopia, setPasoCopia] =
+    useState("elegir");
+
+  // Copias emparejadas con lo del mes ({ copia, existente, yaEsta })
+  const [paresCopia, setParesCopia] =
+    useState([]);
+
+  // Índices de paresCopia que se van a traer
+  const [elegidasCopia, setElegidasCopia] =
+    useState(() => new Set());
+
+  const [
+    cuotasFinalizadasCopia,
+    setCuotasFinalizadasCopia,
+  ] = useState(0);
+
   // ============================
   // CARGAR DATOS
   // ============================
@@ -394,11 +417,12 @@ const Movimientos = () => {
   // AGREGAR FILAS COPIADAS O IMPORTADAS
   // ============================
 
-  // Agrega filas sin guardar a la grilla (copiadas o importadas). Si
-  // ya existe una fila con la misma descripción, se pisa con los datos
-  // nuevos; las demás se agregan como filas nuevas. Devuelve el
-  // detalle de nuevos/actualizados para el mensaje.
-  const incorporarFilas = (nuevas) => {
+  // Agrega a la grilla, sin guardar, las copias elegidas (pares de
+  // emparejarCopias). Si la copia tiene pareja, pisa a ese gasto; si
+  // no, se agrega como fila nueva. Las cuotas que ya están en el mes
+  // no se tocan. Devuelve el detalle de nuevos/actualizados para el
+  // mensaje.
+  const incorporarFilas = (pares) => {
     const filas = [...gastos];
 
     let actualizados = 0;
@@ -408,10 +432,10 @@ const Movimientos = () => {
     for (const {
       copia,
       existente,
-    } of emparejarPorDescripcion(
-      nuevas,
-      gastos
-    )) {
+      yaEsta,
+    } of pares) {
+      if (yaEsta) continue;
+
       if (!existente) {
         filas.push({
           id: crypto.randomUUID(),
@@ -522,7 +546,34 @@ const Movimientos = () => {
   const [cargandoCuotas, setCargandoCuotas] =
     useState(false);
 
-  const handleCuotasSiguientes = async () => {
+  const [modalCuotas, setModalCuotas] =
+    useState(false);
+
+  // Gastos en cuotas elegidos (ids)
+  const [elegidosCuotas, setElegidosCuotas] =
+    useState(() => new Set());
+
+  // "una" (solo la próxima), "varias" (las próximas N) o "todas"
+  const [modoCuotas, setModoCuotas] =
+    useState("todas");
+
+  const [cantidadCuotas, setCantidadCuotas] =
+    useState(2);
+
+  const [errorCuotas, setErrorCuotas] =
+    useState("");
+
+  // Gastos guardados del mes a los que les faltan cuotas.
+  const gastosConCuotasPendientes = gastos.filter(
+    (gasto) =>
+      !gasto.esNuevo &&
+      Number(gasto.cuotaActual) > 0 &&
+      Number(gasto.cuotaActual) <
+        Number(gasto.cuotasTotales) &&
+      !esLineaZeta(gasto.descripcion)
+  );
+
+  const handleCuotasSiguientes = () => {
     if (hayCambios) {
       setMensaje("");
       setError(
@@ -532,8 +583,67 @@ const Movimientos = () => {
       return;
     }
 
+    if (gastosConCuotasPendientes.length === 0) {
+      setError("");
+      setMensaje(
+        "Este mes no hay gastos con cuotas pendientes."
+      );
+
+      return;
+    }
+
+    setElegidosCuotas(
+      new Set(
+        gastosConCuotasPendientes.map(
+          (gasto) => gasto.id
+        )
+      )
+    );
+    setModoCuotas("todas");
+    setCantidadCuotas(2);
+    setErrorCuotas("");
+    setModalCuotas(true);
+  };
+
+  const cerrarModalCuotas = () => {
+    if (cargandoCuotas) return;
+
+    setModalCuotas(false);
+    setErrorCuotas("");
+  };
+
+  const confirmarCuotasSiguientes = async (event) => {
+    event.preventDefault();
+
+    const ids = gastosConCuotasPendientes
+      .map((gasto) => gasto.id)
+      .filter((gastoId) => elegidosCuotas.has(gastoId));
+
+    if (ids.length === 0) {
+      setErrorCuotas("Elegí al menos un gasto en cuotas.");
+
+      return;
+    }
+
+    let cantidad = null;
+
+    if (modoCuotas === "una") cantidad = 1;
+
+    if (modoCuotas === "varias") {
+      cantidad = Number(cantidadCuotas);
+
+      if (!Number.isInteger(cantidad) || cantidad < 1) {
+        setErrorCuotas(
+          "Indicá cuántas cuotas siguientes cargar."
+        );
+
+        return;
+      }
+    }
+
     try {
       setCargandoCuotas(true);
+      setErrorCuotas("");
       setError("");
       setMensaje("");
 
@@ -541,8 +651,11 @@ const Movimientos = () => {
         await cargarCuotasSiguientes(
           id,
           anio,
-          mes
+          mes,
+          { ids, cantidad }
         );
+
+      setModalCuotas(false);
 
       if (resultado.gastosEnCuotas === 0) {
         setMensaje(
@@ -560,7 +673,7 @@ const Movimientos = () => {
         );
       }
     } catch (error) {
-      setError(
+      setErrorCuotas(
         error.message ||
           "No se pudieron cargar las cuotas siguientes"
       );
@@ -570,12 +683,49 @@ const Movimientos = () => {
   };
 
   // ============================
+  // BORRAR TODOS LOS GASTOS DEL MES
+  // ============================
+
+  const [modalBorrarTodo, setModalBorrarTodo] =
+    useState(false);
+
+  // Los quita de la grilla; se borran de verdad al guardar (hasta
+  // entonces "Descartar cambios" los trae de vuelta).
+  const confirmarBorrarTodo = () => {
+    const guardados = gastos
+      .filter((gasto) => !gasto.esNuevo)
+      .map((gasto) => gasto.id);
+
+    setEliminados((eliminadosActuales) => [
+      ...eliminadosActuales,
+      ...guardados,
+    ]);
+
+    setGastos([]);
+
+    setFilasAbiertas(new Set());
+
+    setModalBorrarTodo(false);
+
+    setError("");
+
+    setMensaje(
+      `Se van a borrar ${guardados.length} gasto${
+        guardados.length === 1 ? "" : "s"
+      } de ${nombresMeses[mes - 1]} ${anio}. Tocá "Guardar cambios" para confirmarlo o "Descartar cambios" para deshacerlo.`
+    );
+  };
+
+  // ============================
   // COPIAR GASTOS DE OTRO MES
   // ============================
 
   const abrirModalCopia = () => {
     setMesOrigen(mesAnterior);
     setAnioOrigen(anioMesAnterior);
+    setPasoCopia("elegir");
+    setParesCopia([]);
+    setElegidasCopia(new Set());
     setErrorCopia("");
     setModalCopia(true);
   };
@@ -587,6 +737,8 @@ const Movimientos = () => {
     setErrorCopia("");
   };
 
+  // Paso 1: trae los gastos del mes elegido y los empareja con los de
+  // este mes, para elegir cuáles copiar.
   const handleCopiarGastos = async (event) => {
     event.preventDefault();
 
@@ -644,27 +796,22 @@ const Movimientos = () => {
         return;
       }
 
-      const detalle =
-        incorporarFilas(copias);
+      const pares = emparejarCopias(copias, gastos);
 
-      const aviso =
-        cuotasFinalizadas > 0
-          ? ` (${cuotasFinalizadas} cuota${
-              cuotasFinalizadas === 1
-                ? " ya finalizada no se copió"
-                : "s ya finalizadas no se copiaron"
-            })`
-          : "";
+      setParesCopia(pares);
 
-      setMensaje(
-        `Se copiaron ${copias.length} gasto${
-          copias.length === 1 ? "" : "s"
-        } de ${
-          nombresMeses[mesOrigen - 1]
-        } ${anioOrigen}${detalle}${aviso}. Revisalos y tocá "Guardar cambios".`
+      // Por defecto se trae todo lo que no está ya en el mes
+      setElegidasCopia(
+        new Set(
+          pares
+            .map((par, indice) => (par.yaEsta ? null : indice))
+            .filter((indice) => indice !== null)
+        )
       );
 
-      setModalCopia(false);
+      setCuotasFinalizadasCopia(cuotasFinalizadas);
+
+      setPasoCopia("revisar");
     } catch (error) {
       setErrorCopia(
         error.message ||
@@ -674,6 +821,77 @@ const Movimientos = () => {
       setCopiando(false);
     }
   };
+
+  // Paso 2: agrega a la grilla los elegidos (sin guardar).
+  const confirmarCopia = () => {
+    const elegidas = paresCopia.filter(
+      (par, indice) =>
+        !par.yaEsta && elegidasCopia.has(indice)
+    );
+
+    if (elegidas.length === 0) {
+      setErrorCopia("Elegí al menos un gasto para copiar.");
+
+      return;
+    }
+
+    const detalle = incorporarFilas(elegidas);
+
+    const yaEstaban = paresCopia.filter(
+      (par) => par.yaEsta
+    ).length;
+
+    const avisos = [
+      cuotasFinalizadasCopia > 0 &&
+        `${cuotasFinalizadasCopia} cuota${
+          cuotasFinalizadasCopia === 1
+            ? " ya finalizada no se copió"
+            : "s ya finalizadas no se copiaron"
+        }`,
+      yaEstaban > 0 &&
+        `${yaEstaban} cuota${
+          yaEstaban === 1
+            ? " ya estaba en este mes"
+            : "s ya estaban en este mes"
+        } y no se duplic${yaEstaban === 1 ? "ó" : "aron"}`,
+    ].filter(Boolean);
+
+    setMensaje(
+      `Se copiaron ${elegidas.length} gasto${
+        elegidas.length === 1 ? "" : "s"
+      } de ${
+        nombresMeses[mesOrigen - 1]
+      } ${anioOrigen}${detalle}${
+        avisos.length > 0 ? ` (${avisos.join("; ")})` : ""
+      }. Revisalos y tocá "Guardar cambios".`
+    );
+
+    setModalCopia(false);
+  };
+
+  // Lo que se muestra en la lista para elegir qué copiar.
+  const itemsCopia = paresCopia.map(
+    ({ copia, existente, yaEsta }, indice) => ({
+      clave: indice,
+      descripcion: copia.descripcion,
+      monto: copia.monto,
+      detalle: copia.cuotaActual
+        ? `Cuota ${copia.cuotaActual}/${copia.cuotasTotales}`
+        : null,
+      bloqueado: yaEsta,
+      nota: yaEsta
+        ? `Ya está en este mes${
+            existente.descripcion?.trim() &&
+            existente.descripcion.trim().toLowerCase() !==
+              copia.descripcion.trim().toLowerCase()
+              ? ` como "${existente.descripcion.trim()}"`
+              : ""
+          }: no se duplica`
+        : existente
+          ? "Actualiza al que ya está cargado con ese nombre"
+          : null,
+    })
+  );
 
   // ============================
   // AGREGAR FILA
@@ -1599,6 +1817,12 @@ const Movimientos = () => {
                   texto: "+ Categoría",
                   onClick: abrirModalCategoria,
                 },
+                gastos.length > 0 && {
+                  texto: "Borrar todos los gastos del mes",
+                  onClick: () =>
+                    setModalBorrarTodo(true),
+                  peligro: true,
+                },
               ]}
             />
 
@@ -2469,7 +2693,9 @@ const Movimientos = () => {
                 </span>
 
                 <h2>
-                  Copiar de otro mes
+                  {pasoCopia === "elegir"
+                    ? "Copiar de otro mes"
+                    : "¿Qué gastos copiar?"}
                 </h2>
 
               </div>
@@ -2487,15 +2713,17 @@ const Movimientos = () => {
             </div>
 
 
+            {pasoCopia === "elegir" ? (
+
+            <>
+
             <p className="modal-ayuda">
-              Se traen todos los gastos de
-              este origen del mes elegido, a{" "}
+              Elegí el mes del que querés traer
+              gastos de este origen a{" "}
               {nombresMeses[mes - 1]} {anio}.
-              Si ya hay un gasto con la misma
-              descripción, se actualiza con los
-              datos del mes elegido. Podés
-              revisarlos y editarlos antes de
-              guardar.
+              Después elegís si copiar todos o
+              solo algunos. Las cuotas que ya
+              están en este mes no se duplican.
             </p>
 
 
@@ -2610,13 +2838,311 @@ const Movimientos = () => {
                   disabled={copiando}
                 >
                   {copiando
-                    ? "Copiando..."
-                    : "Copiar gastos"}
+                    ? "Buscando..."
+                    : "Ver gastos"}
                 </button>
 
               </div>
 
             </form>
+
+            </>
+
+            ) : (
+
+            <>
+
+              <p className="modal-ayuda">
+                De {nombresMeses[mesOrigen - 1]}{" "}
+                {anioOrigen} a{" "}
+                {nombresMeses[mes - 1]} {anio}.
+                Si ya hay un gasto con la misma
+                descripción, se actualiza con los
+                datos del mes elegido. Podés
+                revisarlos antes de guardar.
+                {cuotasFinalizadasCopia > 0 &&
+                  ` ${cuotasFinalizadasCopia} cuota${
+                    cuotasFinalizadasCopia === 1
+                      ? " ya terminó y no aparece"
+                      : "s ya terminaron y no aparecen"
+                  }.`}
+              </p>
+
+              <ElegirGastos
+                items={itemsCopia}
+                elegidos={elegidasCopia}
+                onCambiar={setElegidasCopia}
+              />
+
+              {errorCopia && (
+
+                <p className="modal-error">
+                  {errorCopia}
+                </p>
+
+              )}
+
+              <div className="modal-acciones">
+
+                <button
+                  type="button"
+                  className="boton-cancelar"
+                  onClick={() => {
+                    setPasoCopia("elegir");
+                    setErrorCopia("");
+                  }}
+                >
+                  Volver
+                </button>
+
+                <button
+                  type="button"
+                  className="boton-guardar"
+                  onClick={confirmarCopia}
+                  disabled={
+                    !itemsCopia.some(
+                      (item) =>
+                        !item.bloqueado &&
+                        elegidasCopia.has(item.clave)
+                    )
+                  }
+                >
+                  Copiar elegidos
+                </button>
+
+              </div>
+
+            </>
+
+            )}
+
+          </div>
+
+        </div>
+
+      )}
+
+
+      {/* MODAL CARGAR CUOTAS SIGUIENTES */}
+
+      {modalCuotas && (
+
+        <div className="modal-overlay">
+
+          <div className="modal">
+
+            <div className="modal-header">
+
+              <div>
+
+                <span className="modal-label">
+                  Cuotas
+                </span>
+
+                <h2>
+                  Cargar cuotas siguientes
+                </h2>
+
+              </div>
+
+              <button
+                type="button"
+                className="modal-cerrar"
+                onClick={cerrarModalCuotas}
+              >
+                ×
+              </button>
+
+            </div>
+
+            <form onSubmit={confirmarCuotasSiguientes}>
+
+              <p className="modal-ayuda">
+                Elegí de qué compras cargar las
+                cuotas en los meses siguientes y
+                cuántas. Las que ya están cargadas
+                no se duplican.
+              </p>
+
+              <ElegirGastos
+                items={gastosConCuotasPendientes.map(
+                  (gasto) => ({
+                    clave: gasto.id,
+                    descripcion: gasto.descripcion,
+                    monto: gasto.monto,
+                    detalle: `Cuota ${gasto.cuotaActual}/${
+                      gasto.cuotasTotales
+                    } · faltan ${
+                      Number(gasto.cuotasTotales) -
+                      Number(gasto.cuotaActual)
+                    }`,
+                  })
+                )}
+                elegidos={elegidosCuotas}
+                onCambiar={setElegidosCuotas}
+                disabled={cargandoCuotas}
+              />
+
+              <div
+                className="elegir-cantidad"
+                role="radiogroup"
+                aria-label="Cuántas cuotas siguientes cargar"
+              >
+
+                <label>
+                  <input
+                    type="radio"
+                    name="modoCuotas"
+                    checked={modoCuotas === "una"}
+                    onChange={() => setModoCuotas("una")}
+                  />
+                  Solo la próxima
+                </label>
+
+                <label>
+                  <input
+                    type="radio"
+                    name="modoCuotas"
+                    checked={modoCuotas === "varias"}
+                    onChange={() => setModoCuotas("varias")}
+                  />
+                  Las próximas
+                  <input
+                    type="number"
+                    className="campo-input"
+                    min="1"
+                    step="1"
+                    aria-label="Cantidad de cuotas"
+                    value={cantidadCuotas}
+                    onFocus={() => setModoCuotas("varias")}
+                    onChange={(event) =>
+                      setCantidadCuotas(event.target.value)
+                    }
+                  />
+                </label>
+
+                <label>
+                  <input
+                    type="radio"
+                    name="modoCuotas"
+                    checked={modoCuotas === "todas"}
+                    onChange={() => setModoCuotas("todas")}
+                  />
+                  Todas las que faltan
+                </label>
+
+              </div>
+
+              {errorCuotas && (
+                <p className="modal-error">
+                  {errorCuotas}
+                </p>
+              )}
+
+              <div className="modal-acciones">
+
+                <button
+                  type="button"
+                  className="boton-cancelar"
+                  onClick={cerrarModalCuotas}
+                  disabled={cargandoCuotas}
+                >
+                  Cancelar
+                </button>
+
+                <button
+                  type="submit"
+                  className="boton-guardar"
+                  disabled={
+                    cargandoCuotas ||
+                    elegidosCuotas.size === 0
+                  }
+                >
+                  {cargandoCuotas
+                    ? "Cargando..."
+                    : "Cargar cuotas"}
+                </button>
+
+              </div>
+
+            </form>
+
+          </div>
+
+        </div>
+
+      )}
+
+
+      {/* MODAL BORRAR TODOS LOS GASTOS DEL MES */}
+
+      {modalBorrarTodo && (
+
+        <div className="modal-overlay">
+
+          <div className="modal">
+
+            <div className="modal-header">
+
+              <div>
+
+                <span className="modal-label">
+                  Borrar gastos
+                </span>
+
+                <h2>
+                  ¿Borrar todos los gastos de{" "}
+                  {nombresMeses[mes - 1]} {anio}?
+                </h2>
+
+              </div>
+
+              <button
+                type="button"
+                className="modal-cerrar"
+                onClick={() =>
+                  setModalBorrarTodo(false)
+                }
+              >
+                ×
+              </button>
+
+            </div>
+
+            <p className="modal-ayuda">
+              Se quitan los {gastos.length} gasto
+              {gastos.length === 1 ? "" : "s"} de{" "}
+              {origen?.nombre || "este origen"} en
+              este mes. Se borran recién cuando
+              tocás "Guardar cambios"; hasta ahí
+              podés deshacerlo con "Descartar
+              cambios". Las cuotas de los meses
+              siguientes no se tocan, y los gastos
+              fijos que borres no vuelven a
+              cargarse solos este mes.
+            </p>
+
+            <div className="modal-acciones">
+
+              <button
+                type="button"
+                className="boton-cancelar"
+                onClick={() =>
+                  setModalBorrarTodo(false)
+                }
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="button"
+                className="boton-guardar boton-peligro"
+                onClick={confirmarBorrarTodo}
+              >
+                Borrar todos
+              </button>
+
+            </div>
 
           </div>
 

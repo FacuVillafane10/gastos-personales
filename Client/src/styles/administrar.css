@@ -258,12 +258,6 @@
   margin: 0;
 }
 
-.boton-peligro {
-  background: var(--peligro);
-
-  color: var(--sobre-acento);
-}
-
 @media (max-width: 760px) {
   .admin-grilla {
     grid-template-columns: 1fr;

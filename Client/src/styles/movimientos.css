@@ -608,6 +608,12 @@
   cursor: pointer;
 }
 
+.importar-titulares small {
+  flex-basis: 100%;
+
+  color: var(--texto-tenue);
+}
+
 .chip-titular[aria-pressed="true"] {
   border-color: var(--verde);
 
@@ -663,6 +669,16 @@
 
 .tabla-importar tr.fila-apagada td {
   opacity: 0.5;
+}
+
+/* Encabezado de cada titular (resumen con tarjetas adicionales) */
+.tabla-importar tr.fila-titular td {
+  background: var(--superficie-2);
+  color: var(--texto-suave);
+}
+
+.tabla-importar tr.fila-titular strong {
+  color: var(--texto);
 }
 
 .tabla-importar input[type="checkbox"] {
@@ -947,6 +963,16 @@
 
   .tabla-importar .importar-check {
     grid-area: check;
+  }
+
+  .tabla-importar tr.fila-titular {
+    grid-template-areas: "check desc desc";
+
+    background: var(--superficie-2);
+  }
+
+  .tabla-importar tr.fila-titular td:last-child {
+    grid-area: desc;
   }
 
   .tabla-importar .importar-celda-descripcion {
