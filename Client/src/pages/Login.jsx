@@ -57,17 +57,17 @@ const Login = () => {
 
         <BotonTema className="boton-tema-tarjeta" />
 
+        <p className="marca-app login-logo">
+          Control de Gastos
+        </p>
+
         <div className="login-header">
 
-          <p className="marca-app">
-            Control de Gastos
-          </p>
-
-          <h1>Ingresar</h1>
+          <h1>Entrá a tus gastos</h1>
 
           <p>
-            Entrá con tu cuenta de Google. Si te invitaron a una
-            familia, usá la cuenta de Google del mail invitado.
+            Tarjetas, cuotas y ahorros del mes en un solo lugar,
+            compartidos con tu familia.
           </p>
 
         </div>
@@ -78,7 +78,7 @@ const Login = () => {
           </p>
         )}
 
-        <div className="login-form">
+        <div className="login-acceso">
 
           <BotonGoogle
             onCredencial={alIngresar}
@@ -86,7 +86,7 @@ const Login = () => {
           />
 
           {cargando && (
-            <p className="mensaje">
+            <p className="login-nota">
               Ingresando...
             </p>
           )}
@@ -97,21 +97,29 @@ const Login = () => {
             </p>
           )}
 
-          <Link
-            to="/inicio"
-            className="volver-inicio"
-          >
-            ¿Qué es Control de Gastos?
-          </Link>
-
-          <Link
-            to="/privacidad"
-            className="volver-inicio"
-          >
-            Política de privacidad
-          </Link>
+          <p className="login-nota">
+            ¿Te invitaron a una familia? Entrá con la cuenta de
+            Google del mail invitado.
+          </p>
 
         </div>
+
+        <nav
+          className="login-pie"
+          aria-label="Más información"
+        >
+
+          <Link to="/inicio">
+            Qué es Control de Gastos
+          </Link>
+
+          <span aria-hidden="true">·</span>
+
+          <Link to="/privacidad">
+            Privacidad
+          </Link>
+
+        </nav>
 
       </section>
 

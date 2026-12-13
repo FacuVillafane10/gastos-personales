@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { temaActual } from "../utils/tema";
+import { useTema } from "../hooks/useTema";
 
 // El ID de cliente de Google es público (viaja en la página); no es el
 // secreto. La variable VITE_GOOGLE_CLIENT_ID lo reemplaza si se define.
@@ -37,13 +37,18 @@ const cargarGoogle = () => {
   return cargaScript;
 };
 
-// Botón oficial de Google. onCredencial recibe el token que hay que
+// Botón oficial de Google, a lo ancho de su contenedor y con el tema
+// claro u oscuro de la app. onCredencial recibe el token que hay que
 // mandar al servidor.
 const BotonGoogle = ({ onCredencial, deshabilitado = false }) => {
   const contenedor = useRef(null);
 
   // El último callback, sin volver a dibujar el botón
   const callback = useRef(onCredencial);
+
+  const [tema] = useTema();
+
+  const [listo, setListo] = useState(false);
 
   const [error, setError] = useState(
     CLIENT_ID ? "" : "Falta configurar VITE_GOOGLE_CLIENT_ID."
@@ -60,7 +65,7 @@ const BotonGoogle = ({ onCredencial, deshabilitado = false }) => {
 
     cargarGoogle()
       .then(() => {
-        if (!activo || !contenedor.current) return;
+        if (!activo) return;
 
         window.google.accounts.id.initialize({
           client_id: CLIENT_ID,
@@ -70,17 +75,7 @@ const BotonGoogle = ({ onCredencial, deshabilitado = false }) => {
           context: "signin",
         });
 
-        const oscuro = temaActual() === "oscuro";
-
-        window.google.accounts.id.renderButton(contenedor.current, {
-          type: "standard",
-          theme: oscuro ? "filled_black" : "outline",
-          size: "large",
-          text: "continue_with",
-          shape: "pill",
-          locale: "es-419",
-          width: Math.min(contenedor.current.offsetWidth || 320, 400),
-        });
+        setListo(true);
       })
       .catch((causa) => {
         if (activo) setError(causa.message);
@@ -91,18 +86,38 @@ const BotonGoogle = ({ onCredencial, deshabilitado = false }) => {
     };
   }, []);
 
+  // Se vuelve a dibujar si cambia el tema
+  useEffect(() => {
+    const nodo = contenedor.current;
+
+    if (!listo || !nodo) return;
+
+    nodo.replaceChildren();
+
+    window.google.accounts.id.renderButton(nodo, {
+      type: "standard",
+      theme: tema === "oscuro" ? "filled_black" : "outline",
+      size: "large",
+      text: "continue_with",
+      shape: "pill",
+      logo_alignment: "left",
+      locale: "es-419",
+      // Google acepta hasta 400 px
+      width: Math.min(nodo.offsetWidth || 320, 400),
+    });
+  }, [listo, tema]);
+
   return (
     <div className="boton-google">
 
       <div
         ref={contenedor}
-        className="boton-google-contenedor"
-        aria-disabled={deshabilitado}
-        style={
+        className={
           deshabilitado
-            ? { pointerEvents: "none", opacity: 0.6 }
-            : undefined
+            ? "boton-google-contenedor deshabilitado"
+            : "boton-google-contenedor"
         }
+        aria-disabled={deshabilitado}
       />
 
       {error && (
