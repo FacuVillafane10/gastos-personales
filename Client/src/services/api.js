@@ -146,6 +146,12 @@ export const salirDeFamilia = async () =>
     method: "POST",
   });
 
+export const elegirFamilia = async (cuentaId) =>
+  await apiFetch("/familia/activa", {
+    method: "PUT",
+    body: JSON.stringify({ cuentaId }),
+  });
+
 // ===================================
 // RESUMEN
 // ===================================

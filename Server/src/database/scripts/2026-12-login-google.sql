@@ -11,13 +11,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_usuarios_google_sub
 
 -- Familias (varias cuentas de Google comparten los mismos gastos).
 -- Los datos siguen guardados con el usuario_id del titular: no se mueve
--- ni se copia ningún dato. Quien no está en miembros_familia es titular
--- de su propia familia.
+-- ni se copia ningún dato. Cada persona es titular de su propia cuenta
+-- y puede ser miembro de otras familias; cuenta_activa guarda cuál está
+-- usando (vacía = la suya).
+
+ALTER TABLE usuarios
+  ADD COLUMN IF NOT EXISTS cuenta_activa INTEGER;
 
 CREATE TABLE IF NOT EXISTS miembros_familia (
-  usuario_id INTEGER PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
   cuenta_id  INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
   creado_en  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (usuario_id, cuenta_id),
   CHECK (usuario_id <> cuenta_id)
 );
 

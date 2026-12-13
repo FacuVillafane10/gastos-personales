@@ -28,7 +28,7 @@ Aplicación web para llevar las finanzas personales mes a mes: gastos por tarjet
 - **Gastos fijos**: los gastos marcados como fijos se cargan solos al abrir cada mes.
 - **Ingresos y ahorros** en ARS y USD, con depósitos, retiros y compra de dólares.
 - **Ingreso con Google**: no hay contraseñas; la cuenta se crea la primera vez que entrás con Google.
-- **Familias**: el titular invita por mail a otras personas y todos ven y cargan los mismos gastos. Cada familia ve solo sus datos.
+- **Familias**: el titular invita por mail a otras personas y todos ven y cargan los mismos gastos. Una persona puede estar en varias familias y elige cuál usar en Administrar. Cada familia ve solo sus datos.
 - **Diseño adaptable**: en el celular las tablas pasan a tarjetas y la barra de guardado queda fija. Modo claro por defecto y oscuro automático según el dispositivo.
 - **Portada pública** con capturas de la app para quien todavía no tiene cuenta.
 

@@ -1,7 +1,9 @@
 import {
   borrarInvitacion,
   crearInvitacion,
+  elegirFamilia,
   esMiembroDe,
+  familiasDe,
   obtenerFamilia,
   quitarMiembro,
 } from "../repositories/familia.repository.js";
@@ -14,7 +16,7 @@ const conEstado = (mensaje, status) =>
 const soloTitular = (usuario) => {
   if (!usuario.esTitular) {
     throw conEstado(
-      "Solo quien creó la familia puede hacer esto",
+      "Solo el titular de la familia puede hacer esto",
       403
     );
   }
@@ -31,7 +33,10 @@ const validarId = (id) => {
 };
 
 export const verFamilia = async (usuario) => {
-  const familia = await obtenerFamilia(usuario.id);
+  const [familia, familias] = await Promise.all([
+    obtenerFamilia(usuario.id),
+    familiasDe(usuario.personaId),
+  ]);
 
   return {
     esTitular: usuario.esTitular,
@@ -39,6 +44,11 @@ export const verFamilia = async (usuario) => {
     miembros: familia.miembros,
     // Los mails invitados solo los ve el titular
     invitaciones: usuario.esTitular ? familia.invitaciones : [],
+    // Familias que la persona puede usar, y cuál está usando
+    familias: familias.map((f) => ({
+      ...f,
+      activa: f.cuenta_id === usuario.id,
+    })),
   };
 };
 
@@ -86,11 +96,18 @@ export const sacarMiembro = async (usuario, id) => {
   }
 };
 
-// Un miembro deja la familia: vuelve a sus propios datos.
+// Pasa a usar otra familia (la suya o una donde es miembro).
+export const cambiarFamilia = async (usuario, cuentaId) => {
+  if (!(await elegirFamilia(usuario.personaId, validarId(cuentaId)))) {
+    throw conEstado("No sos parte de esa familia", 404);
+  }
+};
+
+// Un miembro deja la familia que está usando: vuelve a su cuenta.
 export const salirDeFamilia = async (usuario) => {
   if (usuario.esTitular) {
     throw conEstado(
-      "Quien creó la familia no puede salir de ella",
+      "No podés salir de tu propia cuenta",
       400
     );
   }

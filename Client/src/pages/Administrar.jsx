@@ -25,6 +25,7 @@ import {
   actualizarRegla,
   cancelarInvitacionFamilia,
   crearCategoria,
+  elegirFamilia,
   crearOrigen,
   crearRegla,
   eliminarCategoria,
@@ -862,8 +863,9 @@ const SeccionReglas = ({ reglas, categorias, onCambio }) => {
 };
 
 // Familia: quiénes comparten estos gastos. Solo el titular invita
-// y saca miembros; un miembro puede salir.
-const SeccionFamilia = ({ familia, onCambio, onSalir }) => {
+// y saca miembros; un miembro puede salir. Si la persona está en
+// varias familias, elige cuál usar.
+const SeccionFamilia = ({ familia, onCambio, onCambioFamilia }) => {
   const [email, setEmail] = useState("");
 
   const [error, setError] = useState("");
@@ -889,6 +891,13 @@ const SeccionFamilia = ({ familia, onCambio, onSalir }) => {
       setOcupado(false);
     }
   };
+
+  const familias = familia.familias || [];
+
+  const activa = familias.find((f) => f.activa);
+
+  const nombreFamilia = (f) =>
+    f.propia ? "Tu cuenta" : `Familia de ${f.titular}`;
 
   const invitar = (event) => {
     event.preventDefault();
@@ -920,10 +929,53 @@ const SeccionFamilia = ({ familia, onCambio, onSalir }) => {
         <p>
           {familia.esTitular
             ? "Invitá a otras personas por mail. Cuando entren con la cuenta de Google de ese mail, van a ver y cargar estos mismos gastos."
-            : "Compartís los gastos de esta familia."}
+            : `Estás usando los gastos de ${
+                activa ? nombreFamilia(activa).toLowerCase() : "otra familia"
+              }.`}
         </p>
 
       </div>
+
+      {familias.length > 1 && (
+        <ul className="admin-lista">
+
+          {familias.map((f) => (
+
+            <li key={`familia-${f.cuenta_id}`}>
+
+              <div className="admin-fila">
+
+                <span className="admin-nombre">
+                  {nombreFamilia(f)}
+                  {f.activa ? " · en uso" : ""}
+                </span>
+
+                {!f.activa && (
+                  <div className="admin-botones">
+                    <button
+                      type="button"
+                      className="boton-secundario"
+                      disabled={ocupado}
+                      onClick={() =>
+                        ejecutar(async () => {
+                          await elegirFamilia(f.cuenta_id);
+                          onCambioFamilia();
+                        })
+                      }
+                    >
+                      Usar
+                    </button>
+                  </div>
+                )}
+
+              </div>
+
+            </li>
+
+          ))}
+
+        </ul>
+      )}
 
       {familia.esTitular && (
         <form
@@ -1047,7 +1099,7 @@ const SeccionFamilia = ({ familia, onCambio, onSalir }) => {
                 onClick={() =>
                   ejecutar(async () => {
                     await salirDeFamilia();
-                    onSalir();
+                    onCambioFamilia();
                   })
                 }
               >
@@ -1277,7 +1329,9 @@ const Administrar = () => {
       <SeccionFamilia
         familia={familia}
         onCambio={cargar}
-        onSalir={() => navigate("/", { replace: true })}
+        onCambioFamilia={() =>
+          navigate("/", { replace: true })
+        }
       />
 
 

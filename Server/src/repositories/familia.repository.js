@@ -1,19 +1,25 @@
 import pool from "../database/db.js";
 
-// Cuenta (titular) cuyos datos usa la persona. null si la persona no
-// existe o está desactivada.
+// Cuenta (titular) cuyos datos usa la persona: la familia que eligió,
+// si sigue siendo miembro y el titular está activo; si no, la suya.
+// null si la persona no existe o está desactivada.
 export const cuentaDeUsuario = async (personaId) => {
   const { rows } = await pool.query(
     `
-      SELECT COALESCE(m.cuenta_id, u.id) AS cuenta_id
+      SELECT
+        CASE
+          WHEN t.id IS NOT NULL THEN t.id
+          ELSE u.id
+        END AS cuenta_id
       FROM usuarios u
       LEFT JOIN miembros_familia m
         ON m.usuario_id = u.id
+        AND m.cuenta_id = u.cuenta_activa
       LEFT JOIN usuarios t
         ON t.id = m.cuenta_id
+        AND t.activo = TRUE
       WHERE u.id = $1
         AND u.activo = TRUE
-        AND (m.cuenta_id IS NULL OR t.activo = TRUE)
     `,
     [personaId]
   );
@@ -21,12 +27,10 @@ export const cuentaDeUsuario = async (personaId) => {
   return rows[0] ? { cuentaId: rows[0].cuenta_id } : null;
 };
 
-// Al ingresar con Google: si el mail tiene una invitación, la persona
-// pasa a esa familia (si tiene varias, la más reciente). No se mueve
-// si ya está en otra familia o si es titular de una familia con
-// miembros (perdería el acceso a esos datos). Sus datos propios, si tenía, quedan guardados y vuelve a
-// verlos si sale de la familia.
-export const aceptarInvitacion = async (personaId, email) => {
+// Al ingresar con Google: la persona se suma a todas las familias que
+// invitaron a su mail y pasa a usar la de la invitación más reciente.
+// Sus datos propios siguen guardados en su cuenta.
+export const aceptarInvitaciones = async (personaId, email) => {
   const client = await pool.connect();
 
   try {
@@ -40,74 +44,50 @@ export const aceptarInvitacion = async (personaId, email) => {
           ON t.id = i.cuenta_id
           AND t.activo = TRUE
         WHERE LOWER(i.email) = $1
+          AND i.cuenta_id <> $2
         ORDER BY i.creado_en DESC, i.id DESC
-        LIMIT 1
         FOR UPDATE OF i
       `,
-      [email]
+      [email, personaId]
     );
 
-    const invitacion = invitaciones[0];
+    let ultima = null;
 
-    if (!invitacion) {
-      await client.query("COMMIT");
-
-      return false;
-    }
-
-    if (invitacion.cuenta_id === personaId) {
-      await client.query(
-        "DELETE FROM invitaciones_familia WHERE id = $1",
-        [invitacion.id]
+    for (const invitacion of invitaciones) {
+      const { rowCount } = await client.query(
+        `
+          INSERT INTO miembros_familia (usuario_id, cuenta_id)
+          VALUES ($1, $2)
+          ON CONFLICT (usuario_id, cuenta_id) DO NOTHING
+        `,
+        [personaId, invitacion.cuenta_id]
       );
 
-      await client.query("COMMIT");
-
-      return false;
+      if (rowCount > 0 && ultima === null) {
+        ultima = invitacion.cuenta_id;
+      }
     }
 
-    const { rows: [situacion] } = await client.query(
+    // Las aceptadas y las que la persona se mandó a sí misma
+    await client.query(
       `
-        SELECT
-          EXISTS (
-            SELECT 1 FROM miembros_familia WHERE usuario_id = $1
-          ) AS es_miembro,
-          EXISTS (
-            SELECT 1 FROM miembros_familia WHERE cuenta_id = $1
-          ) AS tiene_miembros,
-          EXISTS (
-            SELECT 1 FROM miembros_familia WHERE usuario_id = $2
-          ) AS titular_es_miembro
+        DELETE FROM invitaciones_familia
+        WHERE id = ANY($1::int[])
+          OR (cuenta_id = $2 AND LOWER(email) = $3)
       `,
-      [personaId, invitacion.cuenta_id]
+      [invitaciones.map((i) => i.id), personaId, email]
     );
 
-    if (
-      situacion.es_miembro ||
-      situacion.tiene_miembros ||
-      situacion.titular_es_miembro
-    ) {
-      await client.query("COMMIT");
-
-      return false;
+    if (ultima !== null) {
+      await client.query(
+        "UPDATE usuarios SET cuenta_activa = $2 WHERE id = $1",
+        [personaId, ultima]
+      );
     }
-
-    await client.query(
-      `
-        INSERT INTO miembros_familia (usuario_id, cuenta_id)
-        VALUES ($1, $2)
-      `,
-      [personaId, invitacion.cuenta_id]
-    );
-
-    await client.query(
-      "DELETE FROM invitaciones_familia WHERE LOWER(email) = $1",
-      [email]
-    );
 
     await client.query("COMMIT");
 
-    return true;
+    return ultima !== null;
   } catch (error) {
     await client.query("ROLLBACK");
 
@@ -115,6 +95,58 @@ export const aceptarInvitacion = async (personaId, email) => {
   } finally {
     client.release();
   }
+};
+
+// Familias que la persona puede usar: la suya y aquellas donde es
+// miembro (con titular activo).
+export const familiasDe = async (personaId) => {
+  const { rows } = await pool.query(
+    `
+      SELECT u.id AS cuenta_id, u.nombre AS titular, TRUE AS propia
+      FROM usuarios u
+      WHERE u.id = $1
+
+      UNION ALL
+
+      SELECT t.id, t.nombre, FALSE
+      FROM miembros_familia m
+      JOIN usuarios t
+        ON t.id = m.cuenta_id
+        AND t.activo = TRUE
+      WHERE m.usuario_id = $1
+
+      ORDER BY propia DESC, titular
+    `,
+    [personaId]
+  );
+
+  return rows;
+};
+
+// Cambia la familia en uso. Devuelve false si no es miembro.
+export const elegirFamilia = async (personaId, cuentaId) => {
+  const { rowCount } = await pool.query(
+    `
+      UPDATE usuarios u
+      SET cuenta_activa = CASE WHEN $2 = u.id THEN NULL ELSE $2 END
+      WHERE u.id = $1
+        AND (
+          $2 = u.id
+          OR EXISTS (
+            SELECT 1
+            FROM miembros_familia m
+            JOIN usuarios t
+              ON t.id = m.cuenta_id
+              AND t.activo = TRUE
+            WHERE m.usuario_id = u.id
+              AND m.cuenta_id = $2
+          )
+        )
+    `,
+    [personaId, cuentaId]
+  );
+
+  return rowCount > 0;
 };
 
 export const obtenerFamilia = async (cuentaId) => {
@@ -186,6 +218,18 @@ export const quitarMiembro = async (cuentaId, usuarioId) => {
     `,
     [usuarioId, cuentaId]
   );
+
+  if (rowCount > 0) {
+    await pool.query(
+      `
+        UPDATE usuarios
+        SET cuenta_activa = NULL
+        WHERE id = $1
+          AND cuenta_activa = $2
+      `,
+      [usuarioId, cuentaId]
+    );
+  }
 
   return rowCount > 0;
 };

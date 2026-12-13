@@ -679,7 +679,11 @@ const handleCerrarSesion = async () => {
 
 <header className="dashboard-header">
 
-  <h1>Mis gastos</h1>
+  <h1>
+    {usuario?.familiaDe
+      ? `Gastos de la familia de ${usuario.familiaDe}`
+      : "Mis gastos"}
+  </h1>
 
   <div className="usuario-header">
 

@@ -1,4 +1,5 @@
 import {
+  cambiarFamilia,
   cancelarInvitacion,
   invitar,
   sacarMiembro,
@@ -60,6 +61,16 @@ export const deleteMiembro = async (req, res) => {
 export const postSalir = async (req, res) => {
   try {
     await salirDeFamilia(req.usuario);
+
+    res.status(204).end();
+  } catch (error) {
+    responderError(res, error);
+  }
+};
+
+export const putFamiliaActiva = async (req, res) => {
+  try {
+    await cambiarFamilia(req.usuario, req.body?.cuentaId);
 
     res.status(204).end();
   } catch (error) {

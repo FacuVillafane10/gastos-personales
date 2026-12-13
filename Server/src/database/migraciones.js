@@ -172,9 +172,10 @@ const TABLAS = [
 
     sql: (conClaveForanea) => `
       CREATE TABLE IF NOT EXISTS miembros_familia (
-        usuario_id INTEGER PRIMARY KEY ${claveUsuario(conClaveForanea)},
+        usuario_id INTEGER NOT NULL ${claveUsuario(conClaveForanea)},
         cuenta_id  INTEGER NOT NULL ${claveUsuario(conClaveForanea)},
         creado_en  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (usuario_id, cuenta_id),
         CHECK (usuario_id <> cuenta_id)
       );
 
@@ -317,6 +318,18 @@ const COLUMNAS_USUARIOS = [
 
       CREATE UNIQUE INDEX IF NOT EXISTS ux_usuarios_google_sub
         ON usuarios (google_sub);
+    `,
+  },
+
+  {
+    // Familia que la persona está usando (puede estar en varias).
+    // Vacía = su propia cuenta. El servidor revisa en cada pedido que
+    // siga siendo miembro de esa familia.
+    nombre: "usuarios.cuenta_activa",
+
+    sql: `
+      ALTER TABLE usuarios
+        ADD COLUMN IF NOT EXISTS cuenta_activa INTEGER;
     `,
   },
 ];

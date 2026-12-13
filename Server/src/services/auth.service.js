@@ -8,7 +8,7 @@ import {
   crearUsuarioGoogle,
   vincularGoogle,
 } from "../repositories/usuario.repository.js";
-import { aceptarInvitacion } from "../repositories/familia.repository.js";
+import { aceptarInvitaciones } from "../repositories/familia.repository.js";
 
 const conEstado = (mensaje, status) =>
   Object.assign(new Error(mensaje), { status });
@@ -121,7 +121,7 @@ export const ingresarConGoogle = async (credencial) => {
   }
 
   // Si invitaron a este mail a una familia, entra a esa familia.
-  await aceptarInvitacion(usuario.id, email);
+  await aceptarInvitaciones(usuario.id, email);
 
   const token = jwt.sign({}, process.env.JWT_SECRET, {
     subject: String(usuario.id),
@@ -139,9 +139,22 @@ export const ingresarConGoogle = async (credencial) => {
   };
 };
 
-// Quien inició sesión, y si es titular de la familia cuyos datos ve.
+// Quien inició sesión, si es titular de la familia cuyos datos ve y,
+// si no lo es, el nombre del titular de esa familia.
 export const obtenerUsuarioActual = async (usuario) => {
   const persona = await buscarUsuarioPorId(usuario.personaId);
 
-  return persona && { ...persona, esTitular: usuario.esTitular };
+  if (!persona) {
+    return null;
+  }
+
+  const titular = usuario.esTitular
+    ? null
+    : await buscarUsuarioPorId(usuario.id);
+
+  return {
+    ...persona,
+    esTitular: usuario.esTitular,
+    familiaDe: titular?.nombre || null,
+  };
 };
