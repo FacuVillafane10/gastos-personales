@@ -55,9 +55,11 @@ export const obtenerGastosMensuales = async (
 // Un gasto nuevo en cuotas (ej. 1/6) deja cargadas las cuotas que
 // faltan (2/6 a 6/6) en los meses siguientes, mismo día del mes (si el
 // mes es más corto, el último día). No se duplica una cuota que ya
-// existe en ese mes con la misma descripción, número e importe (por
-// ejemplo, si se cargó antes o se importó del resumen). Con maxMeses
-// se cargan solo las próximas N cuotas (null = todas las que faltan).
+// está en ese mes: mismo número y total de cuotas, y misma descripción
+// o mismo importe (igual que al copiar de otro mes; así una cuota
+// importada del resumen con el nombre del banco cuenta como cargada).
+// Cada cuota que ya estaba sirve para un solo gasto. Con maxMeses se
+// cargan solo las próximas N cuotas (null = todas las que faltan).
 // Devuelve cuántas cuotas se crearon.
 const crearCuotasFuturas = async (
   client,
@@ -68,9 +70,9 @@ const crearCuotasFuturas = async (
 ) => {
   let creadas = 0;
 
-  // Cuántas cuotas iguales ya había en cada mes y cuántas de esas ya
-  // se "usaron" para otro gasto de este mismo guardado.
-  const existentes = new Map();
+  // Cuotas (ya cargadas o recién creadas) que ya corresponden a un
+  // gasto de este guardado.
+  const usadas = new Set();
 
   for (const gasto of gastos) {
     if (
@@ -96,62 +98,72 @@ const crearCuotasFuturas = async (
     ) {
       const cuota = gasto.cuotaActual + meses;
 
-      const clave = [
-        gasto.fecha,
-        meses,
-        gasto.descripcion.trim().toLowerCase(),
-        cuota,
-        gasto.cuotasTotales,
-        gasto.monto,
-      ].join("|");
-
-      if (!existentes.has(clave)) {
-        const { rows } = await client.query(
-          `
-            SELECT COUNT(*)::INTEGER AS cantidad
-            FROM gastos
-            WHERE usuario_id = $1
-              AND origen_id = $2
-              AND LOWER(TRIM(descripcion)) = LOWER(TRIM($3))
-              AND cuota_actual = $4
-              AND cuotas_totales = $5
-              AND monto = $6
-              AND fecha >= DATE_TRUNC(
-                'month',
-                $7::DATE + MAKE_INTERVAL(months => $8)
+      // Primero las de la misma descripción, después las del mismo
+      // importe. Una del mismo importe pero con otro nombre no cuenta
+      // si es la continuación de otra compra de este mes (ej. "Remera
+      // 3/6" cuando en este mes está "Remera 2/6").
+      const { rows: yaCargadas } = await client.query(
+        `
+          SELECT g.id
+          FROM gastos g
+          WHERE g.usuario_id = $1
+            AND g.origen_id = $2
+            AND g.cuota_actual = $4
+            AND g.cuotas_totales = $5
+            AND g.fecha >= DATE_TRUNC(
+              'month',
+              $7::DATE + MAKE_INTERVAL(months => $8)
+            )
+            AND g.fecha < DATE_TRUNC(
+              'month',
+              $7::DATE + MAKE_INTERVAL(months => $8)
+            ) + INTERVAL '1 month'
+            AND (
+              LOWER(TRIM(g.descripcion)) = LOWER(TRIM($3))
+              OR (
+                g.monto = $6
+                AND NOT EXISTS (
+                  SELECT 1
+                  FROM gastos o
+                  WHERE o.usuario_id = $1
+                    AND o.origen_id = $2
+                    AND LOWER(TRIM(o.descripcion)) =
+                      LOWER(TRIM(g.descripcion))
+                    AND o.cuota_actual = $4::INTEGER - $8::INTEGER
+                    AND o.cuotas_totales = $5
+                    AND o.fecha >= DATE_TRUNC('month', $7::DATE)
+                    AND o.fecha <
+                      DATE_TRUNC('month', $7::DATE) + INTERVAL '1 month'
+                )
               )
-              AND fecha < DATE_TRUNC(
-                'month',
-                $7::DATE + MAKE_INTERVAL(months => $8)
-              ) + INTERVAL '1 month'
-          `,
-          [
-            usuarioId,
-            origenId,
-            gasto.descripcion,
-            cuota,
-            gasto.cuotasTotales,
-            gasto.monto,
-            gasto.fecha,
-            meses,
-          ]
-        );
+            )
+          ORDER BY
+            (LOWER(TRIM(g.descripcion)) = LOWER(TRIM($3))) DESC,
+            g.id
+        `,
+        [
+          usuarioId,
+          origenId,
+          gasto.descripcion,
+          cuota,
+          gasto.cuotasTotales,
+          gasto.monto,
+          gasto.fecha,
+          meses,
+        ]
+      );
 
-        existentes.set(clave, {
-          cantidad: rows[0].cantidad,
-          usadas: 0,
-        });
-      }
+      const libre = yaCargadas.find(
+        (fila) => !usadas.has(fila.id)
+      );
 
-      const registro = existentes.get(clave);
-
-      if (registro.usadas < registro.cantidad) {
-        registro.usadas++;
+      if (libre) {
+        usadas.add(libre.id);
 
         continue;
       }
 
-      await client.query(
+      const { rows } = await client.query(
         `
           INSERT INTO gastos (
             usuario_id,
@@ -177,6 +189,7 @@ const crearCuotasFuturas = async (
             FALSE,
             $10
           )
+          RETURNING id
         `,
         [
           usuarioId,
@@ -191,6 +204,8 @@ const crearCuotasFuturas = async (
           gasto.observaciones,
         ]
       );
+
+      usadas.add(rows[0].id);
 
       creadas++;
     }

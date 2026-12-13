@@ -6,6 +6,11 @@ import {
   guardarCambiosGastos,
 } from "../repositories/gasto.repository.js";
 import { generarFijos } from "../repositories/gastoFijo.repository.js";
+import {
+  fechaValida,
+  normalizarLote,
+  validarPeriodo,
+} from "./validaciones.js";
 
 const validarOrigenId = (origenId) => {
   const id = Number(origenId);
@@ -15,28 +20,6 @@ const validarOrigenId = (origenId) => {
   }
 
   return id;
-};
-
-const validarPeriodo = (anio, mes) => {
-  const anioNumero = Number(anio);
-  const mesNumero = Number(mes);
-
-  if (!Number.isInteger(anioNumero)) {
-    throw new Error("El año es inválido");
-  }
-
-  if (
-    !Number.isInteger(mesNumero) ||
-    mesNumero < 1 ||
-    mesNumero > 12
-  ) {
-    throw new Error("El mes es inválido");
-  }
-
-  return {
-    anio: anioNumero,
-    mes: mesNumero,
-  };
 };
 
 const normalizarGasto = (gasto, requiereId = false) => {
@@ -105,6 +88,10 @@ if (tieneCuotaActual || tieneCuotasTotales) {
 
   if (!gasto.fecha) {
     throw new Error("La fecha es obligatoria");
+  }
+
+  if (!fechaValida(gasto.fecha)) {
+    throw new Error("La fecha es inválida");
   }
 
   let categoriaId = null;
@@ -299,12 +286,7 @@ const normalizarVencimiento = (vencimiento) => {
 
   const fecha = vencimiento.fecha || null;
 
-  if (
-    fecha !== null &&
-    (typeof fecha !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(fecha) ||
-      Number.isNaN(Date.parse(fecha)))
-  ) {
+  if (fecha !== null && !fechaValida(fecha)) {
     throw new Error("La fecha de vencimiento es inválida");
   }
 
@@ -318,29 +300,9 @@ export const guardarCambios = async (
 ) => {
   const id = validarOrigenId(origenId);
 
-  const crear = (cambios.crear || []).map((gasto) =>
-    normalizarGasto(gasto)
-  );
-
-  const actualizar = (cambios.actualizar || []).map(
-    (gasto) => normalizarGasto(gasto, true)
-  );
-
-  const eliminar = (cambios.eliminar || []).map(
-    (gastoId) => {
-      const gastoIdNumero = Number(gastoId);
-
-      if (
-        !Number.isInteger(gastoIdNumero) ||
-        gastoIdNumero <= 0
-      ) {
-        throw new Error(
-          "Existe un ID inválido para eliminar"
-        );
-      }
-
-      return gastoIdNumero;
-    }
+  const { crear, actualizar, eliminar } = normalizarLote(
+    cambios,
+    normalizarGasto
   );
 
   return await guardarCambiosGastos(
