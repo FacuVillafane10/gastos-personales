@@ -161,6 +161,43 @@ const TABLAS = [
         );
     `,
   },
+
+  {
+    // Familias: los datos (gastos, orígenes, ingresos...) siguen
+    // guardados con el usuario_id del titular; cada miembro ve y edita
+    // los del titular. Quien no está en esta tabla es titular de su
+    // propia familia (así nadie pierde sus datos). Una persona está en
+    // una sola familia.
+    nombre: "miembros_familia",
+
+    sql: (conClaveForanea) => `
+      CREATE TABLE IF NOT EXISTS miembros_familia (
+        usuario_id INTEGER PRIMARY KEY ${claveUsuario(conClaveForanea)},
+        cuenta_id  INTEGER NOT NULL ${claveUsuario(conClaveForanea)},
+        creado_en  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CHECK (usuario_id <> cuenta_id)
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_miembros_familia_cuenta
+        ON miembros_familia(cuenta_id);
+    `,
+  },
+
+  {
+    // Mails invitados a una familia: al ingresar con la cuenta de
+    // Google de ese mail, la persona pasa a la familia.
+    nombre: "invitaciones_familia",
+
+    sql: (conClaveForanea) => `
+      CREATE TABLE IF NOT EXISTS invitaciones_familia (
+        id         SERIAL PRIMARY KEY,
+        cuenta_id  INTEGER NOT NULL ${claveUsuario(conClaveForanea)},
+        email      VARCHAR(255) NOT NULL,
+        creado_en  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE (cuenta_id, email)
+      );
+    `,
+  },
 ];
 
 // El nombre de un origen o categoría debe ser único por usuario, no entre
@@ -267,8 +304,25 @@ const COLUMNAS = [
   },
 ];
 
+// Columnas de usuarios.
+const COLUMNAS_USUARIOS = [
+  {
+    // Cuenta de Google vinculada (se ingresa solo con Google). Vacía
+    // hasta el primer ingreso; ahí se vincula por email verificado.
+    nombre: "usuarios.google_sub",
+
+    sql: `
+      ALTER TABLE usuarios
+        ADD COLUMN IF NOT EXISTS google_sub VARCHAR(255);
+
+      CREATE UNIQUE INDEX IF NOT EXISTS ux_usuarios_google_sub
+        ON usuarios (google_sub);
+    `,
+  },
+];
+
 const agregarColumnas = async () => {
-  for (const columna of COLUMNAS) {
+  for (const columna of [...COLUMNAS_USUARIOS, ...COLUMNAS]) {
     try {
       await pool.query(columna.sql);
     } catch (error) {

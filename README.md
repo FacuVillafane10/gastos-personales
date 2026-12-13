@@ -27,7 +27,8 @@ Aplicación web para llevar las finanzas personales mes a mes: gastos por tarjet
 - **Cuotas**: al cargar una compra en cuotas, las cuotas restantes se generan solas en los meses siguientes.
 - **Gastos fijos**: los gastos marcados como fijos se cargan solos al abrir cada mes.
 - **Ingresos y ahorros** en ARS y USD, con depósitos, retiros y compra de dólares.
-- **Cuentas de usuario**: registro, login, cambio de contraseña y recuperación por mail.
+- **Ingreso con Google**: no hay contraseñas; la cuenta se crea la primera vez que entrás con Google.
+- **Familias**: el titular invita por mail a otras personas y todos ven y cargan los mismos gastos. Cada familia ve solo sus datos.
 - **Diseño adaptable**: en el celular las tablas pasan a tarjetas y la barra de guardado queda fija. Modo claro por defecto y oscuro automático según el dispositivo.
 - **Portada pública** con capturas de la app para quien todavía no tiene cuenta.
 
@@ -38,8 +39,7 @@ Aplicación web para llevar las finanzas personales mes a mes: gastos por tarjet
 | Frontend | React 19, React Router, Vite, pdf.js |
 | Backend | Node.js, Express 5, arquitectura en capas (rutas → controladores → servicios → repositorios) |
 | Base de datos | PostgreSQL (Neon en producción) |
-| Seguridad | JWT en cookie httpOnly, bcrypt, Helmet, CORS, límite de intentos (express-rate-limit) |
-| Mails | Brevo (API) en producción, SMTP con Nodemailer en local |
+| Seguridad | Google Identity Services (token verificado en el servidor), JWT en cookie httpOnly, Helmet, CORS |
 | Despliegue | Vercel (frontend) y Render (API), con despliegue automático desde `main` |
 
 En producción, Vercel reenvía `/api/*` hacia Render ([Client/vercel.json](Client/vercel.json)). Así la cookie de sesión queda en el mismo dominio que la app y funciona también en Safari/iPhone, que bloquea las cookies de terceros.
@@ -89,14 +89,14 @@ Variables principales de `Server/.env`:
 | `DATABASE_URL` | Cadena de conexión de PostgreSQL, por ejemplo `postgresql://usuario:clave@localhost:5432/gastos_personales` |
 | `JWT_SECRET` | Texto largo y aleatorio para firmar las sesiones |
 | `CLIENT_URL` | URL del frontend, para CORS (`http://localhost:5173`) |
-| `SMTP_*`, `EMAIL_FROM` | Opcionales: envío del mail de recuperación de contraseña |
+| `GOOGLE_CLIENT_ID` | ID de cliente OAuth (Web) de Google Cloud, el mismo que usa el frontend |
 
 **3. Frontend**
 
 ```bash
 cd Client
 npm install
-cp src/.env.example .env   # VITE_API_URL=http://localhost:3000/api
+cp src/.env.example .env   # VITE_API_URL=http://localhost:3000/api y VITE_GOOGLE_CLIENT_ID
 npm run dev                 # http://localhost:5173
 ```
 

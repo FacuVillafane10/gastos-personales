@@ -166,10 +166,10 @@ const Inicio = () => {
             <div className="inicio-acciones">
 
               <Link
-                to="/registro"
+                to="/login"
                 className="boton-agregar inicio-boton"
               >
-                Crear cuenta
+                Empezar con Google
               </Link>
 
               <Link
@@ -263,10 +263,10 @@ const Inicio = () => {
           </h2>
 
           <Link
-            to="/registro"
+            to="/login"
             className="boton-agregar inicio-boton"
           >
-            Crear cuenta
+            Empezar con Google
           </Link>
 
         </section>

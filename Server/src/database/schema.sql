@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   email         VARCHAR(255) NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
   activo        BOOLEAN NOT NULL DEFAULT TRUE,
+  google_sub    VARCHAR(255) UNIQUE,
   creado_en     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

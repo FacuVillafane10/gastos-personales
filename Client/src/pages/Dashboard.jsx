@@ -703,8 +703,8 @@ const handleCerrarSesion = async () => {
       ariaLabel="Opciones de la cuenta"
       opciones={[
         {
-          texto: "🔐 Cambiar contraseña",
-          to: "/cambiar-password",
+          texto: "👪 Familia",
+          to: "/administrar",
         },
         {
           texto: "Cerrar sesión",

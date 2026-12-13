@@ -23,6 +23,7 @@ import {
   actualizarGastoFijo,
   actualizarOrigen,
   actualizarRegla,
+  cancelarInvitacionFamilia,
   crearCategoria,
   crearOrigen,
   crearRegla,
@@ -30,10 +31,14 @@ import {
   eliminarGastoFijo,
   eliminarOrigen,
   eliminarRegla,
+  invitarAFamilia,
   obtenerCategorias,
+  obtenerFamilia,
   obtenerGastosFijos,
   obtenerOrigenes,
   obtenerReglas,
+  quitarMiembroFamilia,
+  salirDeFamilia,
 } from "../services/api";
 
 const ordenarPorNombre = (lista) =>
@@ -856,6 +861,223 @@ const SeccionReglas = ({ reglas, categorias, onCambio }) => {
   );
 };
 
+// Familia: quiénes comparten estos gastos. Solo el titular invita
+// y saca miembros; un miembro puede salir.
+const SeccionFamilia = ({ familia, onCambio, onSalir }) => {
+  const [email, setEmail] = useState("");
+
+  const [error, setError] = useState("");
+
+  const [ocupado, setOcupado] = useState(false);
+
+  const [confirmarSalir, setConfirmarSalir] =
+    useState(false);
+
+  if (!familia) {
+    return null;
+  }
+
+  const ejecutar = async (accion) => {
+    try {
+      setOcupado(true);
+      setError("");
+
+      await accion();
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  const invitar = (event) => {
+    event.preventDefault();
+
+    const limpio = email.trim();
+
+    if (!limpio) {
+      setError("Escribí un mail.");
+      return;
+    }
+
+    ejecutar(async () => {
+      await invitarAFamilia(limpio);
+      setEmail("");
+      await onCambio();
+    });
+  };
+
+  return (
+    <section
+      className="admin-card admin-reglas"
+      id="familia"
+    >
+
+      <div className="admin-encabezado">
+
+        <h2>Familia</h2>
+
+        <p>
+          {familia.esTitular
+            ? "Invitá a otras personas por mail. Cuando entren con la cuenta de Google de ese mail, van a ver y cargar estos mismos gastos."
+            : "Compartís los gastos de esta familia."}
+        </p>
+
+      </div>
+
+      {familia.esTitular && (
+        <form
+          className="admin-alta"
+          onSubmit={invitar}
+        >
+
+          <input
+            type="email"
+            className="campo-input"
+            placeholder="mail@gmail.com"
+            maxLength={255}
+            value={email}
+            onChange={(event) =>
+              setEmail(event.target.value)
+            }
+            aria-label="Mail a invitar"
+          />
+
+          <button
+            type="submit"
+            className="boton-agregar"
+            disabled={ocupado}
+          >
+            Invitar
+          </button>
+
+        </form>
+      )}
+
+      {error && (
+        <p className="modal-error">
+          {error}
+        </p>
+      )}
+
+      <ul className="admin-lista">
+
+        {familia.miembros.map((miembro) => (
+
+          <li key={miembro.id}>
+
+            <div className="admin-fila">
+
+              <span className="admin-nombre">
+                {miembro.nombre || miembro.email}
+                {miembro.titular ? " · titular" : ""}
+                {miembro.id === familia.yo ? " (vos)" : ""}
+              </span>
+
+              {familia.esTitular && !miembro.titular && (
+                <div className="admin-botones">
+                  <button
+                    type="button"
+                    className="boton-secundario boton-eliminar-item"
+                    disabled={ocupado}
+                    onClick={() =>
+                      ejecutar(async () => {
+                        await quitarMiembroFamilia(
+                          miembro.id
+                        );
+                        await onCambio();
+                      })
+                    }
+                  >
+                    Quitar
+                  </button>
+                </div>
+              )}
+
+            </div>
+
+          </li>
+
+        ))}
+
+        {(familia.invitaciones || []).map((invitacion) => (
+
+          <li key={`inv-${invitacion.id}`}>
+
+            <div className="admin-fila">
+
+              <span className="admin-nombre">
+                {invitacion.email} · invitación pendiente
+              </span>
+
+              <div className="admin-botones">
+                <button
+                  type="button"
+                  className="boton-secundario boton-eliminar-item"
+                  disabled={ocupado}
+                  onClick={() =>
+                    ejecutar(async () => {
+                      await cancelarInvitacionFamilia(
+                        invitacion.id
+                      );
+                      await onCambio();
+                    })
+                  }
+                >
+                  Cancelar
+                </button>
+              </div>
+
+            </div>
+
+          </li>
+
+        ))}
+
+      </ul>
+
+      {!familia.esTitular && (
+        <div className="admin-botones">
+          {confirmarSalir ? (
+            <>
+              <button
+                type="button"
+                className="boton-secundario boton-eliminar-item"
+                disabled={ocupado}
+                onClick={() =>
+                  ejecutar(async () => {
+                    await salirDeFamilia();
+                    onSalir();
+                  })
+                }
+              >
+                Sí, salir
+              </button>
+              <button
+                type="button"
+                className="boton-secundario"
+                disabled={ocupado}
+                onClick={() => setConfirmarSalir(false)}
+              >
+                No
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="boton-secundario"
+              onClick={() => setConfirmarSalir(true)}
+            >
+              Salir de la familia
+            </button>
+          )}
+        </div>
+      )}
+
+    </section>
+  );
+};
+
 const Administrar = () => {
   const navigate = useNavigate();
 
@@ -869,6 +1091,8 @@ const Administrar = () => {
   const [reglas, setReglas] = useState([]);
 
   const [fijos, setFijos] = useState([]);
+
+  const [familia, setFamilia] = useState(null);
 
   const [cargando, setCargando] = useState(true);
 
@@ -893,13 +1117,17 @@ const Administrar = () => {
         listaCategorias,
         listaReglas,
         listaFijos,
+        datosFamilia,
       ] = await Promise.all([
         obtenerOrigenes(),
         obtenerCategorias(),
         // si el servidor aún no los tiene, no se rompe la página
         obtenerReglas().catch(() => []),
         obtenerGastosFijos().catch(() => []),
+        obtenerFamilia().catch(() => null),
       ]);
+
+      setFamilia(datosFamilia);
 
       setReglas(listaReglas);
 
@@ -977,7 +1205,7 @@ const Administrar = () => {
 
       <header className="admin-header">
 
-        <h1>Orígenes, categorías y reglas</h1>
+        <h1>Orígenes, categorías, reglas y familia</h1>
 
       </header>
 
@@ -1044,6 +1272,12 @@ const Administrar = () => {
         reglas={reglas}
         categorias={categorias}
         onCambio={cargar}
+      />
+
+      <SeccionFamilia
+        familia={familia}
+        onCambio={cargar}
+        onSalir={() => navigate("/", { replace: true })}
       />
 
 
