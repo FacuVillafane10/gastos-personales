@@ -89,7 +89,7 @@ Variables principales de `Server/.env`:
 | `DATABASE_URL` | Cadena de conexión de PostgreSQL, por ejemplo `postgresql://usuario:clave@localhost:5432/gastos_personales` |
 | `JWT_SECRET` | Texto largo y aleatorio para firmar las sesiones |
 | `CLIENT_URL` | URL del frontend, para CORS (`http://localhost:5173`) |
-| `GOOGLE_CLIENT_ID` | ID de cliente OAuth (Web) de Google Cloud, el mismo que usa el frontend |
+| `GOOGLE_CLIENT_ID` | Opcional: ID de cliente OAuth (Web) de Google. Por defecto se usa el de la app, que está en el código porque es público |
 
 **3. Frontend**
 

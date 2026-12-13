@@ -15,6 +15,12 @@ const conEstado = (mensaje, status) =>
 
 const clienteGoogle = new OAuth2Client();
 
+// ID de cliente de Google de la app (el mismo que usa el frontend). Es
+// público, no es el secreto. GOOGLE_CLIENT_ID lo reemplaza si se define.
+const GOOGLE_CLIENT_ID =
+  process.env.GOOGLE_CLIENT_ID ||
+  "630891781057-87lpudquqnmavo0br3ma6fn13f1orl8b.apps.googleusercontent.com";
+
 // Verifica el token que devuelve el botón de Google (firma, emisor,
 // vencimiento y que sea para esta app) y devuelve sus datos.
 const verificarTokenGoogle = async (credencial) => {
@@ -26,16 +32,12 @@ const verificarTokenGoogle = async (credencial) => {
     throw conEstado("Falta el token de Google", 400);
   }
 
-  if (!process.env.GOOGLE_CLIENT_ID) {
-    throw conEstado("GOOGLE_CLIENT_ID no está configurado", 500);
-  }
-
   let datos;
 
   try {
     const ticket = await clienteGoogle.verifyIdToken({
       idToken: credencial,
-      audience: process.env.GOOGLE_CLIENT_ID,
+      audience: GOOGLE_CLIENT_ID,
     });
 
     datos = ticket.getPayload();

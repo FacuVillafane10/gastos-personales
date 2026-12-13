@@ -2,7 +2,11 @@ import { useEffect, useRef, useState } from "react";
 
 import { temaActual } from "../utils/tema";
 
-const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+// El ID de cliente de Google es público (viaja en la página); no es el
+// secreto. La variable VITE_GOOGLE_CLIENT_ID lo reemplaza si se define.
+const CLIENT_ID =
+  import.meta.env.VITE_GOOGLE_CLIENT_ID ||
+  "630891781057-87lpudquqnmavo0br3ma6fn13f1orl8b.apps.googleusercontent.com";
 
 const SCRIPT = "https://accounts.google.com/gsi/client";
 
