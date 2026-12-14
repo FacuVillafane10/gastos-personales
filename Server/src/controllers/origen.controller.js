@@ -37,11 +37,12 @@ export const getOrigen = async (req, res) => {
 
 export const postOrigen = async (req, res) => {
   try {
-    const { nombre } = req.body;
+    const { nombre, esTarjeta } = req.body ?? {};
 
     const origen = await agregarOrigen(
       req.usuario.id,
-      nombre
+      nombre,
+      esTarjeta
     );
 
     res.status(201).json(origen);
@@ -60,12 +61,12 @@ export const postOrigen = async (req, res) => {
 
 export const putOrigen = async (req, res) => {
   try {
-    const { nombre } = req.body;
+    const { nombre, esTarjeta } = req.body ?? {};
 
     const origen = await editarOrigen(
       req.usuario.id,
       req.params.id,
-      nombre
+      { nombre, esTarjeta }
     );
 
     res.json(origen);

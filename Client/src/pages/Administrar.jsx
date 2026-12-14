@@ -50,16 +50,30 @@ const ordenarPorNombre = (lista) =>
   );
 
 // Lista con alta, renombre y baja. Se usa para orígenes y categorías.
+// tilde (opcional): una casilla por fila, por ejemplo "Tarjeta" en los
+// orígenes. { etiqueta, campo, ayuda, onCambiar(item, marcado) }
 const ListaEditable = ({
   titulo,
   descripcion,
   placeholder,
   items,
+  tilde,
   onCrear,
   onRenombrar,
   onPedirEliminar,
 }) => {
   const [nuevo, setNuevo] = useState("");
+
+  const [nuevoMarcado, setNuevoMarcado] =
+    useState(false);
+
+  // id de la fila cuyo tilde se está guardando
+  const [guardandoTilde, setGuardandoTilde] =
+    useState(null);
+
+  // { id, mensaje } si falló el último cambio de tilde
+  const [errorTilde, setErrorTilde] =
+    useState(null);
 
   const [errorNuevo, setErrorNuevo] =
     useState("");
@@ -92,13 +106,33 @@ const ListaEditable = ({
       setCreando(true);
       setErrorNuevo("");
 
-      await onCrear(nombre);
+      await onCrear(
+        nombre,
+        tilde ? nuevoMarcado : undefined
+      );
 
       setNuevo("");
+      setNuevoMarcado(false);
     } catch (error) {
       setErrorNuevo(error.message);
     } finally {
       setCreando(false);
+    }
+  };
+
+  const cambiarTilde = async (item, marcado) => {
+    try {
+      setGuardandoTilde(item.id);
+      setErrorTilde(null);
+
+      await tilde.onCambiar(item, marcado);
+    } catch (error) {
+      setErrorTilde({
+        id: item.id,
+        mensaje: error.message,
+      });
+    } finally {
+      setGuardandoTilde(null);
     }
   };
 
@@ -166,6 +200,19 @@ const ListaEditable = ({
           }
           aria-label={`Nuevo: ${titulo}`}
         />
+
+        {tilde && (
+          <label className="admin-tilde">
+            <input
+              type="checkbox"
+              checked={nuevoMarcado}
+              onChange={(event) =>
+                setNuevoMarcado(event.target.checked)
+              }
+            />
+            {tilde.etiqueta}
+          </label>
+        )}
 
         <button
           type="submit"
@@ -258,27 +305,62 @@ const ListaEditable = ({
                     {item.nombre}
                   </span>
 
-                  <MenuAcciones
-                    className="boton-secundario boton-menu-fila"
-                    etiqueta={<IconoPuntos />}
-                    ariaLabel={`Acciones de ${item.nombre}`}
-                    opciones={[
-                      {
-                        texto: "Renombrar",
-                        onClick: () =>
-                          empezarEdicion(item),
-                      },
-                      {
-                        texto: "Eliminar",
-                        onClick: () =>
-                          onPedirEliminar(item),
-                        peligro: true,
-                      },
-                    ]}
-                  />
+                  <div className="admin-fila-acciones">
+
+                    {tilde && (
+                      <label
+                        className="admin-tilde"
+                        title={tilde.ayuda}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={Boolean(
+                            item[tilde.campo]
+                          )}
+                          disabled={
+                            guardandoTilde === item.id
+                          }
+                          onChange={(event) =>
+                            cambiarTilde(
+                              item,
+                              event.target.checked
+                            )
+                          }
+                          aria-label={`${tilde.etiqueta}: ${item.nombre}`}
+                        />
+                        {tilde.etiqueta}
+                      </label>
+                    )}
+
+                    <MenuAcciones
+                      className="boton-secundario boton-menu-fila"
+                      etiqueta={<IconoPuntos />}
+                      ariaLabel={`Acciones de ${item.nombre}`}
+                      opciones={[
+                        {
+                          texto: "Renombrar",
+                          onClick: () =>
+                            empezarEdicion(item),
+                        },
+                        {
+                          texto: "Eliminar",
+                          onClick: () =>
+                            onPedirEliminar(item),
+                          peligro: true,
+                        },
+                      ]}
+                    />
+
+                  </div>
 
                 </div>
 
+              )}
+
+              {errorTilde?.id === item.id && (
+                <p className="modal-error admin-error-fila">
+                  {errorTilde.mensaje}
+                </p>
               )}
 
             </li>
@@ -1271,11 +1353,23 @@ const Administrar = () => {
 
         <ListaEditable
           titulo="Orígenes"
-          descripcion="Bancos, tarjetas o efectivo desde donde salen tus gastos."
+          descripcion="Bancos, tarjetas o efectivo desde donde salen tus gastos. Tildá “Tarjeta” en los que sean tarjetas para ver en el inicio cómo variaron contra el mes anterior."
           placeholder="Ej: Tarjeta Visa"
           items={origenes}
-          onCrear={async (nombre) => {
-            await crearOrigen(nombre);
+          tilde={{
+            etiqueta: "Tarjeta",
+            campo: "esTarjeta",
+            ayuda:
+              "Sus gastos se comparan con los del mes anterior en el inicio",
+            onCambiar: async (item, marcado) => {
+              await actualizarOrigen(item.id, {
+                esTarjeta: marcado,
+              });
+              await cargar();
+            },
+          }}
+          onCrear={async (nombre, esTarjeta) => {
+            await crearOrigen(nombre, esTarjeta);
             await cargar();
           }}
           onRenombrar={async (id, nombre) => {

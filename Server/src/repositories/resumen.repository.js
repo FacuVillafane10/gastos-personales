@@ -10,6 +10,7 @@ export const obtenerResumenMensual = async (
       SELECT
         o.id,
         o.nombre,
+        o.es_tarjeta AS "esTarjeta",
         COALESCE(SUM(g.monto), 0) AS total,
         COALESCE(
           SUM(g.monto) FILTER (WHERE g.pagado),
@@ -36,6 +37,7 @@ export const obtenerResumenMensual = async (
       GROUP BY
         o.id,
         o.nombre,
+        o.es_tarjeta,
         v.fecha
 
       ORDER BY
@@ -221,6 +223,58 @@ export const obtenerEvolucionMensual = async (
       ORDER BY p.inicio
     `,
     [usuarioId, anio, mes, meses]
+  );
+
+  return rows;
+};
+
+// Lo gastado con cada origen marcado como tarjeta en el mes pedido y en
+// el anterior. Solo orígenes activos (igual que el total del mes). Se
+// toma el tilde como está hoy para los dos meses.
+export const obtenerTotalesTarjetas = async (
+  usuarioId,
+  anio,
+  mes
+) => {
+  const { rows } = await pool.query(
+    `
+      SELECT
+        o.id,
+        o.nombre,
+
+        COALESCE(
+          SUM(g.monto) FILTER (
+            WHERE g.fecha >= MAKE_DATE($2, $3, 1)
+          ),
+          0
+        ) AS actual,
+
+        COALESCE(
+          SUM(g.monto) FILTER (
+            WHERE g.fecha < MAKE_DATE($2, $3, 1)
+          ),
+          0
+        ) AS anterior
+      FROM origenes_gasto o
+
+      LEFT JOIN gastos g
+        ON g.origen_id = o.id
+        AND g.usuario_id = $1
+        AND g.fecha >= MAKE_DATE($2, $3, 1) - INTERVAL '1 month'
+        AND g.fecha < MAKE_DATE($2, $3, 1) + INTERVAL '1 month'
+
+      WHERE o.activo = TRUE
+        AND o.es_tarjeta = TRUE
+        AND o.usuario_id = $1
+
+      GROUP BY
+        o.id,
+        o.nombre
+
+      ORDER BY
+        o.nombre
+    `,
+    [usuarioId, anio, mes]
   );
 
   return rows;

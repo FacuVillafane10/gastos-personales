@@ -210,7 +210,45 @@
   gap: 12px;
 }
 
+.admin-fila-acciones {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Casilla de una fila (ej. "Tarjeta" en los orígenes) */
+.admin-tilde {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+
+  color: var(--texto-suave);
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  user-select: none;
+}
+
+.admin-tilde input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+
+  accent-color: var(--verde);
+
+  cursor: pointer;
+}
+
+.admin-tilde input:disabled {
+  cursor: progress;
+}
+
 .admin-nombre {
+  min-width: 0;
   overflow: hidden;
 
   color: var(--texto);

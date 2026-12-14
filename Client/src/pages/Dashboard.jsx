@@ -23,6 +23,7 @@ import {
   generarCopias,
 } from "../utils/copiarGastos";
 
+import ComparativaTarjetas from "../components/ComparativaTarjetas";
 import CuotasPendientes from "../components/CuotasPendientes";
 import EvolucionGastos from "../components/EvolucionGastos";
 import ElegirGastos from "../components/ElegirGastos";
@@ -1279,6 +1280,19 @@ const handleCerrarSesion = async () => {
                 formatearDinero={formatearDinero}
               />
             )}
+
+
+          {/* TARJETAS CONTRA EL MES ANTERIOR */}
+
+          {"tarjetas" in resumen && (
+            <ComparativaTarjetas
+              tarjetas={resumen.tarjetas}
+              periodo={`${nombresMeses[mes - 1]} ${anio}`}
+              nombresMeses={nombresMeses}
+              formatearDinero={formatearDinero}
+              enlaceAdministrar={`/administrar?anio=${anio}&mes=${mes}`}
+            />
+          )}
 
 
           {/* GASTOS POR CATEGORÍA */}
