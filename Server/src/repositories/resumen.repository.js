@@ -145,3 +145,83 @@ export const obtenerGastosEnCuotas = async (
 
   return rows;
 };
+
+// Total gastado en cada uno de los últimos `meses` meses, terminando en
+// el mes pedido. Separa cuotas, gastos fijos y el resto (un gasto en
+// cuotas cuenta como cuota aunque venga de un fijo). Los meses sin
+// gastos vienen en cero. Igual que el total del mes, no cuenta los
+// orígenes desactivados.
+export const obtenerEvolucionMensual = async (
+  usuarioId,
+  anio,
+  mes,
+  meses
+) => {
+  const { rows } = await pool.query(
+    `
+      WITH periodos AS (
+        SELECT generate_series(
+          MAKE_DATE($2, $3, 1) - ($4::INTEGER - 1) * INTERVAL '1 month',
+          MAKE_DATE($2, $3, 1),
+          INTERVAL '1 month'
+        )::DATE AS inicio
+      ),
+
+      gastos_activos AS (
+        SELECT
+          g.fecha,
+          g.monto,
+          (
+            g.cuota_actual IS NOT NULL
+            AND g.cuotas_totales IS NOT NULL
+          ) AS en_cuotas,
+          g.gasto_fijo_id IS NOT NULL AS es_fijo
+        FROM gastos g
+
+        JOIN origenes_gasto o
+          ON o.id = g.origen_id
+          AND o.usuario_id = $1
+          AND o.activo = TRUE
+
+        WHERE g.usuario_id = $1
+          AND g.fecha >= MAKE_DATE($2, $3, 1) - ($4::INTEGER - 1) * INTERVAL '1 month'
+          AND g.fecha < MAKE_DATE($2, $3, 1) + INTERVAL '1 month'
+      )
+
+      SELECT
+        EXTRACT(YEAR FROM p.inicio)::INTEGER AS anio,
+        EXTRACT(MONTH FROM p.inicio)::INTEGER AS mes,
+
+        COALESCE(
+          SUM(ga.monto) FILTER (WHERE ga.en_cuotas),
+          0
+        ) AS cuotas,
+
+        COALESCE(
+          SUM(ga.monto) FILTER (
+            WHERE NOT ga.en_cuotas AND ga.es_fijo
+          ),
+          0
+        ) AS fijos,
+
+        COALESCE(
+          SUM(ga.monto) FILTER (
+            WHERE NOT ga.en_cuotas AND NOT ga.es_fijo
+          ),
+          0
+        ) AS otros
+      FROM periodos p
+
+      LEFT JOIN gastos_activos ga
+        ON ga.fecha >= p.inicio
+        AND ga.fecha < p.inicio + INTERVAL '1 month'
+
+      GROUP BY p.inicio
+
+      ORDER BY p.inicio
+    `,
+    [usuarioId, anio, mes, meses]
+  );
+
+  return rows;
+};

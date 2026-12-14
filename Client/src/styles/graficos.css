@@ -1,5 +1,6 @@
-/* Los gráficos usan un solo tono de azul (magnitud) sobre el fondo
-   oscuro; "sin categoría" va en gris neutro. */
+/* Los gráficos usan un solo tono (magnitud); "sin categoría" va en
+   gris neutro. La evolución de los últimos meses separa tres grupos:
+   resto (el tono de siempre), cuotas y gastos fijos. */
 
 .grafico-card {
   --serie-1: var(--grafico);
@@ -268,6 +269,144 @@
   font-size: 13px;
 }
 
+/* ---------- evolución de los últimos meses (barras apiladas) ---------- */
+
+.evolucion-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+
+  margin: 0;
+  padding: 0;
+
+  color: var(--texto-suave);
+
+  font-size: 13px;
+
+  list-style: none;
+}
+
+.evolucion-leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.evolucion-muestra {
+  display: inline-block;
+
+  width: 10px;
+  height: 10px;
+
+  border-radius: 3px;
+}
+
+.evolucion-otros {
+  background: var(--grafico);
+}
+
+.evolucion-cuotas {
+  background: var(--pendiente);
+}
+
+.evolucion-fijos {
+  background: var(--ahorro);
+}
+
+.evolucion-barras {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.evolucion-barras li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+
+  min-width: 0;
+  padding: 6px 2px;
+
+  border-radius: 10px;
+
+  transition: background 0.15s ease;
+}
+
+.evolucion-barras li:hover {
+  background: color-mix(in srgb, var(--verde) 6%, transparent);
+}
+
+.evolucion-monto {
+  max-width: 100%;
+  overflow: hidden;
+
+  color: var(--texto-suave);
+
+  font-family: var(--fuente-mono);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evolucion-pista {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+
+  width: 100%;
+  height: 170px;
+}
+
+.evolucion-columna {
+  display: flex;
+  flex-direction: column-reverse;
+
+  width: 100%;
+  max-width: 46px;
+
+  overflow: hidden;
+
+  border-radius: 5px 5px 0 0;
+
+  transition: filter 0.15s ease;
+}
+
+.evolucion-parte {
+  flex-basis: 0;
+  min-height: 0;
+}
+
+/* separa los tramos sin bordes de color */
+.evolucion-parte + .evolucion-parte {
+  border-bottom: 2px solid var(--superficie);
+}
+
+.evolucion-barras li:hover .evolucion-columna {
+  filter: brightness(1.15);
+}
+
+.evolucion-mes {
+  color: var(--texto-suave);
+
+  font-size: 13px;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+/* el mes que se está viendo */
+.evolucion-actual .evolucion-mes,
+.evolucion-actual .evolucion-monto {
+  color: var(--texto);
+
+  font-weight: 700;
+}
+
 @media (max-width: 600px) {
   .grafico-card {
     padding: 18px;
@@ -285,6 +424,22 @@
 
   .cuotas-total {
     font-size: 26px;
+  }
+
+  .evolucion-barras {
+    gap: 4px;
+  }
+
+  .evolucion-pista {
+    height: 140px;
+  }
+
+  .evolucion-monto {
+    font-size: 11px;
+  }
+
+  .evolucion-mes {
+    font-size: 12px;
   }
 }
 
@@ -310,17 +465,32 @@
   transform: scaleX(0);
 }
 
+/* las barras de la evolución crecen desde abajo */
+.grafico-card .evolucion-columna {
+  transform-origin: center bottom;
+
+  transition:
+    transform 1.9s cubic-bezier(0.33, 1, 0.68, 1) var(--retraso, 0ms),
+    filter 0.15s ease;
+}
+
+.grafico-card li:not(.en-pantalla) .evolucion-columna {
+  transform: scaleY(0);
+}
+
 /* con "reducir movimiento": no crecen, solo se funden */
 @media (prefers-reduced-motion: reduce) {
   .grafico-card .categoria-barra,
-  .grafico-card .cuotas-barra {
+  .grafico-card .cuotas-barra,
+  .grafico-card .evolucion-columna {
     transform: none !important;
 
     transition: opacity 0.6s ease var(--retraso, 0ms) !important;
   }
 
   .grafico-card li:not(.en-pantalla) .categoria-barra,
-  .grafico-card li:not(.en-pantalla) .cuotas-barra {
+  .grafico-card li:not(.en-pantalla) .cuotas-barra,
+  .grafico-card li:not(.en-pantalla) .evolucion-columna {
     opacity: 0;
   }
 }

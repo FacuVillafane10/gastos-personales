@@ -20,7 +20,7 @@ Aplicación web para llevar las finanzas personales mes a mes: gastos por tarjet
 
 ## Funcionalidades
 
-- **Dashboard mensual**: cuánto queda del mes, con una barra que reparte lo que entró en pagado, falta pagar, ahorro y lo que queda; gráfico por categoría, cuotas pendientes y próximos vencimientos.
+- **Dashboard mensual**: cuánto queda del mes, con una barra que reparte lo que entró en pagado, falta pagar, ahorro y lo que queda; gráfico de los últimos 6 meses (con cuotas y gastos fijos separados), gráfico por categoría, cuotas pendientes y próximos vencimientos.
 - **Movimientos por origen** (cada tarjeta o cuenta): alta y edición en tabla, buscador, filtros, tilde de "pagado" y navegación entre meses.
 - **Importación de resúmenes PDF** de tarjetas (Visa, Mastercard, Naranja X). El PDF se procesa en el navegador con pdf.js; se detectan consumos, cuotas, vencimiento y titulares adicionales, y el total se controla contra el del resumen.
 - **Reglas de importación**: renombran y categorizan automáticamente las descripciones que se repiten, y sugieren la categoría según el historial.
