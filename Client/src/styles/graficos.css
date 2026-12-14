@@ -494,3 +494,175 @@
     opacity: 0;
   }
 }
+
+/* ---------- tarjetas contra el mes anterior ---------- */
+
+.tarjetas-vacio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+
+.tarjetas-vacio h3 {
+  margin: 0;
+
+  font-size: 18px;
+}
+
+.tarjetas-vacio .grafico-subtitulo {
+  max-width: 60ch;
+}
+
+.tarjetas-vacio .boton-secundario {
+  flex-shrink: 0;
+
+  text-decoration: none;
+}
+
+.tarjetas-totales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+
+  margin-bottom: 18px;
+}
+
+.tarjetas-totales div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tarjetas-totales span {
+  color: var(--texto-suave);
+
+  font-size: 13px;
+}
+
+.tarjetas-totales strong {
+  color: var(--texto);
+
+  font-family: var(--fuente-mono);
+  font-size: 22px;
+}
+
+.tarjetas-totales .tarjetas-anterior {
+  color: var(--texto-suave);
+}
+
+.tarjetas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.tarjetas-lista li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  padding: 10px;
+
+  border-top: 1px solid var(--borde);
+}
+
+.tarjetas-lista li:first-child {
+  border-top: none;
+}
+
+.tarjetas-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+
+  font-size: 14px;
+}
+
+.tarjetas-nombre {
+  min-width: 0;
+  overflow: hidden;
+
+  color: var(--texto);
+
+  font-weight: 600;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tarjetas-variacion {
+  color: var(--texto-suave);
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tarjetas-barras {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.tarjetas-etiqueta {
+  color: var(--texto-tenue);
+
+  font-size: 12px;
+}
+
+.tarjetas-pista {
+  height: 8px;
+  overflow: hidden;
+
+  border-radius: 999px;
+
+  background: color-mix(in srgb, var(--texto) 7%, transparent);
+}
+
+.tarjetas-barra {
+  display: block;
+
+  height: 100%;
+
+  border-radius: inherit;
+
+  background: var(--serie-1);
+
+  transition: width 0.6s ease;
+}
+
+.tarjetas-barra-anterior {
+  background: color-mix(in srgb, var(--serie-1) 40%, transparent);
+}
+
+.tarjetas-monto {
+  min-width: 92px;
+
+  color: var(--texto);
+
+  font-family: var(--fuente-mono);
+  font-size: 13px;
+  font-weight: 600;
+
+  text-align: right;
+}
+
+.tarjetas-monto.tarjetas-anterior {
+  color: var(--texto-suave);
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjetas-barra {
+    transition: none;
+  }
+}

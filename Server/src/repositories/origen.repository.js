@@ -13,6 +13,7 @@ export const obtenerOrigenes = async (
         id,
         nombre,
         activo,
+        es_tarjeta AS "esTarjeta",
         creado_en
       FROM origenes_gasto
       WHERE activo = TRUE
@@ -35,6 +36,7 @@ export const obtenerOrigenPorId = async (
         id,
         nombre,
         activo,
+        es_tarjeta AS "esTarjeta",
         creado_en
       FROM origenes_gasto
       WHERE id = $1
@@ -49,43 +51,75 @@ export const obtenerOrigenPorId = async (
   return rows[0] || null;
 };
 
+// esTarjeta: true/false para marcarlo, undefined para no tocarlo (al
+// recuperar un origen eliminado conserva lo que tenía).
 export const crearOrigen = async (
   usuarioId,
-  nombre
+  nombre,
+  esTarjeta
 ) => {
-  return await crearOReactivar(
+  const origen = await crearOReactivar(
     "origenes_gasto",
     usuarioId,
-    nombre
-  );
-};
-
-export const actualizarOrigen = async (
-  usuarioId,
-  id,
-  nombre
-) => {
-  await validarNombreLibre(
-    "origenes_gasto",
-    usuarioId,
-    id,
     nombre
   );
 
   const { rows } = await pool.query(
     `
       UPDATE origenes_gasto
-      SET nombre = $1
-      WHERE id = $2
-        AND usuario_id = $3
+      SET es_tarjeta = COALESCE($3, es_tarjeta)
+      WHERE id = $1
+        AND usuario_id = $2
       RETURNING
         id,
         nombre,
         activo,
+        es_tarjeta AS "esTarjeta",
         creado_en
     `,
     [
-      nombre,
+      origen.id,
+      usuarioId,
+      esTarjeta ?? null,
+    ]
+  );
+
+  return rows[0] || origen;
+};
+
+// Cambia el nombre, el tilde de tarjeta o ambos. Lo que viene
+// undefined queda como estaba.
+export const actualizarOrigen = async (
+  usuarioId,
+  id,
+  { nombre, esTarjeta }
+) => {
+  if (nombre !== undefined) {
+    await validarNombreLibre(
+      "origenes_gasto",
+      usuarioId,
+      id,
+      nombre
+    );
+  }
+
+  const { rows } = await pool.query(
+    `
+      UPDATE origenes_gasto
+      SET nombre = COALESCE($1, nombre),
+          es_tarjeta = COALESCE($2, es_tarjeta)
+      WHERE id = $3
+        AND usuario_id = $4
+      RETURNING
+        id,
+        nombre,
+        activo,
+        es_tarjeta AS "esTarjeta",
+        creado_en
+    `,
+    [
+      nombre ?? null,
+      esTarjeta ?? null,
       id,
       usuarioId,
     ]

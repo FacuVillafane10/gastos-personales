@@ -284,6 +284,17 @@ const corregirUnicidad = async () => {
 // Columnas que se agregaron a tablas que ya existían.
 const COLUMNAS = [
   {
+    // Si el origen es una tarjeta (para comparar sus gastos con el mes
+    // anterior). Los orígenes que ya existían quedan sin marcar.
+    nombre: "origenes_gasto.es_tarjeta",
+
+    sql: `
+      ALTER TABLE origenes_gasto
+        ADD COLUMN IF NOT EXISTS es_tarjeta BOOLEAN NOT NULL DEFAULT FALSE;
+    `,
+  },
+
+  {
     // Si el gasto ya se pagó (tilde en Movimientos)
     nombre: "gastos.pagado",
 

@@ -3,6 +3,7 @@ import {
   obtenerGastosEnCuotas,
   obtenerGastosPorCategoria,
   obtenerResumenMensual,
+  obtenerTotalesTarjetas,
   obtenerTotalGastos,
 } from "../repositories/resumen.repository.js";
 import { obtenerTotalIngresos } from "../repositories/ingreso.repository.js";
@@ -10,6 +11,7 @@ import { obtenerTotalesAhorro } from "../repositories/ahorro.repository.js";
 import { generarFijos } from "../repositories/gastoFijo.repository.js";
 import { validarPeriodo } from "./validaciones.js";
 import { armarEvolucion } from "../utils/evolucion.js";
+import { armarComparativaTarjetas } from "../utils/comparativaTarjetas.js";
 
 // Cuántos meses muestra el gráfico de evolución (el pedido y los
 // anteriores).
@@ -145,6 +147,7 @@ export const generarResumenMensual = async (
     totalAnterior,
     filasCuotas,
     totalesAhorro,
+    filasTarjetas,
   ] = await Promise.all([
     obtenerGastosPorCategoria(
       usuarioId,
@@ -165,6 +168,12 @@ export const generarResumenMensual = async (
     ),
 
     obtenerTotalesAhorro(
+      usuarioId,
+      anioNumero,
+      mesNumero
+    ),
+
+    obtenerTotalesTarjetas(
       usuarioId,
       anioNumero,
       mesNumero
@@ -217,6 +226,13 @@ export const generarResumenMensual = async (
       filasCuotas,
       anioNumero,
       mesNumero
+    ),
+
+    // Gastos con tarjeta contra el mes anterior (null si no hay
+    // orígenes marcados como tarjeta).
+    tarjetas: armarComparativaTarjetas(
+      filasTarjetas,
+      anterior
     ),
   };
 };

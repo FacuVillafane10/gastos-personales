@@ -30,11 +30,9 @@ export const buscarOrigen = async (
   return origen;
 };
 
-export const agregarOrigen = async (
-  usuarioId,
-  nombre
-) => {
-  const nombreLimpio = nombre?.trim();
+const limpiarNombre = (nombre) => {
+  const nombreLimpio =
+    typeof nombre === "string" ? nombre.trim() : "";
 
   if (!nombreLimpio) {
     throw new Error("El nombre es obligatorio");
@@ -45,34 +43,59 @@ export const agregarOrigen = async (
       "El nombre no puede superar los 100 caracteres"
     );
   }
+
+  return nombreLimpio;
+};
+
+// undefined = no se mandó (no se cambia); si viene, tiene que ser
+// true o false.
+const validarEsTarjeta = (esTarjeta) => {
+  if (
+    esTarjeta !== undefined &&
+    typeof esTarjeta !== "boolean"
+  ) {
+    throw new Error(
+      "El tilde de tarjeta tiene que ser sí o no"
+    );
+  }
+
+  return esTarjeta;
+};
+
+export const agregarOrigen = async (
+  usuarioId,
+  nombre,
+  esTarjeta
+) => {
+  const nombreLimpio = limpiarNombre(nombre);
 
   return await crearOrigen(
     usuarioId,
-    nombreLimpio
+    nombreLimpio,
+    validarEsTarjeta(esTarjeta)
   );
 };
 
+// Se puede mandar solo el nombre, solo el tilde de tarjeta o ambos.
 export const editarOrigen = async (
   usuarioId,
   id,
-  nombre
+  { nombre, esTarjeta } = {}
 ) => {
-  const nombreLimpio = nombre?.trim();
-
-  if (!nombreLimpio) {
-    throw new Error("El nombre es obligatorio");
-  }
-
-  if (nombreLimpio.length > 100) {
-    throw new Error(
-      "El nombre no puede superar los 100 caracteres"
-    );
+  if (nombre === undefined && esTarjeta === undefined) {
+    throw new Error("No hay cambios para guardar");
   }
 
   const origen = await actualizarOrigen(
     usuarioId,
     id,
-    nombreLimpio
+    {
+      nombre:
+        nombre === undefined
+          ? undefined
+          : limpiarNombre(nombre),
+      esTarjeta: validarEsTarjeta(esTarjeta),
+    }
   );
 
   if (!origen) {

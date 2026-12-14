@@ -185,11 +185,12 @@ export const obtenerEvolucionGastos =
 // ===================================
 
 
-// CREAR ORIGEN
+// CREAR ORIGEN (esTarjeta es opcional: si no se manda queda sin marcar)
 
 export const crearOrigen =
   async (
-    nombre
+    nombre,
+    esTarjeta
   ) => {
     return await apiFetch(
       "/origenes",
@@ -198,6 +199,7 @@ export const crearOrigen =
 
         body: JSON.stringify({
           nombre,
+          esTarjeta,
         }),
       }
     );
@@ -226,21 +228,25 @@ export const obtenerOrigenes =
   };
 
 
-// RENOMBRAR ORIGEN
+// RENOMBRAR ORIGEN O CAMBIAR SU TILDE DE TARJETA
+// cambios: { nombre, esTarjeta } (lo que no se manda queda igual).
+// También acepta solo el nombre como texto.
 
 export const actualizarOrigen =
   async (
     id,
-    nombre
+    cambios
   ) => {
     return await apiFetch(
       `/origenes/${id}`,
       {
         method: "PUT",
 
-        body: JSON.stringify({
-          nombre,
-        }),
+        body: JSON.stringify(
+          typeof cambios === "string"
+            ? { nombre: cambios }
+            : cambios
+        ),
       }
     );
   };
