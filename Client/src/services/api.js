@@ -167,6 +167,19 @@ export const obtenerResumenMensual =
   };
 
 
+// Total de los últimos 6 meses hasta el pedido, con cuotas y fijos
+// separados del resto.
+export const obtenerEvolucionGastos =
+  async (
+    anio,
+    mes
+  ) => {
+    return await apiFetch(
+      `/resumen/evolucion?anio=${anio}&mes=${mes}`
+    );
+  };
+
+
 // ===================================
 // ORÍGENES
 // ===================================

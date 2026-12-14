@@ -11,6 +11,7 @@ import {
   crearOrigen,
   guardarCambiosGastos,
   obtenerCategorias,
+  obtenerEvolucionGastos,
   obtenerGastosMensuales,
   obtenerResumenMensual,
   obtenerUsuarioActual,
@@ -23,6 +24,7 @@ import {
 } from "../utils/copiarGastos";
 
 import CuotasPendientes from "../components/CuotasPendientes";
+import EvolucionGastos from "../components/EvolucionGastos";
 import ElegirGastos from "../components/ElegirGastos";
 import GastoRapido from "../components/GastoRapido";
 import MenuAcciones from "../components/MenuAcciones";
@@ -137,6 +139,10 @@ const Dashboard = () => {
 
   const [resumen, setResumen] = useState(null);
 
+  // Totales de los últimos 6 meses (gráfico de evolución). Guarda el mes
+  // pedido para no mostrar datos de otro mes si se cambió mientras cargaba.
+  const [evolucion, setEvolucion] = useState(null);
+
   const [cargando, setCargando] = useState(true);
 
   const [error, setError] = useState("");
@@ -194,6 +200,26 @@ const Dashboard = () => {
   // CARGAR RESUMEN
   // =========================
 
+  // Se pide después del resumen, que es el que carga los gastos fijos del
+  // mes. Si falla, el resto del dashboard se muestra igual.
+  const cargarEvolucion = async () => {
+    try {
+      const data = await obtenerEvolucionGastos(
+        anio,
+        mes
+      );
+
+      setEvolucion(data);
+    } catch (error) {
+      console.error(
+        "No se pudo cargar la evolución de gastos",
+        error
+      );
+
+      setEvolucion(null);
+    }
+  };
+
   const cargarResumen = async () => {
     try {
       setCargando(true);
@@ -205,6 +231,8 @@ const Dashboard = () => {
       );
 
       setResumen(data);
+
+      cargarEvolucion();
     } catch (error) {
       setError(error.message);
     } finally {
@@ -1233,6 +1261,24 @@ const handleCerrarSesion = async () => {
           </button>
 
           </div>
+
+
+          {/* EVOLUCIÓN DE LOS ÚLTIMOS 6 MESES */}
+
+          {evolucion &&
+            evolucion.periodo.anio === anio &&
+            evolucion.periodo.mes === mes && (
+              <EvolucionGastos
+                // Se vuelve a montar si pasa de no tener gastos a
+                // tenerlos, así las barras nuevas se animan.
+                key={`${anio}-${mes}-${evolucion.meses.some(
+                  (fila) => fila.total > 0
+                )}`}
+                evolucion={evolucion}
+                nombresMeses={nombresMeses}
+                formatearDinero={formatearDinero}
+              />
+            )}
 
 
           {/* GASTOS POR CATEGORÍA */}

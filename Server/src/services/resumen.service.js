@@ -1,4 +1,5 @@
 import {
+  obtenerEvolucionMensual,
   obtenerGastosEnCuotas,
   obtenerGastosPorCategoria,
   obtenerResumenMensual,
@@ -8,6 +9,11 @@ import { obtenerTotalIngresos } from "../repositories/ingreso.repository.js";
 import { obtenerTotalesAhorro } from "../repositories/ahorro.repository.js";
 import { generarFijos } from "../repositories/gastoFijo.repository.js";
 import { validarPeriodo } from "./validaciones.js";
+import { armarEvolucion } from "../utils/evolucion.js";
+
+// Cuántos meses muestra el gráfico de evolución (el pedido y los
+// anteriores).
+const MESES_EVOLUCION = 6;
 
 const sumarMeses = (anio, mes, cantidad) => {
   const indice = anio * 12 + (mes - 1) + cantidad;
@@ -212,5 +218,31 @@ export const generarResumenMensual = async (
       anioNumero,
       mesNumero
     ),
+  };
+};
+
+// Total de cada uno de los últimos meses hasta el pedido, con cuotas y
+// gastos fijos separados del resto. Solo lee: no carga gastos fijos.
+export const generarEvolucionMensual = async (
+  usuarioId,
+  anio,
+  mes
+) => {
+  const { anio: anioNumero, mes: mesNumero } =
+    validarPeriodo(anio, mes);
+
+  const filas = await obtenerEvolucionMensual(
+    usuarioId,
+    anioNumero,
+    mesNumero,
+    MESES_EVOLUCION
+  );
+
+  return {
+    periodo: {
+      anio: anioNumero,
+      mes: mesNumero,
+    },
+    meses: armarEvolucion(filas),
   };
 };
