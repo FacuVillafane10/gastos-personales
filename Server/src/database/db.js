@@ -1,6 +1,8 @@
 import pg from "pg";
 import "dotenv/config";
 
+import { fijarSslMode } from "./sslmode.js";
+
 const { Pool } = pg;
 
 
@@ -12,8 +14,11 @@ const configuracion =
   process.env.DATABASE_URL
     ? {
         // PRODUCCIÓN - NEON
-        connectionString:
-          process.env.DATABASE_URL,
+        // sslmode=verify-full explícito: mismo
+        // comportamiento que hoy, sin el aviso de pg
+        connectionString: fijarSslMode(
+          process.env.DATABASE_URL
+        ),
       }
     : {
         // DESARROLLO LOCAL
