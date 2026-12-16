@@ -77,7 +77,8 @@ export const cuotaParaCsv = (cuotaActual, cuotasTotales) => {
 };
 
 // gastos: como los tiene la pantalla de Movimientos
-// ({ fecha, descripcion, categoriaId, cuotaActual, cuotasTotales, monto })
+// ({ fecha, descripcion, categoriaId, cuotaActual, cuotasTotales, monto }).
+// Si un gasto trae nombreOrigen, se usa ese en vez del general.
 export const armarCsvGastos = ({
   gastos,
   categorias = [],
@@ -98,7 +99,7 @@ export const armarCsvGastos = ({
         ? nombresCategorias.get(Number(gasto.categoriaId)) || ""
         : ""
     ),
-    textoSeguro(nombreOrigen),
+    textoSeguro(gasto.nombreOrigen ?? nombreOrigen),
     cuotaParaCsv(gasto.cuotaActual, gasto.cuotasTotales),
     montoParaCsv(gasto.monto),
   ]);
@@ -110,6 +111,37 @@ export const armarCsvGastos = ({
       .join(FIN_DE_LINEA) +
     FIN_DE_LINEA
   );
+};
+
+// Todo el mes, de todos los orígenes: grupos es
+// [{ origen: { nombre }, gastos }] con los gastos tal como los
+// devuelve la API (/gastos). Quedan ordenados por fecha; los del
+// mismo día, en el orden de los orígenes.
+export const armarCsvMesCompleto = ({ grupos, categorias = [] }) => {
+  const gastos = grupos
+    .flatMap(({ origen, gastos: gastosOrigen }) =>
+      gastosOrigen.map((gasto) => ({
+        fecha: String(gasto.fecha || "").slice(0, 10),
+        descripcion: gasto.descripcion,
+        categoriaId: gasto.categoria_id ?? null,
+        cuotaActual: gasto.cuota_actual ?? "",
+        cuotasTotales: gasto.cuotas_totales ?? "",
+        monto: gasto.monto,
+        nombreOrigen: origen?.nombre || "",
+      }))
+    )
+    .map((gasto, indice) => ({ gasto, indice }))
+    .sort(
+      (a, b) =>
+        a.gasto.fecha.localeCompare(b.gasto.fecha) ||
+        a.indice - b.indice
+    )
+    .map(({ gasto }) => gasto);
+
+  return {
+    csv: armarCsvGastos({ gastos, categorias }),
+    cantidad: gastos.length,
+  };
 };
 
 // "gastos-visa-galicia-2026-12.csv"

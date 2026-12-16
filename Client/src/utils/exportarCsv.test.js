@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   armarCsvGastos,
+  armarCsvMesCompleto,
   cuotaParaCsv,
   fechaParaCsv,
   montoParaCsv,
@@ -133,4 +134,67 @@ test("nombreArchivoCsv saca acentos y espacios", () => {
     "gastos-mastercard-nacion-facu-2027-03.csv"
   );
   assert.equal(nombreArchivoCsv("", 2026, 1), "gastos-2026-01.csv");
+});
+
+test("mes completo junta los orígenes y ordena por fecha", () => {
+  const { csv, cantidad } = armarCsvMesCompleto({
+    grupos: [
+      {
+        origen: { id: 1, nombre: "Visa" },
+        gastos: [
+          {
+            fecha: "2026-12-10T03:00:00.000Z",
+            descripcion: "Heladera",
+            categoria_id: null,
+            cuota_actual: 3,
+            cuotas_totales: 12,
+            monto: 45000,
+          },
+          {
+            fecha: "2026-12-02T03:00:00.000Z",
+            descripcion: "Nafta",
+            categoria_id: 2,
+            cuota_actual: null,
+            cuotas_totales: null,
+            monto: 30000,
+          },
+        ],
+      },
+      { origen: { id: 2, nombre: "Sin gastos" }, gastos: [] },
+      {
+        origen: { id: 3, nombre: "Efectivo" },
+        gastos: [
+          {
+            fecha: "2026-12-02",
+            descripcion: "Verdulería",
+            categoria_id: 1,
+            monto: "5200.5",
+          },
+        ],
+      },
+    ],
+    categorias,
+  });
+
+  assert.equal(cantidad, 3);
+  assert.equal(
+    csv,
+    "\uFEFF" +
+      "Fecha;Descripción;Categoría;Origen;Cuota;Monto\r\n" +
+      "02/12/2026;Nafta;Servicios;Visa;;30000,00\r\n" +
+      "02/12/2026;Verdulería;Supermercado;Efectivo;;5200,50\r\n" +
+      "10/12/2026;Heladera;;Visa;3 de 12;45000,00\r\n"
+  );
+});
+
+test("mes completo sin gastos deja solo los encabezados", () => {
+  const { csv, cantidad } = armarCsvMesCompleto({
+    grupos: [{ origen: { nombre: "Visa" }, gastos: [] }],
+  });
+
+  assert.equal(cantidad, 0);
+  assert.equal(
+    csv,
+    "\uFEFFFecha;Descripción;Categoría;Origen;Cuota;Monto\r\n"
+  );
 });
