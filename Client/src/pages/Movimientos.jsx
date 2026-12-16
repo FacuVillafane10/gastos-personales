@@ -39,6 +39,11 @@ import CampoImporte from "../components/CampoImporte";
 import ImportarResumen from "../components/ImportarResumen";
 import ElegirGastos from "../components/ElegirGastos";
 import MenuAcciones from "../components/MenuAcciones";
+import {
+  armarCsvGastos,
+  descargarCsv,
+  nombreArchivoCsv,
+} from "../utils/exportarCsv";
 import { useAvisoAlCerrar } from "../hooks/useAvisoAlCerrar";
 
 const nombresMeses = [
@@ -1429,6 +1434,38 @@ const Movimientos = () => {
     );
   };
 
+  // ============================
+  // EXPORTAR A EXCEL (CSV)
+  // ============================
+
+  // Baja todos los gastos guardados del mes (sin aplicar filtros).
+  const exportarCsv = () => {
+    if (hayCambios) {
+      setMensaje("");
+      setError(
+        "Guardá o descartá los cambios antes de exportar."
+      );
+
+      return;
+    }
+
+    descargarCsv(
+      armarCsvGastos({
+        gastos,
+        categorias,
+        nombreOrigen: origen?.nombre || "",
+      }),
+      nombreArchivoCsv(origen?.nombre, anio, mes)
+    );
+
+    setError("");
+    setMensaje(
+      `Se bajaron ${gastos.length} gasto${
+        gastos.length === 1 ? "" : "s"
+      } de ${nombresMeses[mes - 1]} ${anio}.`
+    );
+  };
+
   // Cuántos cambios hay sin guardar (para la barra fija).
   const cantidadCambios =
     gastos.filter(
@@ -1794,6 +1831,10 @@ const Movimientos = () => {
               ariaLabel="Más acciones"
               alinear="izquierda"
               opciones={[
+                gastos.length > 0 && {
+                  texto: "Exportar a Excel (CSV)",
+                  onClick: exportarCsv,
+                },
                 {
                   texto: "Importar resumen PDF",
                   onClick: () =>
