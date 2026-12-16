@@ -40,10 +40,10 @@ import ImportarResumen from "../components/ImportarResumen";
 import ElegirGastos from "../components/ElegirGastos";
 import MenuAcciones from "../components/MenuAcciones";
 import {
-  armarCsvGastos,
-  descargarCsv,
-  nombreArchivoCsv,
-} from "../utils/exportarCsv";
+  descargarExcel,
+  filasDeGastos,
+  nombreArchivoExcel,
+} from "../utils/exportarExcel";
 import { useAvisoAlCerrar } from "../hooks/useAvisoAlCerrar";
 
 const nombresMeses = [
@@ -1435,11 +1435,11 @@ const Movimientos = () => {
   };
 
   // ============================
-  // EXPORTAR A EXCEL (CSV)
+  // EXPORTAR A EXCEL
   // ============================
 
   // Baja todos los gastos guardados del mes (sin aplicar filtros).
-  const exportarCsv = () => {
+  const exportarExcel = async () => {
     if (hayCambios) {
       setMensaje("");
       setError(
@@ -1449,21 +1449,35 @@ const Movimientos = () => {
       return;
     }
 
-    descargarCsv(
-      armarCsvGastos({
-        gastos,
-        categorias,
-        nombreOrigen: origen?.nombre || "",
-      }),
-      nombreArchivoCsv(origen?.nombre, anio, mes)
-    );
+    try {
+      setError("");
 
-    setError("");
-    setMensaje(
-      `Se bajaron ${gastos.length} gasto${
-        gastos.length === 1 ? "" : "s"
-      } de ${nombresMeses[mes - 1]} ${anio}.`
-    );
+      await descargarExcel({
+        filas: filasDeGastos({
+          gastos,
+          categorias,
+          nombreOrigen: origen?.nombre || "",
+        }),
+        nombreHoja: `${nombresMeses[mes - 1]} ${anio}`,
+        nombreArchivo: nombreArchivoExcel(
+          origen?.nombre,
+          anio,
+          mes
+        ),
+      });
+
+      setMensaje(
+        `Se bajaron ${gastos.length} gasto${
+          gastos.length === 1 ? "" : "s"
+        } de ${nombresMeses[mes - 1]} ${anio}.`
+      );
+    } catch (error) {
+      setMensaje("");
+      setError(
+        error.message ||
+          "No se pudieron exportar los gastos"
+      );
+    }
   };
 
   // Cuántos cambios hay sin guardar (para la barra fija).
@@ -1832,8 +1846,8 @@ const Movimientos = () => {
               alinear="izquierda"
               opciones={[
                 gastos.length > 0 && {
-                  texto: "Exportar a Excel (CSV)",
-                  onClick: exportarCsv,
+                  texto: "Exportar a Excel",
+                  onClick: exportarExcel,
                 },
                 {
                   texto: "Importar resumen PDF",

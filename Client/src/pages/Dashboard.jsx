@@ -23,10 +23,10 @@ import {
   generarCopias,
 } from "../utils/copiarGastos";
 import {
-  armarCsvMesCompleto,
-  descargarCsv,
-  nombreArchivoCsv,
-} from "../utils/exportarCsv";
+  descargarExcel,
+  filasMesCompleto,
+  nombreArchivoExcel,
+} from "../utils/exportarExcel";
 
 import ComparativaTarjetas from "../components/ComparativaTarjetas";
 import CuotasPendientes from "../components/CuotasPendientes";
@@ -203,7 +203,7 @@ const Dashboard = () => {
   const [modalGastoRapido, setModalGastoRapido] =
     useState(false);
 
-  // Exportar a Excel (CSV) todos los gastos del mes
+  // Exportar a Excel todos los gastos del mes
   const [exportando, setExportando] =
     useState(false);
 
@@ -338,10 +338,12 @@ const handleCerrarSesion = async () => {
         ),
       ]);
 
-      const { csv, cantidad } = armarCsvMesCompleto({
+      const filas = filasMesCompleto({
         grupos,
         categorias,
       });
+
+      const cantidad = filas.length;
 
       if (cantidad === 0) {
         setAvisoExportar({
@@ -354,7 +356,11 @@ const handleCerrarSesion = async () => {
         return;
       }
 
-      descargarCsv(csv, nombreArchivoCsv("", anio, mes));
+      await descargarExcel({
+        filas,
+        nombreHoja: `${nombresMeses[mes - 1]} ${anio}`,
+        nombreArchivo: nombreArchivoExcel("", anio, mes),
+      });
 
       setAvisoExportar({
         texto: `Se bajaron ${cantidad} gasto${
