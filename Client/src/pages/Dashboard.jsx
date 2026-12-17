@@ -22,6 +22,11 @@ import {
   emparejarCopias,
   generarCopias,
 } from "../utils/copiarGastos";
+import {
+  descargarExcel,
+  filasMesCompleto,
+  nombreArchivoExcel,
+} from "../utils/exportarExcel";
 
 import ComparativaTarjetas from "../components/ComparativaTarjetas";
 import CuotasPendientes from "../components/CuotasPendientes";
@@ -128,6 +133,7 @@ const Dashboard = () => {
 
   const irAMes = (nuevoAnio, nuevoMes) => {
     setAvisoCopia("");
+    setAvisoExportar({ texto: "", error: false });
 
     setSearchParams(
       {
@@ -196,6 +202,13 @@ const Dashboard = () => {
 
   const [modalGastoRapido, setModalGastoRapido] =
     useState(false);
+
+  // Exportar a Excel todos los gastos del mes
+  const [exportando, setExportando] =
+    useState(false);
+
+  const [avisoExportar, setAvisoExportar] =
+    useState({ texto: "", error: false });
 
   // =========================
   // CARGAR RESUMEN
@@ -298,6 +311,73 @@ const handleCerrarSesion = async () => {
 
     setModalCopia(false);
     setErrorCopia("");
+  };
+
+  // =========================
+  // EXPORTAR EL MES A EXCEL (CSV)
+  // =========================
+
+  // Baja en un solo archivo los gastos del mes de todos los orígenes.
+  const exportarMes = async () => {
+    try {
+      setExportando(true);
+      setAvisoExportar({ texto: "", error: false });
+
+      const [categorias, grupos] = await Promise.all([
+        obtenerCategorias(),
+
+        Promise.all(
+          resumen.origenes.map(async (origen) => ({
+            origen,
+            gastos: await obtenerGastosMensuales(
+              origen.id,
+              anio,
+              mes
+            ),
+          }))
+        ),
+      ]);
+
+      const filas = filasMesCompleto({
+        grupos,
+        categorias,
+      });
+
+      const cantidad = filas.length;
+
+      if (cantidad === 0) {
+        setAvisoExportar({
+          texto: `No hay gastos cargados en ${
+            nombresMeses[mes - 1]
+          } ${anio}.`,
+          error: false,
+        });
+
+        return;
+      }
+
+      await descargarExcel({
+        filas,
+        nombreHoja: `${nombresMeses[mes - 1]} ${anio}`,
+        nombreArchivo: nombreArchivoExcel("", anio, mes),
+      });
+
+      setAvisoExportar({
+        texto: `Se bajaron ${cantidad} gasto${
+          cantidad === 1 ? "" : "s"
+        } de ${nombresMeses[mes - 1]} ${anio}.`,
+        error: false,
+      });
+    } catch (error) {
+      setAvisoExportar({
+        texto:
+          error.message ||
+          "No se pudieron exportar los gastos",
+        error: true,
+      });
+    } finally {
+      setExportando(false);
+    }
   };
 
   // Paso 1: arma la vista previa, sin guardar nada
@@ -845,6 +925,21 @@ const handleCerrarSesion = async () => {
       )}
 
 
+      {/* AVISO DE EXPORTAR */}
+
+      {avisoExportar.texto && (
+        <p
+          className={
+            avisoExportar.error
+              ? "mensaje error"
+              : "aviso-copia"
+          }
+        >
+          {avisoExportar.texto}
+        </p>
+      )}
+
+
       {/* ERROR */}
 
       {error && (
@@ -1053,6 +1148,21 @@ const handleCerrarSesion = async () => {
                     }
                   >
                     Copiar de otro mes
+                  </button>
+
+                )}
+
+                {resumen.origenes.length > 0 && (
+
+                  <button
+                    type="button"
+                    className="boton-secundario"
+                    onClick={exportarMes}
+                    disabled={exportando}
+                  >
+                    {exportando
+                      ? "Exportando..."
+                      : "Exportar a Excel"}
                   </button>
 
                 )}
