@@ -65,7 +65,7 @@ test("filasDeGastos arma una fila por gasto", () => {
   ]);
 });
 
-test("filasMesCompleto junta los orígenes y ordena por fecha", () => {
+test("filasMesCompleto agrupa por origen y ordena por fecha", () => {
   const filas = filasMesCompleto({
     grupos: [
       {
@@ -115,8 +115,8 @@ test("filasMesCompleto junta los orígenes y ordena por fecha", () => {
       fila.monto,
     ]),
     [
-      ["2026-12-02", "Nafta", "Suscripción", "Visa", "", 30000],
       ["2026-12-02", "Verdulería", "Supermercado", "Efectivo", "", 5200.5],
+      ["2026-12-02", "Nafta", "Suscripción", "Visa", "", 30000],
       ["2026-12-13", "Heladera", "", "Visa", "3 de 12", 45000],
     ]
   );
@@ -225,5 +225,22 @@ test("nombreArchivoExcel", () => {
   assert.equal(
     nombreArchivoExcel("Mastercard Nación (Facu)", 2027, 3),
     "gastos-mastercard-nacion-facu-2027-03.xlsx"
+  );
+});
+
+test("filasMesCompleto ordena orígenes sin importar acentos ni mayúsculas", () => {
+  const grupo = (nombre) => ({
+    origen: { nombre },
+    gastos: [{ fecha: "2026-12-01", descripcion: nombre, monto: 1 }],
+  });
+
+  const filas = filasMesCompleto({
+    grupos: [grupo("Visa"), grupo("ámbar"), grupo("Banco")],
+    categorias,
+  });
+
+  assert.deepEqual(
+    filas.map((fila) => fila.origen),
+    ["ámbar", "Banco", "Visa"]
   );
 });

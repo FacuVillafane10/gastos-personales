@@ -111,6 +111,12 @@ export const filasDeGastos = ({
 // [{ origen: { nombre }, gastos }] con los gastos tal como los
 // devuelve la API (/gastos). Quedan ordenados por fecha; los del
 // mismo día, en el orden de los orígenes.
+// Orden alfabético de orígenes, sin importar mayúsculas ni acentos.
+const compararOrigenes = (a, b) =>
+  a.localeCompare(b, "es", { sensitivity: "base" });
+
+// Todos los orígenes del mes: agrupados por origen (orden alfabético)
+// y, dentro de cada origen, por fecha.
 export const filasMesCompleto = ({ grupos, categorias = [] }) => {
   const gastos = grupos
     .flatMap(({ origen, gastos: gastosOrigen }) =>
@@ -127,6 +133,10 @@ export const filasMesCompleto = ({ grupos, categorias = [] }) => {
     .map((gasto, indice) => ({ gasto, indice }))
     .sort(
       (a, b) =>
+        compararOrigenes(
+          a.gasto.nombreOrigen,
+          b.gasto.nombreOrigen
+        ) ||
         a.gasto.fecha.localeCompare(b.gasto.fecha) ||
         a.indice - b.indice
     )
