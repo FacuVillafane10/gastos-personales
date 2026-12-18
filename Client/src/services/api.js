@@ -603,3 +603,25 @@ export const descargarGastosCsv = async (anio, mes) => {
 
   URL.revokeObjectURL(url);
 };
+
+
+// ===================================
+// COTIZACIÓN Y PAPELERA
+// ===================================
+
+// Última cotización usada en un gasto en dólares ({ cotizacion })
+export const obtenerCotizacionSugerida = async () =>
+  await apiFetch("/gastos/cotizacion");
+
+export const obtenerPapelera = async () =>
+  await apiFetch("/papelera");
+
+export const restaurarGastoPapelera = async (id) =>
+  await apiFetch(`/papelera/gastos/${id}/restaurar`, {
+    method: "POST",
+  });
+
+export const restaurarOrigenPapelera = async (id) =>
+  await apiFetch(`/papelera/origenes/${id}/restaurar`, {
+    method: "POST",
+  });

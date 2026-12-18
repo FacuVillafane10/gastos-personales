@@ -5,6 +5,7 @@ import {
   listarGastosMensuales,
   guardarCambios,
   exportarGastosCsv,
+  consultarCotizacionSugerida,
 } from "../services/gasto.service.js";
 
 export const getGastos = async (req, res) => {
@@ -137,6 +138,19 @@ export const getExportarGastos = async (req, res) => {
     res.send(csv);
   } catch (error) {
     res.status(400).json({
+      error: error.message,
+    });
+  }
+};
+
+
+export const getCotizacionSugerida = async (req, res) => {
+  try {
+    res.json({
+      cotizacion: await consultarCotizacionSugerida(req.usuario.id),
+    });
+  } catch (error) {
+    res.status(500).json({
       error: error.message,
     });
   }

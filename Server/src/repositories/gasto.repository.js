@@ -1,4 +1,5 @@
 import pool from "../database/db.js";
+import { archivarGastos } from "./papelera.repository.js";
 import {
   actualizarDesdeGasto,
   quitarFijo,
@@ -26,7 +27,9 @@ export const obtenerGastosMensuales = async (
         g.cuota_actual,
         g.cuotas_totales,
         g.pagado,
-        g.gasto_fijo_id
+        g.gasto_fijo_id,
+        g.monto_usd,
+        g.cotizacion
       FROM gastos g
 
       LEFT JOIN categorias c
@@ -175,7 +178,9 @@ const crearCuotasFuturas = async (
             cuota_actual,
             cuotas_totales,
             pagado,
-            observaciones
+            observaciones,
+            monto_usd,
+            cotizacion
           )
           VALUES (
             $1,
@@ -187,7 +192,9 @@ const crearCuotasFuturas = async (
             $8,
             $9,
             FALSE,
-            $10
+            $10,
+            $11,
+            $12
           )
           RETURNING id
         `,
@@ -202,6 +209,8 @@ const crearCuotasFuturas = async (
           cuota,
           gasto.cuotasTotales,
           gasto.observaciones,
+          gasto.montoUsd ?? null,
+          gasto.cotizacion ?? null,
         ]
       );
 
@@ -254,7 +263,9 @@ export const cargarCuotasSiguientes = async (
           categoria_id,
           cuota_actual,
           cuotas_totales,
-          observaciones
+          observaciones,
+          monto_usd,
+          cotizacion
         FROM gastos
         WHERE origen_id = $1
           AND usuario_id = $2
@@ -279,6 +290,10 @@ export const cargarCuotasSiguientes = async (
         cuotaActual: fila.cuota_actual,
         cuotasTotales: fila.cuotas_totales,
         observaciones: fila.observaciones,
+        montoUsd:
+          fila.monto_usd === null ? null : Number(fila.monto_usd),
+        cotizacion:
+          fila.cotizacion === null ? null : Number(fila.cotizacion),
       })),
       cantidad
     );
@@ -455,7 +470,9 @@ export const guardarCambiosGastos = async (
             cuota_actual,
             cuotas_totales,
             pagado,
-            observaciones
+            observaciones,
+            monto_usd,
+            cotizacion
           )
           VALUES (
             $1,
@@ -467,7 +484,9 @@ export const guardarCambiosGastos = async (
             $7,
             $8,
             $9,
-            $10
+            $10,
+            $11,
+            $12
           )
 
           RETURNING
@@ -481,7 +500,9 @@ export const guardarCambiosGastos = async (
             cuota_actual,
             cuotas_totales,
             pagado,
-            observaciones
+            observaciones,
+            monto_usd,
+            cotizacion
         `,
         [
           usuarioId,
@@ -494,6 +515,8 @@ export const guardarCambiosGastos = async (
           gasto.cuotasTotales,
           gasto.pagado,
           gasto.observaciones,
+          gasto.montoUsd,
+          gasto.cotizacion,
         ]
       );
 
@@ -535,6 +558,8 @@ export const guardarCambiosGastos = async (
             cuotas_totales = $6,
             pagado = $7,
             observaciones = $8,
+            monto_usd = $12,
+            cotizacion = $13,
             actualizado_en = CURRENT_TIMESTAMP
 
           WHERE id = $9
@@ -567,6 +592,8 @@ export const guardarCambiosGastos = async (
           gasto.id,
           origenId,
           usuarioId,
+          gasto.montoUsd,
+          gasto.cotizacion,
         ]
       );
 
@@ -615,6 +642,14 @@ export const guardarCambiosGastos = async (
     let eliminados = 0;
 
     if (eliminar.length > 0) {
+      // Antes de borrar se guardan en la papelera (30 días)
+      await archivarGastos(
+        client,
+        usuarioId,
+        origenId,
+        eliminar
+      );
+
       const result = await client.query(
         `
           DELETE FROM gastos
@@ -668,6 +703,8 @@ export const obtenerGastosParaExportar = async (
         g.descripcion,
         c.nombre AS categoria,
         g.monto,
+        g.monto_usd,
+        g.cotizacion,
         g.cuota_actual,
         g.cuotas_totales,
         g.pagado,
@@ -695,4 +732,22 @@ export const obtenerGastosParaExportar = async (
   );
 
   return rows;
+};
+
+
+// Última cotización usada en un gasto en dólares (para sugerirla).
+export const obtenerCotizacionSugerida = async (usuarioId) => {
+  const { rows } = await pool.query(
+    `
+      SELECT cotizacion
+      FROM gastos
+      WHERE usuario_id = $1
+        AND cotizacion IS NOT NULL
+      ORDER BY fecha DESC, id DESC
+      LIMIT 1
+    `,
+    [usuarioId]
+  );
+
+  return rows[0] ? Number(rows[0].cotizacion) : null;
 };

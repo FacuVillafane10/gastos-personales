@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   getCategoriasSugeridas,
+  getCotizacionSugerida,
   getExportarGastos,
   getGastos,
   getVencimiento,
@@ -14,6 +15,8 @@ const router = Router();
 router.get("/", getGastos);
 
 router.get("/exportar", getExportarGastos);
+
+router.get("/cotizacion", getCotizacionSugerida);
 
 router.get("/vencimiento", getVencimiento);
 

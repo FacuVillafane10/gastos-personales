@@ -16,6 +16,7 @@ import ahorroRoutes from "./routes/ahorro.routes.js";
 import reglaRoutes from "./routes/regla.routes.js";
 import gastoFijoRoutes from "./routes/gastoFijo.routes.js";
 import familiaRoutes from "./routes/familia.routes.js";
+import papeleraRoutes from "./routes/papelera.routes.js";
 import { ejecutarMigraciones } from "./database/migraciones.js";
 
 import {
@@ -117,6 +118,12 @@ app.use(
   "/api/familia",
   requerirAutenticacion,
   familiaRoutes
+);
+
+app.use(
+  "/api/papelera",
+  requerirAutenticacion,
+  papeleraRoutes
 );
 
 

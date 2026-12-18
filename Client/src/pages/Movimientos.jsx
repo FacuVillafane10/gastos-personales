@@ -19,7 +19,9 @@ import {
   obtenerOrigen,
   obtenerVencimiento,
   obtenerCategoriasSugeridas,
+  obtenerCotizacionSugerida,
 } from "../services/api";
+import { calcularPesos } from "../utils/moneda";
 
 import {
   emparejarCopias,
@@ -63,6 +65,24 @@ const formatearDinero = (valor) => {
     maximumFractionDigits: 0,
   }).format(valor);
 };
+
+// Lo que se manda al servidor de un gasto en dólares (el importe en
+// pesos lo calcula el servidor con USD × cotización).
+const datosDolar = (gasto) =>
+  gasto.enUsd
+    ? {
+        montoUsd: Number(gasto.montoUsd) || "",
+        cotizacion: Number(gasto.cotizacion) || "",
+      }
+    : { montoUsd: null, cotizacion: null };
+
+const formatearDolares = (valor) =>
+  new Intl.NumberFormat("es-AR", {
+    style: "currency",
+    currency: "USD",
+    currencyDisplay: "code",
+    maximumFractionDigits: 2,
+  }).format(Number(valor) || 0);
 
 const formatearImporte = (valor) =>
   new Intl.NumberFormat("es-AR", {
@@ -317,6 +337,10 @@ const Movimientos = () => {
   // CARGAR DATOS
   // ============================
 
+  // Última cotización usada en un gasto en dólares
+  const [cotizacionSugerida, setCotizacionSugerida] =
+    useState("");
+
   const cargarDatos = async () => {
     try {
       setCargando(true);
@@ -328,6 +352,7 @@ const Movimientos = () => {
         categoriasData,
         vencimientoData,
         sugeridasData,
+        cotizacionData,
       ] = await Promise.all([
         obtenerOrigen(id),
 
@@ -349,9 +374,15 @@ const Movimientos = () => {
         obtenerCategoriasSugeridas().catch(
           () => ({})
         ),
+
+        obtenerCotizacionSugerida().catch(() => null),
       ]);
 
       setSugeridas(sugeridasData || {});
+
+      setCotizacionSugerida(
+        Number(cotizacionData?.cotizacion) || ""
+      );
 
       setFilasAbiertas(new Set());
 
@@ -387,6 +418,18 @@ const Movimientos = () => {
             gasto.cuotas_totales ?? "",
 
           pagado: gasto.pagado === true,
+
+          enUsd: gasto.monto_usd != null,
+
+          montoUsd:
+            gasto.monto_usd != null
+              ? Number(gasto.monto_usd)
+              : "",
+
+          cotizacion:
+            gasto.cotizacion != null
+              ? Number(gasto.cotizacion)
+              : "",
 
           gastoFijoId:
             gasto.gasto_fijo_id || null,
@@ -951,6 +994,12 @@ const Movimientos = () => {
 
       monto: "",
 
+      enUsd: false,
+
+      montoUsd: "",
+
+      cotizacion: "",
+
       observaciones: "",
 
       pagado: false,
@@ -997,13 +1046,57 @@ const Movimientos = () => {
               return gasto;
             }
 
-            return {
+            const nuevo = {
               ...gasto,
               [campo]: valor,
               modificado: true,
             };
+
+            // Gasto en dólares: los pesos salen de USD × cotización
+            if (
+              nuevo.enUsd &&
+              (campo === "montoUsd" || campo === "cotizacion")
+            ) {
+              nuevo.monto =
+                calcularPesos(
+                  nuevo.montoUsd,
+                  nuevo.cotizacion
+                ) || "";
+            }
+
+            return nuevo;
           }
         )
+    );
+
+    setMensaje("");
+    setError("");
+  };
+
+  // Pasa un gasto de pesos a dólares (y vuelta). Al pasar a dólares
+  // se sugiere la última cotización usada.
+  const alternarDolares = (gasto) => {
+    setGastos((gastosActuales) =>
+      gastosActuales.map((item) =>
+        item.id !== gasto.id
+          ? item
+          : item.enUsd
+            ? {
+                ...item,
+                enUsd: false,
+                montoUsd: "",
+                cotizacion: "",
+                modificado: true,
+              }
+            : {
+                ...item,
+                enUsd: true,
+                montoUsd: "",
+                cotizacion: cotizacionSugerida,
+                monto: "",
+                modificado: true,
+              }
+      )
     );
 
     setMensaje("");
@@ -1109,7 +1202,9 @@ const Movimientos = () => {
         Number(gasto.monto) <= 0
       ) {
         throw new Error(
-          "Todos los gastos deben tener un importe mayor a cero"
+          gasto.enUsd
+            ? "Los gastos en dólares necesitan el importe en USD y la cotización"
+            : "Todos los gastos deben tener un importe mayor a cero"
         );
       }
 
@@ -1257,6 +1352,8 @@ const Movimientos = () => {
 
               gastoFijoId:
                 gasto.gastoFijoId || null,
+
+              ...datosDolar(gasto),
             };
           });
 
@@ -1305,6 +1402,8 @@ const Movimientos = () => {
 
                 fijo:
                   gasto.fijo === true,
+
+                ...datosDolar(gasto),
               };
             });
 
@@ -1351,12 +1450,22 @@ const Movimientos = () => {
         const futuras =
           resultado?.cuotasFuturas || 0;
 
+        const borrados = resultado?.eliminados || 0;
+
         setMensaje(
-          futuras > 0
-            ? `Cambios guardados correctamente. Se cargaron ${futuras} cuota${
-                futuras === 1 ? "" : "s"
-              } en los meses siguientes.`
-            : "Cambios guardados correctamente"
+          [
+            futuras > 0
+              ? `Cambios guardados correctamente. Se cargaron ${futuras} cuota${
+                  futuras === 1 ? "" : "s"
+                } en los meses siguientes.`
+              : "Cambios guardados correctamente",
+            borrados > 0 &&
+              `Se enviaron ${borrados} gasto${
+                borrados === 1 ? "" : "s"
+              } a la papelera: los podés restaurar durante 30 días desde Administrar.`,
+          ]
+            .filter(Boolean)
+            .join(" ")
         );
 
         return true;
@@ -2252,6 +2361,55 @@ const Movimientos = () => {
 
                       <td data-label="Importe">
 
+                        {gasto.enUsd ? (
+
+                          <div className="importe-usd">
+
+                            <label>
+                              <span>US$</span>
+
+                              <CampoImporte
+                                value={gasto.montoUsd}
+                                placeholder="0"
+                                aria-label="Importe en dólares"
+                                onChange={(valor) =>
+                                  actualizarCampo(
+                                    gasto.id,
+                                    "montoUsd",
+                                    valor
+                                  )
+                                }
+                              />
+                            </label>
+
+                            <label>
+                              <span>Cotiz.</span>
+
+                              <CampoImporte
+                                value={gasto.cotizacion}
+                                placeholder="0"
+                                aria-label="Cotización (pesos por dólar)"
+                                onChange={(valor) =>
+                                  actualizarCampo(
+                                    gasto.id,
+                                    "cotizacion",
+                                    valor
+                                  )
+                                }
+                              />
+                            </label>
+
+                            <small>
+                              ={" "}
+                              {formatearImporte(
+                                gasto.monto
+                              )}
+                            </small>
+
+                          </div>
+
+                        ) : (
+
                         <CampoImporte
                           value={
                             gasto.monto
@@ -2268,6 +2426,8 @@ const Movimientos = () => {
                             )
                           }
                         />
+
+                        )}
 
                       </td>
 
@@ -2337,6 +2497,22 @@ const Movimientos = () => {
                       {/* FIJO + ELIMINAR */}
 
                       <td className="celda-acciones">
+
+                        <button
+                          type="button"
+                          className="boton-fijo"
+                          aria-pressed={gasto.enUsd === true}
+                          onClick={() =>
+                            alternarDolares(gasto)
+                          }
+                          title={
+                            gasto.enUsd
+                              ? "Gasto en dólares (tocá para cargarlo en pesos)"
+                              : "Cargar el importe en dólares"
+                          }
+                        >
+                          USD
+                        </button>
 
                         {!(
                           Number(gasto.cuotaActual) > 0
@@ -2439,6 +2615,11 @@ const Movimientos = () => {
                               gasto.cuotaActual &&
                               gasto.cuotasTotales
                                 ? `Cuota ${gasto.cuotaActual}/${gasto.cuotasTotales}`
+                                : "",
+                              gasto.enUsd
+                                ? formatearDolares(
+                                    gasto.montoUsd
+                                  )
                                 : "",
                               gasto.fijo
                                 ? "Fijo"
