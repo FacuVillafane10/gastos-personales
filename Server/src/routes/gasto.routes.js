@@ -4,7 +4,6 @@ import {
   getCategoriasSugeridas,
   getCotizacionesReferencia,
   getCotizacionSugerida,
-  getExportarGastos,
   getGastos,
   getVencimiento,
   postCambiosGastos,
@@ -14,8 +13,6 @@ import {
 const router = Router();
 
 router.get("/", getGastos);
-
-router.get("/exportar", getExportarGastos);
 
 router.get("/cotizacion", getCotizacionSugerida);
 

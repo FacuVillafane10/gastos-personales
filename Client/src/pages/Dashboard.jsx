@@ -9,7 +9,6 @@ import {
 
 import {
   crearOrigen,
-  descargarGastosCsv,
   guardarCambiosGastos,
   obtenerCategorias,
   obtenerEvolucionGastos,
@@ -152,10 +151,6 @@ const Dashboard = () => {
   const [evolucion, setEvolucion] = useState(null);
 
   const [cargando, setCargando] = useState(true);
-
-  const [exportando, setExportando] = useState(false);
-
-  const [errorExportar, setErrorExportar] = useState("");
 
   const [error, setError] = useState("");
 
@@ -786,19 +781,6 @@ const handleCerrarSesion = async () => {
     }
   };
 
-  const exportarMes = async () => {
-    try {
-      setExportando(true);
-      setErrorExportar("");
-
-      await descargarGastosCsv(anio, mes);
-    } catch (error) {
-      setErrorExportar(error.message);
-    } finally {
-      setExportando(false);
-    }
-  };
-
   return (
     <main className="dashboard">
 
@@ -885,16 +867,6 @@ const handleCerrarSesion = async () => {
 
             <button
               type="button"
-              className="boton-secundario boton-exportar"
-              onClick={exportarMes}
-              disabled={exportando}
-              title="Descarga los gastos del mes en un archivo CSV para Excel"
-            >
-              {exportando ? "Exportando..." : "Exportar CSV"}
-            </button>
-
-            <button
-              type="button"
               className="boton-agregar boton-gasto-rapido"
               onClick={() =>
                 setModalGastoRapido(true)
@@ -907,13 +879,6 @@ const handleCerrarSesion = async () => {
         )}
 
       </div>
-
-
-      {errorExportar && (
-        <p className="modal-error" role="alert">
-          {errorExportar}
-        </p>
-      )}
 
 
       {/* GASTO RÁPIDO */}

@@ -13,17 +13,20 @@ export const ENCABEZADOS = [
   "Origen",
   "Cuota",
   "Monto",
+  "Monto USD",
+  "Cotización",
 ];
 
 // Ancho de cada columna (en caracteres)
-const ANCHOS = [12, 40, 20, 22, 10, 16];
+const ANCHOS = [12, 40, 20, 22, 10, 16, 14, 14];
 
-const COLUMNAS = ["A", "B", "C", "D", "E", "F"];
+const COLUMNAS = ["A", "B", "C", "D", "E", "F", "G", "H"];
 
 // Estilos (índices de cellXfs en styles.xml)
 const ESTILO_ENCABEZADO = 1;
 const ESTILO_FECHA = 2;
 const ESTILO_MONTO = 3;
+const ESTILO_MONTO_USD = 4;
 
 // "3 de 12" (sin cuotas o con datos inválidos, "")
 export const textoCuota = (cuotaActual, cuotasTotales) => {
@@ -81,9 +84,11 @@ const nombresDeCategorias = (categorias) =>
   );
 
 // Una fila por gasto: { fecha, descripcion, categoria, origen, cuota,
-// monto }. gastos: como los tiene la pantalla de Movimientos
-// ({ fecha, descripcion, categoriaId, cuotaActual, cuotasTotales,
-// monto }); si un gasto trae nombreOrigen, se usa ese.
+// monto } (+ montoUsd y cotizacion si es un gasto en dólares: el monto
+// sigue siendo el importe en pesos). gastos: como los tiene la pantalla
+// de Movimientos ({ fecha, descripcion, categoriaId, cuotaActual,
+// cuotasTotales, monto, enUsd, montoUsd, cotizacion }); si un gasto
+// trae nombreOrigen, se usa ese.
 export const filasDeGastos = ({
   gastos,
   categorias = [],
@@ -103,6 +108,12 @@ export const filasDeGastos = ({
       origen: gasto.nombreOrigen ?? nombreOrigen,
       cuota: textoCuota(gasto.cuotaActual, gasto.cuotasTotales),
       monto: Number.isFinite(monto) ? monto : null,
+      ...(gasto.enUsd && Number(gasto.montoUsd) > 0
+        ? {
+            montoUsd: Number(gasto.montoUsd),
+            cotizacion: Number(gasto.cotizacion) || null,
+          }
+        : {}),
     };
   });
 };
@@ -127,6 +138,9 @@ export const filasMesCompleto = ({ grupos, categorias = [] }) => {
         cuotaActual: gasto.cuota_actual ?? "",
         cuotasTotales: gasto.cuotas_totales ?? "",
         monto: gasto.monto,
+        enUsd: gasto.monto_usd != null,
+        montoUsd: gasto.monto_usd,
+        cotizacion: gasto.cotizacion,
         nombreOrigen: origen?.nombre || "",
       }))
     )
@@ -242,6 +256,8 @@ export const armarHojaXml = (filas) => {
         celdaTexto(`D${r}`, fila.origen) +
         celdaTexto(`E${r}`, fila.cuota) +
         celdaNumero(`F${r}`, fila.monto, ESTILO_MONTO) +
+        celdaNumero(`G${r}`, fila.montoUsd, ESTILO_MONTO_USD) +
+        celdaNumero(`H${r}`, fila.cotizacion, ESTILO_MONTO) +
         `</row>`
       );
     })
@@ -275,9 +291,10 @@ export const nombreHojaValido = (nombre) =>
 const ESTILOS_XML =
   XML +
   `<styleSheet xmlns="${NS_MAIN}">` +
-  `<numFmts count="2">` +
+  `<numFmts count="3">` +
   `<numFmt numFmtId="164" formatCode="dd/mm/yyyy"/>` +
   `<numFmt numFmtId="165" formatCode="&quot;$&quot; #,##0.00"/>` +
+  `<numFmt numFmtId="166" formatCode="&quot;US$&quot; #,##0.00"/>` +
   `</numFmts>` +
   `<fonts count="2">` +
   `<font><sz val="11"/><name val="Calibri"/></font>` +
@@ -289,11 +306,12 @@ const ESTILOS_XML =
   `</fills>` +
   `<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>` +
   `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
-  `<cellXfs count="4">` +
+  `<cellXfs count="5">` +
   `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>` +
   `<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>` +
   `<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>` +
   `<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>` +
+  `<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>` +
   `</cellXfs>` +
   `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>` +
   `</styleSheet>`;

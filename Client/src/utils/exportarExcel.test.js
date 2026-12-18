@@ -244,3 +244,77 @@ test("filasMesCompleto ordena orígenes sin importar acentos ni mayúsculas", ()
     ["ámbar", "Banco", "Visa"]
   );
 });
+
+test("los gastos en dólares suman Monto USD y Cotización", () => {
+  const filas = filasDeGastos({
+    gastos: [
+      {
+        fecha: "2026-12-04",
+        descripcion: "Netflix",
+        monto: 21594.5,
+        enUsd: true,
+        montoUsd: 15.99,
+        cotizacion: 1350.5,
+      },
+      { fecha: "2026-12-05", descripcion: "Súper", monto: 700 },
+    ],
+    categorias,
+  });
+
+  assert.equal(filas[0].monto, 21594.5);
+  assert.equal(filas[0].montoUsd, 15.99);
+  assert.equal(filas[0].cotizacion, 1350.5);
+
+  // un gasto en pesos no lleva esas columnas
+  assert.equal("montoUsd" in filas[1], false);
+});
+
+test("filasMesCompleto conserva los dólares de la API", () => {
+  const filas = filasMesCompleto({
+    grupos: [
+      {
+        origen: { nombre: "Visa" },
+        gastos: [
+          {
+            fecha: "2026-12-04",
+            descripcion: "Spotify",
+            monto: "14041.54",
+            monto_usd: "9.99",
+            cotizacion: "1405.56",
+          },
+        ],
+      },
+    ],
+    categorias,
+  });
+
+  assert.equal(filas[0].montoUsd, 9.99);
+  assert.equal(filas[0].cotizacion, 1405.56);
+});
+
+test("la hoja escribe los dólares en las columnas G y H", () => {
+  const xml = armarHojaXml([
+    {
+      fecha: "2026-12-04",
+      descripcion: "Netflix",
+      categoria: "",
+      origen: "Visa",
+      cuota: "",
+      monto: 21594.5,
+      montoUsd: 15.99,
+      cotizacion: 1350.5,
+    },
+    {
+      fecha: "2026-12-05",
+      descripcion: "Súper",
+      categoria: "",
+      origen: "Visa",
+      cuota: "",
+      monto: 700,
+    },
+  ]);
+
+  assert.match(xml, /<c r="G2" s="4"><v>15.99<\/v><\/c>/);
+  assert.match(xml, /<c r="H2" s="3"><v>1350.5<\/v><\/c>/);
+  assert.doesNotMatch(xml, /r="G3"/);
+});

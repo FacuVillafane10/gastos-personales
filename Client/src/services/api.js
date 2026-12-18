@@ -556,56 +556,6 @@ export const guardarCambiosAhorros =
 
 
 // ===================================
-// EXPORTAR
-// ===================================
-
-// Descarga en CSV los gastos del mes de todos los orígenes.
-export const descargarGastosCsv = async (anio, mes) => {
-  const response = await fetch(
-    `${API_URL}/gastos/exportar?anio=${anio}&mes=${mes}`,
-    { credentials: "include" }
-  );
-
-  if (response.status === 401) {
-    window.location.assign("/login?expirada=1");
-  }
-
-  if (!response.ok) {
-    let mensaje = "No se pudo exportar el mes";
-
-    try {
-      mensaje = (await response.json()).error || mensaje;
-    } catch {
-      // la respuesta no era JSON: se deja el mensaje general
-    }
-
-    throw new Error(mensaje);
-  }
-
-  const archivo = await response.blob();
-
-  const enlace = document.createElement("a");
-
-  const url = URL.createObjectURL(archivo);
-
-  enlace.href = url;
-
-  enlace.download = `gastos-${anio}-${String(mes).padStart(
-    2,
-    "0"
-  )}.csv`;
-
-  document.body.appendChild(enlace);
-
-  enlace.click();
-
-  enlace.remove();
-
-  URL.revokeObjectURL(url);
-};
-
-
-// ===================================
 // COTIZACIÓN Y PAPELERA
 // ===================================
 

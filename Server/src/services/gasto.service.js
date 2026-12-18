@@ -4,10 +4,8 @@ import {
   obtenerVencimiento,
   obtenerCategoriasSugeridas,
   guardarCambiosGastos,
-  obtenerGastosParaExportar,
   obtenerCotizacionSugerida,
 } from "../repositories/gasto.repository.js";
-import { armarCsv, importeCsv } from "../utils/csv.js";
 import {
   calcularMontoEnPesos,
   hayDatoDolar,
@@ -345,62 +343,6 @@ export const guardarCambios = async (
     ),
   });
 };
-
-// CSV con los gastos del mes de todos los orígenes activos.
-export const exportarGastosCsv = async (
-  usuarioId,
-  anio,
-  mes
-) => {
-  const periodo = validarPeriodo(anio, mes);
-
-  const gastos = await obtenerGastosParaExportar(
-    usuarioId,
-    periodo.anio,
-    periodo.mes
-  );
-
-  const csv = armarCsv(
-    [
-      "Fecha",
-      "Origen",
-      "Descripción",
-      "Categoría",
-      "Monto (ARS)",
-      "Monto USD",
-      "Cotización",
-      "Cuota",
-      "Pagado",
-      "Observaciones",
-    ],
-    gastos.map((gasto) => [
-      { valor: gasto.fecha, texto: false },
-      gasto.origen,
-      gasto.descripcion,
-      gasto.categoria,
-      { valor: importeCsv(gasto.monto), texto: false },
-      { valor: importeCsv(gasto.monto_usd), texto: false },
-      { valor: importeCsv(gasto.cotizacion), texto: false },
-      {
-        valor:
-          gasto.cuota_actual && gasto.cuotas_totales
-            ? `${gasto.cuota_actual}/${gasto.cuotas_totales}`
-            : "",
-        texto: false,
-      },
-      { valor: gasto.pagado ? "Sí" : "No", texto: false },
-      gasto.observaciones,
-    ])
-  );
-
-  return {
-    csv,
-    nombreArchivo: `gastos-${periodo.anio}-${String(
-      periodo.mes
-    ).padStart(2, "0")}.csv`,
-  };
-};
-
 
 export const consultarCotizacionSugerida = async (usuarioId) =>
   await obtenerCotizacionSugerida(usuarioId);
