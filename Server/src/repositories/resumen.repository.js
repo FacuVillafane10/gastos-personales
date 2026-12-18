@@ -281,3 +281,48 @@ export const obtenerTotalesTarjetas = async (
 
   return rows;
 };
+
+// Gastos de los últimos `meses` meses (terminando en el pedido) que
+// pueden ser una suscripción: sin cuotas, sin los que vienen de un gasto
+// fijo (esos ya los cargó la persona como fijos) y solo de orígenes
+// activos. El año y el mes salen de la base para no depender de la zona
+// horaria.
+export const obtenerGastosParaSuscripciones = async (
+  usuarioId,
+  anio,
+  mes,
+  meses
+) => {
+  const { rows } = await pool.query(
+    `
+      SELECT
+        EXTRACT(YEAR FROM g.fecha)::INTEGER AS anio,
+        EXTRACT(MONTH FROM g.fecha)::INTEGER AS mes,
+        TO_CHAR(g.fecha, 'YYYY-MM-DD') AS fecha,
+        g.descripcion,
+        g.monto,
+        g.monto_usd,
+        o.id AS origen_id,
+        o.nombre AS origen
+      FROM gastos g
+
+      JOIN origenes_gasto o
+        ON o.id = g.origen_id
+        AND o.usuario_id = $1
+        AND o.activo = TRUE
+
+      WHERE g.usuario_id = $1
+        AND g.cuota_actual IS NULL
+        AND g.cuotas_totales IS NULL
+        AND g.gasto_fijo_id IS NULL
+        AND g.monto > 0
+        AND g.fecha >= MAKE_DATE($2, $3, 1) - ($4::INTEGER - 1) * INTERVAL '1 month'
+        AND g.fecha < MAKE_DATE($2, $3, 1) + INTERVAL '1 month'
+
+      ORDER BY g.fecha, g.id
+    `,
+    [usuarioId, anio, mes, meses]
+  );
+
+  return rows;
+};

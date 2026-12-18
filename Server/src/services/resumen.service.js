@@ -1,6 +1,7 @@
 import {
   obtenerEvolucionMensual,
   obtenerGastosEnCuotas,
+  obtenerGastosParaSuscripciones,
   obtenerGastosPorCategoria,
   obtenerResumenMensual,
   obtenerTotalesTarjetas,
@@ -12,10 +13,15 @@ import { generarFijos } from "../repositories/gastoFijo.repository.js";
 import { validarPeriodo } from "./validaciones.js";
 import { armarEvolucion } from "../utils/evolucion.js";
 import { armarComparativaTarjetas } from "../utils/comparativaTarjetas.js";
+import { detectarSuscripciones } from "../utils/suscripciones.js";
 
 // Cuántos meses muestra el gráfico de evolución (el pedido y los
 // anteriores).
 const MESES_EVOLUCION = 6;
+
+// Cuántos meses se miran para detectar suscripciones (el pedido y los
+// anteriores).
+const MESES_SUSCRIPCIONES = 6;
 
 const sumarMeses = (anio, mes, cantidad) => {
   const indice = anio * 12 + (mes - 1) + cantidad;
@@ -265,5 +271,35 @@ export const generarEvolucionMensual = async (
       mes: mesNumero,
     },
     meses: armarEvolucion(filas),
+  };
+};
+
+// Cobros que se repiten igual todos los meses (ver el criterio en
+// utils/suscripciones.js). Solo lee: no carga gastos fijos.
+export const generarSuscripciones = async (
+  usuarioId,
+  anio,
+  mes
+) => {
+  const { anio: anioNumero, mes: mesNumero } =
+    validarPeriodo(anio, mes);
+
+  const filas = await obtenerGastosParaSuscripciones(
+    usuarioId,
+    anioNumero,
+    mesNumero,
+    MESES_SUSCRIPCIONES
+  );
+
+  return {
+    periodo: {
+      anio: anioNumero,
+      mes: mesNumero,
+    },
+    mesesRevisados: MESES_SUSCRIPCIONES,
+    ...detectarSuscripciones(filas, {
+      anio: anioNumero,
+      mes: mesNumero,
+    }),
   };
 };

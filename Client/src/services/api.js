@@ -180,6 +180,19 @@ export const obtenerEvolucionGastos =
   };
 
 
+// Cobros que se repiten igual todos los meses (suscripciones), con el
+// total por mes y por año.
+export const obtenerSuscripciones =
+  async (
+    anio,
+    mes
+  ) => {
+    return await apiFetch(
+      `/resumen/suscripciones?anio=${anio}&mes=${mes}`
+    );
+  };
+
+
 // ===================================
 // ORÍGENES
 // ===================================
