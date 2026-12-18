@@ -14,6 +14,7 @@ import {
   obtenerEvolucionGastos,
   obtenerGastosMensuales,
   obtenerResumenMensual,
+  obtenerSuscripciones,
   obtenerUsuarioActual,
   cerrarSesion,
 } from "../services/api";
@@ -31,6 +32,7 @@ import {
 import ComparativaTarjetas from "../components/ComparativaTarjetas";
 import CuotasPendientes from "../components/CuotasPendientes";
 import EvolucionGastos from "../components/EvolucionGastos";
+import Suscripciones from "../components/Suscripciones";
 import ElegirGastos from "../components/ElegirGastos";
 import GastoRapido from "../components/GastoRapido";
 import MenuAcciones from "../components/MenuAcciones";
@@ -150,6 +152,9 @@ const Dashboard = () => {
   // pedido para no mostrar datos de otro mes si se cambió mientras cargaba.
   const [evolucion, setEvolucion] = useState(null);
 
+  // Cobros que se repiten cada mes (se pide después del resumen)
+  const [suscripciones, setSuscripciones] = useState(null);
+
   const [cargando, setCargando] = useState(true);
 
   const [error, setError] = useState("");
@@ -234,6 +239,26 @@ const Dashboard = () => {
     }
   };
 
+  // Igual que la evolución: se pide después del resumen y, si falla,
+  // la tarjeta no se muestra.
+  const cargarSuscripciones = async () => {
+    try {
+      const data = await obtenerSuscripciones(
+        anio,
+        mes
+      );
+
+      setSuscripciones(data);
+    } catch (error) {
+      console.error(
+        "No se pudieron cargar las suscripciones",
+        error
+      );
+
+      setSuscripciones(null);
+    }
+  };
+
   const cargarResumen = async () => {
     try {
       setCargando(true);
@@ -247,6 +272,7 @@ const Dashboard = () => {
       setResumen(data);
 
       cargarEvolucion();
+      cargarSuscripciones();
     } catch (error) {
       setError(error.message);
     } finally {
@@ -1403,6 +1429,18 @@ const handleCerrarSesion = async () => {
               enlaceAdministrar={`/administrar?anio=${anio}&mes=${mes}`}
             />
           )}
+
+
+          {/* SUSCRIPCIONES (cobros que se repiten cada mes) */}
+
+          {suscripciones &&
+            suscripciones.periodo.anio === anio &&
+            suscripciones.periodo.mes === mes && (
+              <Suscripciones
+                datos={suscripciones}
+                formatearDinero={formatearDinero}
+              />
+            )}
 
 
           {/* GASTOS POR CATEGORÍA */}

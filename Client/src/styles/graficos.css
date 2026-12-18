@@ -704,3 +704,36 @@
 .presupuesto-excedido .categoria-presupuesto b {
   color: var(--peligro);
 }
+
+/* ---------- suscripciones ---------- */
+
+.suscripcion-monto {
+  flex-shrink: 0;
+
+  color: var(--texto);
+
+  font-family: var(--fuente-mono);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.suscripcion-monto small {
+  color: var(--texto-tenue);
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.suscripcion-detalle {
+  color: var(--texto-suave);
+
+  font-size: 12px;
+}
+
+.suscripcion-nota {
+  margin: 14px 0 0;
+
+  color: var(--texto-tenue);
+
+  font-size: 12px;
+}
