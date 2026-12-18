@@ -336,6 +336,32 @@ const COLUMNAS = [
   },
 
   {
+    // Quién cargó y quién editó por última vez el gasto (persona que
+    // inició sesión; en una familia compartida son distintas). Vacío en
+    // los gastos anteriores y en los que cargan solos los gastos fijos.
+    nombre: "gastos.creado_por y actualizado_por",
+
+    sql: `
+      ALTER TABLE gastos
+        ADD COLUMN IF NOT EXISTS creado_por INTEGER
+          REFERENCES usuarios(id) ON DELETE SET NULL,
+        ADD COLUMN IF NOT EXISTS actualizado_por INTEGER
+          REFERENCES usuarios(id) ON DELETE SET NULL;
+    `,
+  },
+
+  {
+    // Quién borró el gasto (para mostrarlo en la papelera)
+    nombre: "papelera_gastos.eliminado_por",
+
+    sql: `
+      ALTER TABLE papelera_gastos
+        ADD COLUMN IF NOT EXISTS eliminado_por INTEGER
+          REFERENCES usuarios(id) ON DELETE SET NULL;
+    `,
+  },
+
+  {
     // Si el gasto ya se pagó (tilde en Movimientos)
     nombre: "gastos.pagado",
 

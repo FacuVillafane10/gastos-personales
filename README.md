@@ -24,6 +24,7 @@ Aplicación web para llevar las finanzas personales mes a mes: gastos por tarjet
 - **Presupuesto por categoría**: un tope mensual por categoría (en Administrar). La barra de la categoría en Mis gastos avisa al llegar al 80 % y al pasarse.
 - **Gastos en dólares**: el botón "USD" de cada gasto permite cargar el importe en dólares y la cotización; los pesos se calculan solos y todos los totales siguen sumando pesos. Se sugiere la última cotización usada.
 - **Exportar a Excel** (.xlsx): todo el mes o un origen; los gastos en dólares suman las columnas Monto USD y Cotización.
+- **Quién cargó cada gasto**: en las cuentas compartidas, cada gasto muestra quién lo cargó y quién lo editó por última vez, y la papelera quién lo borró.
 - **Papelera**: los gastos borrados se guardan 30 días y se restauran desde Administrar; los orígenes eliminados también se pueden restaurar.
 - **Movimientos por origen** (cada tarjeta o cuenta): alta y edición en tabla, buscador, filtros, tilde de "pagado" y navegación entre meses.
 - **Importación de resúmenes PDF** de tarjetas (Visa, Mastercard, Naranja X). El PDF se procesa en el navegador con pdf.js; se detectan consumos, cuotas, vencimiento y titulares adicionales, y el total se controla contra el del resumen.

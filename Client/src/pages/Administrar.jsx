@@ -790,7 +790,7 @@ const SeccionFijos = ({ fijos, onCambio }) => {
 };
 
 // Gastos borrados (30 días) y orígenes eliminados, para restaurarlos.
-const SeccionPapelera = ({ onCambio }) => {
+const SeccionPapelera = ({ onCambio, compartida }) => {
   const [papelera, setPapelera] = useState(null);
 
   const [error, setError] = useState("");
@@ -980,6 +980,9 @@ const SeccionPapelera = ({ onCambio }) => {
                         formatearFecha(gasto.fecha),
                         gasto.cuota_actual &&
                           `Cuota ${gasto.cuota_actual}/${gasto.cuotas_totales}`,
+                        compartida &&
+                          gasto.eliminado_por_nombre &&
+                          `Borrado por ${gasto.eliminado_por_nombre}`,
                       ]
                         .filter(Boolean)
                         .join(" · ")}
@@ -1785,7 +1788,10 @@ const Administrar = () => {
         onCambio={cargar}
       />
 
-      <SeccionPapelera onCambio={cargar} />
+      <SeccionPapelera
+        onCambio={cargar}
+        compartida={(familia?.miembros?.length || 0) > 1}
+      />
 
       <SeccionFamilia
         familia={familia}

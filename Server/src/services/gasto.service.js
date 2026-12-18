@@ -224,7 +224,7 @@ export const generarCuotasSiguientes = async (
   origenId,
   anio,
   mes,
-  { ids = null, cantidad = null } = {}
+  { ids = null, cantidad = null, personaId = null } = {}
 ) => {
   const id = validarOrigenId(origenId);
 
@@ -277,7 +277,7 @@ export const generarCuotasSiguientes = async (
     id,
     periodo.anio,
     periodo.mes,
-    { ids: idsGastos, cantidad: cantidadCuotas }
+    { ids: idsGastos, cantidad: cantidadCuotas, personaId }
   );
 };
 
@@ -323,7 +323,8 @@ const normalizarVencimiento = (vencimiento) => {
 export const guardarCambios = async (
   usuarioId,
   origenId,
-  cambios
+  cambios,
+  personaId = null
 ) => {
   const id = validarOrigenId(origenId);
 
@@ -341,7 +342,8 @@ export const guardarCambios = async (
     vencimiento: normalizarVencimiento(
       cambios.vencimiento
     ),
-  });
+  },
+  personaId);
 };
 
 export const consultarCotizacionSugerida = async (usuarioId) =>
