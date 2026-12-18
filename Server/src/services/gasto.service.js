@@ -4,7 +4,12 @@ import {
   obtenerVencimiento,
   obtenerCategoriasSugeridas,
   guardarCambiosGastos,
+  obtenerCotizacionSugerida,
 } from "../repositories/gasto.repository.js";
+import {
+  calcularMontoEnPesos,
+  hayDatoDolar,
+} from "../utils/dolares.js";
 import { generarFijos } from "../repositories/gastoFijo.repository.js";
 import {
   fechaValida,
@@ -45,10 +50,26 @@ const normalizarGasto = (gasto, requiereId = false) => {
     );
   }
 
-  const monto = Number(gasto.monto);
+  let monto = Number(gasto.monto);
 
   if (!Number.isFinite(monto) || monto <= 0) {
     throw new Error("El monto debe ser mayor a cero");
+  }
+
+  // Gasto en dólares: el importe en pesos lo calcula el servidor
+  // (USD × cotización) y reemplaza al que mande el cliente.
+  let montoUsd = null;
+  let cotizacion = null;
+
+  if (hayDatoDolar(gasto.montoUsd, gasto.cotizacion)) {
+    ({ montoUsd, cotizacion, monto } = calcularMontoEnPesos(
+      gasto.montoUsd,
+      gasto.cotizacion
+    ));
+
+    if (monto >= 1e12) {
+      throw new Error("El importe en pesos es demasiado grande");
+    }
   }
 
   let cuotaActual = null;
@@ -124,6 +145,8 @@ return {
     fecha: gasto.fecha,
     descripcion,
     monto,
+    montoUsd,
+    cotizacion,
     categoriaId,
 
     cuotaActual,
@@ -186,6 +209,10 @@ export const listarGastosMensuales = async (
   return gastos.map((gasto) => ({
     ...gasto,
     monto: Number(gasto.monto),
+    monto_usd:
+      gasto.monto_usd === null ? null : Number(gasto.monto_usd),
+    cotizacion:
+      gasto.cotizacion === null ? null : Number(gasto.cotizacion),
   }));
 };
 
@@ -316,3 +343,6 @@ export const guardarCambios = async (
     ),
   });
 };
+
+export const consultarCotizacionSugerida = async (usuarioId) =>
+  await obtenerCotizacionSugerida(usuarioId);

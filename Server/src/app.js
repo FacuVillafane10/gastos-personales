@@ -16,15 +16,23 @@ import ahorroRoutes from "./routes/ahorro.routes.js";
 import reglaRoutes from "./routes/regla.routes.js";
 import gastoFijoRoutes from "./routes/gastoFijo.routes.js";
 import familiaRoutes from "./routes/familia.routes.js";
+import papeleraRoutes from "./routes/papelera.routes.js";
 import { ejecutarMigraciones } from "./database/migraciones.js";
 
 import {
   requerirAutenticacion,
 } from "./middlewares/auth.middleware.js";
+import {
+  limitarAuth,
+} from "./middlewares/limitador.middleware.js";
 
 const app = express();
 
 const PORT = process.env.PORT || 3000;
+
+// Detrás de Vercel (rewrite) y Render hay dos proxies: así req.ip es
+// la IP real de la persona y el límite de intentos cuenta por persona.
+app.set("trust proxy", 2);
 
 
 // ==============================
@@ -51,7 +59,7 @@ app.use(cookieParser());
 // RUTAS PÚBLICAS
 // ==============================
 
-app.use("/api/auth", authRoutes);
+app.use("/api/auth", limitarAuth, authRoutes);
 
 
 // ==============================
@@ -110,6 +118,12 @@ app.use(
   "/api/familia",
   requerirAutenticacion,
   familiaRoutes
+);
+
+app.use(
+  "/api/papelera",
+  requerirAutenticacion,
+  papeleraRoutes
 );
 
 

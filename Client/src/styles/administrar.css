@@ -311,3 +311,37 @@
     padding: 18px;
   }
 }
+
+
+.campo-presupuesto {
+  width: 170px;
+
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .campo-presupuesto {
+    width: 130px;
+  }
+}
+
+
+.admin-subtitulo {
+  margin: 18px 0 0;
+
+  color: var(--texto-suave);
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-reglas .admin-nombre small {
+  display: block;
+
+  margin-top: 2px;
+
+  color: var(--texto-suave);
+
+  font-size: 13px;
+  font-weight: 400;
+}

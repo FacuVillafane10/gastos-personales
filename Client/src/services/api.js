@@ -450,6 +450,23 @@ export const actualizarCategoria =
   };
 
 
+// PRESUPUESTO MENSUAL DE UNA CATEGORÍA (null o 0 lo quita)
+
+export const guardarPresupuestoCategoria =
+  async (id, presupuesto) => {
+    return await apiFetch(
+      `/categorias/${id}/presupuesto`,
+      {
+        method: "PUT",
+
+        body: JSON.stringify({
+          presupuesto,
+        }),
+      }
+    );
+  };
+
+
 // ELIMINAR (DESACTIVAR) CATEGORÍA
 
 export const eliminarCategoria =
@@ -536,3 +553,35 @@ export const guardarCambiosAhorros =
       }
     );
   };
+
+
+// ===================================
+// COTIZACIÓN Y PAPELERA
+// ===================================
+
+// Última cotización usada en un gasto en dólares ({ cotizacion })
+export const obtenerCotizacionSugerida = async () =>
+  await apiFetch("/gastos/cotizacion");
+
+export const obtenerPapelera = async () =>
+  await apiFetch("/papelera");
+
+export const restaurarGastoPapelera = async (id) =>
+  await apiFetch(`/papelera/gastos/${id}/restaurar`, {
+    method: "POST",
+  });
+
+export const restaurarOrigenPapelera = async (id) =>
+  await apiFetch(`/papelera/origenes/${id}/restaurar`, {
+    method: "POST",
+  });
+
+// Cotizaciones de referencia del dólar: { referencias: [{ casa, nombre,
+// venta }] } (oficial, MEP y tarjeta)
+export const obtenerCotizacionesReferencia = async () =>
+  await apiFetch("/gastos/cotizacion/referencia");
+
+export const restaurarCategoriaPapelera = async (id) =>
+  await apiFetch(`/papelera/categorias/${id}/restaurar`, {
+    method: "POST",
+  });

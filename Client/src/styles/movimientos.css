@@ -1582,7 +1582,7 @@
 @media (min-width: 701px) {
   /* si no entra, la tabla se desplaza dentro de su recuadro */
   .tabla-movimientos {
-    min-width: 1010px;
+    min-width: 1040px;
 
     table-layout: fixed;
   }
@@ -1591,7 +1591,7 @@
   .tabla-movimientos th:nth-child(2) { width: auto; }
   .tabla-movimientos th:nth-child(3) { width: 170px; }
   .tabla-movimientos th:nth-child(4) { width: 160px; }
-  .tabla-movimientos th:nth-child(5) { width: 120px; }
+  .tabla-movimientos th:nth-child(5) { width: 150px; }
   .tabla-movimientos th:nth-child(6) { width: 14%; }
   .tabla-movimientos th:nth-child(7) { width: 70px; }
   .tabla-movimientos th:nth-child(8) { width: 92px; }
@@ -1613,4 +1613,66 @@
     width: 100%;
     justify-content: flex-start;
   }
+}
+
+
+/* Gasto en dólares: importe en USD, cotización y los pesos resultantes */
+.importe-usd {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.importe-usd small {
+  color: var(--texto-suave);
+
+  font-size: 12px;
+  text-align: right;
+}
+
+.importe-usd label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.importe-usd label span {
+  flex: 0 0 40px;
+
+  color: var(--texto-suave);
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.importe-usd label input {
+  min-width: 0;
+}
+
+.cotizaciones-ref {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.boton-cotizacion {
+  padding: 2px 8px;
+
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 999px;
+
+  background: transparent;
+  color: var(--texto-suave);
+
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.boton-cotizacion:hover {
+  border-color: var(--texto-suave);
+
+  color: var(--texto);
 }

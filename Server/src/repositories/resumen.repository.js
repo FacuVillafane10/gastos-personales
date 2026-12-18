@@ -65,6 +65,7 @@ export const obtenerGastosPorCategoria = async (
       SELECT
         c.id AS categoria_id,
         c.nombre,
+        c.presupuesto,
         COALESCE(SUM(g.monto), 0) AS total
       FROM gastos g
 
@@ -82,7 +83,8 @@ export const obtenerGastosPorCategoria = async (
 
       GROUP BY
         c.id,
-        c.nombre
+        c.nombre,
+        c.presupuesto
 
       ORDER BY total DESC
     `,

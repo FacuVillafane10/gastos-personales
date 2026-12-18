@@ -1,9 +1,11 @@
+import { obtenerCotizacionesReferencia } from "../services/cotizacion.service.js";
 import {
   consultarVencimiento,
   listarCategoriasSugeridas,
   generarCuotasSiguientes,
   listarGastosMensuales,
   guardarCambios,
+  consultarCotizacionSugerida,
 } from "../services/gasto.service.js";
 
 export const getGastos = async (req, res) => {
@@ -112,6 +114,32 @@ export const postCambiosGastos = async (
   } catch (error) {
     res.status(400).json({
       error: error.message,
+    });
+  }
+};
+
+export const getCotizacionSugerida = async (req, res) => {
+  try {
+    res.json({
+      cotizacion: await consultarCotizacionSugerida(req.usuario.id),
+    });
+  } catch (error) {
+    res.status(500).json({
+      error: error.message,
+    });
+  }
+};
+
+
+export const getCotizacionesReferencia = async (req, res) => {
+  try {
+    res.json({
+      referencias: await obtenerCotizacionesReferencia(),
+    });
+  } catch (error) {
+    // no es un error de la persona: el servicio externo no respondió
+    res.status(502).json({
+      error: "No se pudo traer la cotización de referencia",
     });
   }
 };

@@ -2,6 +2,8 @@ import { Router } from "express";
 
 import {
   getCategoriasSugeridas,
+  getCotizacionesReferencia,
+  getCotizacionSugerida,
   getGastos,
   getVencimiento,
   postCambiosGastos,
@@ -11,6 +13,10 @@ import {
 const router = Router();
 
 router.get("/", getGastos);
+
+router.get("/cotizacion", getCotizacionSugerida);
+
+router.get("/cotizacion/referencia", getCotizacionesReferencia);
 
 router.get("/vencimiento", getVencimiento);
 

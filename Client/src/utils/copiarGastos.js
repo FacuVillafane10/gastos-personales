@@ -88,6 +88,14 @@ export const generarCopias = ({
 
       monto: Number(gasto.monto),
 
+      enUsd: gasto.monto_usd != null,
+
+      montoUsd:
+        gasto.monto_usd != null ? Number(gasto.monto_usd) : "",
+
+      cotizacion:
+        gasto.cotizacion != null ? Number(gasto.cotizacion) : "",
+
       observaciones:
         gasto.observaciones || "",
     });

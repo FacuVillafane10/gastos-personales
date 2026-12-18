@@ -116,6 +116,24 @@ const TABLAS = [
   },
 
   {
+    // Gastos borrados: se guardan 30 días para poder restaurarlos.
+    nombre: "papelera_gastos",
+
+    sql: (conClaveForanea) => `
+      CREATE TABLE IF NOT EXISTS papelera_gastos (
+        id           SERIAL PRIMARY KEY,
+        usuario_id   INTEGER NOT NULL ${claveUsuario(conClaveForanea)},
+        gasto_id     INTEGER NOT NULL,
+        datos        JSONB NOT NULL,
+        eliminado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_papelera_gastos_usuario
+        ON papelera_gastos(usuario_id, eliminado_en);
+    `,
+  },
+
+  {
     // Depósitos, retiros y compras de dólares, en pesos o dólares.
     // En una compra: monto = dólares obtenidos, monto_pesos = pesos pagados.
     nombre: "ahorros",
@@ -291,6 +309,29 @@ const COLUMNAS = [
     sql: `
       ALTER TABLE origenes_gasto
         ADD COLUMN IF NOT EXISTS es_tarjeta BOOLEAN NOT NULL DEFAULT FALSE;
+    `,
+  },
+
+  {
+    // Tope mensual de gasto de la categoría (vacío = sin presupuesto)
+    nombre: "categorias.presupuesto",
+
+    sql: `
+      ALTER TABLE categorias
+        ADD COLUMN IF NOT EXISTS presupuesto NUMERIC(14,2)
+        CHECK (presupuesto IS NULL OR presupuesto > 0);
+    `,
+  },
+
+  {
+    // Gasto en dólares: importe en USD y cotización usada. El monto
+    // del gasto sigue siendo el importe en pesos.
+    nombre: "gastos.monto_usd y cotizacion",
+
+    sql: `
+      ALTER TABLE gastos
+        ADD COLUMN IF NOT EXISTS monto_usd NUMERIC(14,2),
+        ADD COLUMN IF NOT EXISTS cotizacion NUMERIC(14,4);
     `,
   },
 
