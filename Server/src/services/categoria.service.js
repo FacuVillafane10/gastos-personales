@@ -4,6 +4,7 @@ import {
   crearCategoria,
   actualizarCategoria,
   desactivarCategoria,
+  guardarPresupuestoCategoria,
 } from "../repositories/categoria.repository.js";
 
 export const listarCategorias = async (
@@ -108,6 +109,47 @@ export const eliminarCategoria = async (
     throw new Error(
       "Categoría no encontrada"
     );
+  }
+
+  return categoria;
+};
+
+// monto vacío o 0 = quitar el presupuesto
+export const fijarPresupuesto = async (
+  usuarioId,
+  id,
+  monto
+) => {
+  const categoriaId = Number(id);
+
+  if (!Number.isInteger(categoriaId) || categoriaId <= 0) {
+    throw new Error("La categoría es inválida");
+  }
+
+  let presupuesto = null;
+
+  if (monto !== null && monto !== undefined && monto !== "") {
+    presupuesto = Number(monto);
+
+    if (!Number.isFinite(presupuesto) || presupuesto < 0) {
+      throw new Error("El presupuesto debe ser un número positivo");
+    }
+
+    if (presupuesto >= 1e12) {
+      throw new Error("El presupuesto es demasiado grande");
+    }
+
+    presupuesto = presupuesto === 0 ? null : presupuesto;
+  }
+
+  const categoria = await guardarPresupuestoCategoria(
+    usuarioId,
+    categoriaId,
+    presupuesto
+  );
+
+  if (!categoria) {
+    throw new Error("Categoría no encontrada");
   }
 
   return categoria;

@@ -32,6 +32,7 @@ import {
   eliminarGastoFijo,
   eliminarOrigen,
   eliminarRegla,
+  guardarPresupuestoCategoria,
   invitarAFamilia,
   obtenerCategorias,
   obtenerFamilia,
@@ -784,6 +785,132 @@ const SeccionFijos = ({ fijos, onCambio }) => {
   );
 };
 
+// Tope mensual por categoría. En Mis gastos la barra de la categoría
+// avisa al llegar al 80 % y al pasarse. Vacío = sin presupuesto.
+const SeccionPresupuestos = ({ categorias, onCambio }) => {
+  // borrador por categoría: solo lo que se editó y no se guardó
+  const [borradores, setBorradores] = useState({});
+
+  const [guardandoId, setGuardandoId] = useState(null);
+
+  const [error, setError] = useState("");
+
+  const valorActual = (categoria) =>
+    categoria.presupuesto === null ||
+    categoria.presupuesto === undefined
+      ? ""
+      : String(categoria.presupuesto);
+
+  const guardar = async (categoria) => {
+    try {
+      setError("");
+      setGuardandoId(categoria.id);
+
+      await guardarPresupuestoCategoria(
+        categoria.id,
+        Number(borradores[categoria.id]) || null
+      );
+
+      setBorradores(({ [categoria.id]: _, ...resto }) => resto);
+
+      await onCambio();
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setGuardandoId(null);
+    }
+  };
+
+  return (
+    <section className="admin-card admin-reglas">
+
+      <div className="admin-encabezado">
+
+        <h2>Presupuesto por categoría</h2>
+
+        <p>
+          Poné un tope mensual y la barra de la categoría en Mis
+          gastos te avisa cuando llegás al 80 % y cuando te pasás.
+          Dejalo vacío para no controlar esa categoría.
+        </p>
+
+      </div>
+
+      {error && <p className="modal-error">{error}</p>}
+
+      {categorias.length === 0 ? (
+
+        <p className="sin-datos">
+          Primero creá alguna categoría.
+        </p>
+
+      ) : (
+
+        <ul className="admin-lista">
+
+          {categorias.map((categoria) => {
+            const editado = categoria.id in borradores;
+
+            const valor = editado
+              ? borradores[categoria.id]
+              : valorActual(categoria);
+
+            return (
+
+              <li key={categoria.id}>
+
+                <div className="admin-fila">
+
+                  <span className="admin-nombre">
+                    {categoria.nombre}
+                  </span>
+
+                  <div className="admin-botones">
+
+                    <CampoImporte
+                      className="campo-input campo-presupuesto"
+                      placeholder="Sin presupuesto"
+                      aria-label={`Presupuesto mensual de ${categoria.nombre}`}
+                      value={valor}
+                      onChange={(nuevo) =>
+                        setBorradores({
+                          ...borradores,
+                          [categoria.id]: nuevo,
+                        })
+                      }
+                    />
+
+                    <button
+                      type="button"
+                      className="boton-secundario"
+                      disabled={
+                        !editado ||
+                        guardandoId === categoria.id
+                      }
+                      onClick={() => guardar(categoria)}
+                    >
+                      {guardandoId === categoria.id
+                        ? "Guardando..."
+                        : "Guardar"}
+                    </button>
+
+                  </div>
+
+                </div>
+
+              </li>
+
+            );
+          })}
+
+        </ul>
+
+      )}
+
+    </section>
+  );
+};
+
 // "Si la descripción del banco empieza con ... → nombre y categoría".
 // Se aplican al importar resúmenes.
 const SeccionReglas = ({ reglas, categorias, onCambio }) => {
@@ -1411,6 +1538,11 @@ const Administrar = () => {
 
       <SeccionFijos
         fijos={fijos}
+        onCambio={cargar}
+      />
+
+      <SeccionPresupuestos
+        categorias={categorias}
         onCambio={cargar}
       />
 

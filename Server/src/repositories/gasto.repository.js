@@ -652,3 +652,47 @@ export const guardarCambiosGastos = async (
     client.release();
   }
 };
+
+// Todos los gastos del mes de los orígenes activos (para exportar).
+// Las fechas salen ya formateadas para no depender de la zona horaria.
+export const obtenerGastosParaExportar = async (
+  usuarioId,
+  anio,
+  mes
+) => {
+  const { rows } = await pool.query(
+    `
+      SELECT
+        TO_CHAR(g.fecha, 'DD/MM/YYYY') AS fecha,
+        o.nombre AS origen,
+        g.descripcion,
+        c.nombre AS categoria,
+        g.monto,
+        g.cuota_actual,
+        g.cuotas_totales,
+        g.pagado,
+        g.observaciones
+      FROM gastos g
+
+      JOIN origenes_gasto o
+        ON o.id = g.origen_id
+        AND o.usuario_id = $1
+        AND o.activo = TRUE
+
+      LEFT JOIN categorias c
+        ON c.id = g.categoria_id
+
+      WHERE g.usuario_id = $1
+        AND g.fecha >= MAKE_DATE($2, $3, 1)
+        AND g.fecha < MAKE_DATE($2, $3, 1) + INTERVAL '1 month'
+
+      ORDER BY
+        g.fecha,
+        o.nombre,
+        g.id
+    `,
+    [usuarioId, anio, mes]
+  );
+
+  return rows;
+};

@@ -311,3 +311,16 @@
     padding: 18px;
   }
 }
+
+
+.campo-presupuesto {
+  width: 170px;
+
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .campo-presupuesto {
+    width: 130px;
+  }
+}

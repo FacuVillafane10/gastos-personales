@@ -295,6 +295,17 @@ const COLUMNAS = [
   },
 
   {
+    // Tope mensual de gasto de la categoría (vacío = sin presupuesto)
+    nombre: "categorias.presupuesto",
+
+    sql: `
+      ALTER TABLE categorias
+        ADD COLUMN IF NOT EXISTS presupuesto NUMERIC(14,2)
+        CHECK (presupuesto IS NULL OR presupuesto > 0);
+    `,
+  },
+
+  {
     // Si el gasto ya se pagó (tilde en Movimientos)
     nombre: "gastos.pagado",
 

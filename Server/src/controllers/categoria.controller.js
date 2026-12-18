@@ -4,6 +4,7 @@ import {
   agregarCategoria,
   editarCategoria,
   eliminarCategoria,
+  fijarPresupuesto,
 } from "../services/categoria.service.js";
 
 export const getCategorias = async (req, res) => {
@@ -98,6 +99,24 @@ export const deleteCategoria = async (req, res) => {
     });
   } catch (error) {
     res.status(404).json({
+      error: error.message,
+    });
+  }
+};
+
+export const putPresupuesto = async (req, res) => {
+  try {
+    const categoria = await fijarPresupuesto(
+      req.usuario.id,
+      req.params.id,
+      req.body?.presupuesto
+    );
+
+    res.json(categoria);
+  } catch (error) {
+    res.status(
+      error.message === "Categoría no encontrada" ? 404 : 400
+    ).json({
       error: error.message,
     });
   }

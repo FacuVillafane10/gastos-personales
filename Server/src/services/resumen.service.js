@@ -214,6 +214,11 @@ export const generarResumenMensual = async (
       id: categoria.categoria_id,
       nombre: categoria.nombre || "Sin categoría",
       total: Number(categoria.total),
+      presupuesto:
+        categoria.presupuesto === null ||
+        categoria.presupuesto === undefined
+          ? null
+          : Number(categoria.presupuesto),
     })),
 
     mesAnterior: {

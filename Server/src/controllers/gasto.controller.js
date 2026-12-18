@@ -4,6 +4,7 @@ import {
   generarCuotasSiguientes,
   listarGastosMensuales,
   guardarCambios,
+  exportarGastosCsv,
 } from "../services/gasto.service.js";
 
 export const getGastos = async (req, res) => {
@@ -109,6 +110,31 @@ export const postCambiosGastos = async (
       message: "Cambios guardados correctamente",
       ...resultado,
     });
+  } catch (error) {
+    res.status(400).json({
+      error: error.message,
+    });
+  }
+};
+
+export const getExportarGastos = async (req, res) => {
+  try {
+    const { anio, mes } = req.query;
+
+    const { csv, nombreArchivo } = await exportarGastosCsv(
+      req.usuario.id,
+      anio,
+      mes
+    );
+
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${nombreArchivo}"`
+    );
+    res.setHeader("Cache-Control", "no-store");
+
+    res.send(csv);
   } catch (error) {
     res.status(400).json({
       error: error.message,

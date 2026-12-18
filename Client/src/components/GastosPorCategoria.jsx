@@ -15,6 +15,19 @@ const formatearPorcentaje = (parte, total) => {
     : `${Math.round(valor)}%`;
 };
 
+// Aviso del presupuesto: al 80 % "cerca", al 100 % "excedido".
+const estadoPresupuesto = (categoria) => {
+  if (!categoria.presupuesto) return null;
+
+  const uso = categoria.total / categoria.presupuesto;
+
+  if (uso >= 1) return "excedido";
+
+  if (uso >= 0.8) return "cerca";
+
+  return "bien";
+};
+
 // Una barra por categoría, de mayor a menor gasto. Se listan todas
 // las categorías con gastos en el mes, sin agrupar ninguna.
 const GastosPorCategoria = ({
@@ -160,6 +173,8 @@ const GastosPorCategoria = ({
 
             const enPantalla = clave in retrasos;
 
+            const estado = estadoPresupuesto(categoria);
+
             const retraso = retrasos[clave] ?? 0;
 
             return (
@@ -168,7 +183,12 @@ const GastosPorCategoria = ({
                 key={clave}
                 data-cascada={clave}
                 className={
-                  enPantalla ? "en-pantalla" : undefined
+                  [
+                    enPantalla ? "en-pantalla" : "",
+                    estado ? `presupuesto-${estado}` : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ") || undefined
                 }
                 title={`${
                   categoria.nombre
@@ -231,6 +251,49 @@ const GastosPorCategoria = ({
                   />
 
                 </span>
+
+                {estado && (
+
+                  <p className="categoria-presupuesto">
+
+                    {estado === "excedido" ? (
+                      <b>
+                        Te pasaste{" "}
+                        {formatearDinero(
+                          categoria.total -
+                            categoria.presupuesto
+                        )}
+                      </b>
+                    ) : estado === "cerca" ? (
+                      <b>
+                        Vas al{" "}
+                        {Math.floor(
+                          (categoria.total /
+                            categoria.presupuesto) *
+                            100
+                        )}
+                        % del presupuesto
+                      </b>
+                    ) : (
+                      <span>
+                        Quedan{" "}
+                        {formatearDinero(
+                          categoria.presupuesto -
+                            categoria.total
+                        )}
+                      </span>
+                    )}
+
+                    <small>
+                      Presupuesto{" "}
+                      {formatearDinero(
+                        categoria.presupuesto
+                      )}
+                    </small>
+
+                  </p>
+
+                )}
 
               </li>
 
