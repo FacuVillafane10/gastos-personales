@@ -1648,3 +1648,31 @@
 .importe-usd label input {
   min-width: 0;
 }
+
+.cotizaciones-ref {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.boton-cotizacion {
+  padding: 2px 8px;
+
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 999px;
+
+  background: transparent;
+  color: var(--texto-suave);
+
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.boton-cotizacion:hover {
+  border-color: var(--texto-suave);
+
+  color: var(--texto);
+}

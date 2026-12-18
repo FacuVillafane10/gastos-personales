@@ -41,6 +41,7 @@ import {
   obtenerPapelera,
   obtenerReglas,
   quitarMiembroFamilia,
+  restaurarCategoriaPapelera,
   restaurarGastoPapelera,
   restaurarOrigenPapelera,
   salirDeFamilia,
@@ -835,7 +836,8 @@ const SeccionPapelera = ({ onCambio }) => {
   const vacia =
     papelera &&
     papelera.gastos.length === 0 &&
-    papelera.origenes.length === 0;
+    papelera.origenes.length === 0 &&
+    papelera.categorias.length === 0;
 
   return (
     <section className="admin-card admin-reglas">
@@ -847,8 +849,8 @@ const SeccionPapelera = ({ onCambio }) => {
         <p>
           Los gastos que borrás se guardan{" "}
           {papelera?.diasPapelera || 30} días y se pueden
-          restaurar. Los orígenes eliminados conservan sus gastos
-          hasta que los restaurás.
+          restaurar. Los orígenes y las categorías eliminados
+          conservan sus gastos hasta que los restaurás.
         </p>
 
       </div>
@@ -889,6 +891,51 @@ const SeccionPapelera = ({ onCambio }) => {
                       onClick={() =>
                         restaurar(`o${origen.id}`, () =>
                           restaurarOrigenPapelera(origen.id)
+                        )
+                      }
+                    >
+                      Restaurar
+                    </button>
+
+                  </div>
+
+                </div>
+
+              </li>
+
+            ))}
+
+          </ul>
+        </>
+
+      )}
+
+      {papelera?.categorias.length > 0 && (
+
+        <>
+          <h3 className="admin-subtitulo">Categorías eliminadas</h3>
+
+          <ul className="admin-lista">
+
+            {papelera.categorias.map((categoria) => (
+
+              <li key={`c${categoria.id}`}>
+
+                <div className="admin-fila">
+
+                  <span className="admin-nombre">
+                    {categoria.nombre}
+                  </span>
+
+                  <div className="admin-botones">
+
+                    <button
+                      type="button"
+                      className="boton-secundario"
+                      disabled={restaurandoId === `c${categoria.id}`}
+                      onClick={() =>
+                        restaurar(`c${categoria.id}`, () =>
+                          restaurarCategoriaPapelera(categoria.id)
                         )
                       }
                     >

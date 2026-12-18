@@ -20,6 +20,7 @@ import {
   obtenerVencimiento,
   obtenerCategoriasSugeridas,
   obtenerCotizacionSugerida,
+  obtenerCotizacionesReferencia,
 } from "../services/api";
 import { calcularPesos } from "../utils/moneda";
 
@@ -341,6 +342,10 @@ const Movimientos = () => {
   const [cotizacionSugerida, setCotizacionSugerida] =
     useState("");
 
+  // Oficial, MEP y tarjeta (si el servicio externo no responde, queda
+  // vacío y se carga la cotización a mano)
+  const [referencias, setReferencias] = useState([]);
+
   const cargarDatos = async () => {
     try {
       setCargando(true);
@@ -377,6 +382,12 @@ const Movimientos = () => {
 
         obtenerCotizacionSugerida().catch(() => null),
       ]);
+
+      obtenerCotizacionesReferencia()
+        .then((datos) =>
+          setReferencias(datos?.referencias || [])
+        )
+        .catch(() => setReferencias([]));
 
       setSugeridas(sugeridasData || {});
 
@@ -2398,6 +2409,44 @@ const Movimientos = () => {
                                 }
                               />
                             </label>
+
+                            {referencias.length > 0 && (
+
+                              <span
+                                className="cotizaciones-ref"
+                                role="group"
+                                aria-label="Cotizaciones de referencia"
+                              >
+
+                                {referencias.map((ref) => (
+
+                                  <button
+                                    key={ref.casa}
+                                    type="button"
+                                    className="boton-cotizacion"
+                                    title={`Usar el dólar ${ref.nombre} de hoy`}
+                                    onClick={() =>
+                                      actualizarCampo(
+                                        gasto.id,
+                                        "cotizacion",
+                                        ref.venta
+                                      )
+                                    }
+                                  >
+                                    {ref.nombre}{" "}
+                                    {new Intl.NumberFormat(
+                                      "es-AR",
+                                      {
+                                        maximumFractionDigits: 2,
+                                      }
+                                    ).format(ref.venta)}
+                                  </button>
+
+                                ))}
+
+                              </span>
+
+                            )}
 
                             <small>
                               ={" "}

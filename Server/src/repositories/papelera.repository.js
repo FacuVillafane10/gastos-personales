@@ -80,10 +80,22 @@ export const obtenerPapelera = async (usuarioId) => {
     [usuarioId]
   );
 
+  const categorias = await pool.query(
+    `
+      SELECT id, nombre
+      FROM categorias
+      WHERE usuario_id = $1
+        AND activo = FALSE
+      ORDER BY nombre
+    `,
+    [usuarioId]
+  );
+
   return {
     diasPapelera: DIAS_PAPELERA,
     gastos: gastos.rows,
     origenes: origenes.rows,
+    categorias: categorias.rows,
   };
 };
 
@@ -226,6 +238,68 @@ export const restaurarOrigen = async (usuarioId, id) => {
 
     await client.query(
       "UPDATE origenes_gasto SET activo = TRUE WHERE id = $1",
+      [id]
+    );
+
+    await client.query("COMMIT");
+
+    return { id, nombre: rows[0].nombre };
+  } catch (error) {
+    await client.query("ROLLBACK");
+
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
+
+// Una categoría eliminada solo queda desactivada: sus gastos siguen
+// apuntando a ella.
+export const restaurarCategoria = async (usuarioId, id) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const { rows } = await client.query(
+      `
+        SELECT id, nombre
+        FROM categorias
+        WHERE id = $1
+          AND usuario_id = $2
+          AND activo = FALSE
+        FOR UPDATE
+      `,
+      [id, usuarioId]
+    );
+
+    if (!rows[0]) {
+      throw Object.assign(
+        new Error("Esa categoría no está eliminada"),
+        { status: 404 }
+      );
+    }
+
+    const repetida = await client.query(
+      `
+        SELECT 1
+        FROM categorias
+        WHERE usuario_id = $1
+          AND activo = TRUE
+          AND LOWER(nombre) = LOWER($2)
+      `,
+      [usuarioId, rows[0].nombre]
+    );
+
+    if (repetida.rowCount > 0) {
+      throw new Error(
+        `Ya hay una categoría activa llamada “${rows[0].nombre}”`
+      );
+    }
+
+    await client.query(
+      "UPDATE categorias SET activo = TRUE WHERE id = $1",
       [id]
     );
 

@@ -10,15 +10,14 @@ export const formatearMonto = (valor, moneda = "ARS") =>
 // Pesos de un gasto en dólares (USD × cotización), al centavo. Es la
 // vista previa: el servidor calcula y guarda el valor definitivo.
 export const calcularPesos = (montoUsd, cotizacion) => {
-  const usd = Number(montoUsd);
+  const centavos = (valor) =>
+    Math.round(Number((Number(valor) * 100).toFixed(6)));
 
-  const cot = Number(cotizacion);
+  const usd = centavos(montoUsd);
+
+  const cot = centavos(cotizacion);
 
   if (!(usd > 0) || !(cot > 0)) return 0;
 
-  return (
-    Math.round(
-      (Math.round(usd * 100) * Math.round(cot * 10000)) / 10000
-    ) / 100
-  );
+  return Math.round((usd * cot) / 100) / 100;
 };

@@ -625,3 +625,13 @@ export const restaurarOrigenPapelera = async (id) =>
   await apiFetch(`/papelera/origenes/${id}/restaurar`, {
     method: "POST",
   });
+
+// Cotizaciones de referencia del dólar: { referencias: [{ casa, nombre,
+// venta }] } (oficial, MEP y tarjeta)
+export const obtenerCotizacionesReferencia = async () =>
+  await apiFetch("/gastos/cotizacion/referencia");
+
+export const restaurarCategoriaPapelera = async (id) =>
+  await apiFetch(`/papelera/categorias/${id}/restaurar`, {
+    method: "POST",
+  });

@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   getCategoriasSugeridas,
+  getCotizacionesReferencia,
   getCotizacionSugerida,
   getExportarGastos,
   getGastos,
@@ -17,6 +18,8 @@ router.get("/", getGastos);
 router.get("/exportar", getExportarGastos);
 
 router.get("/cotizacion", getCotizacionSugerida);
+
+router.get("/cotizacion/referencia", getCotizacionesReferencia);
 
 router.get("/vencimiento", getVencimiento);
 

@@ -1,5 +1,6 @@
 import {
   obtenerPapelera,
+  restaurarCategoria,
   restaurarGasto,
   restaurarOrigen,
 } from "../repositories/papelera.repository.js";
@@ -42,6 +43,18 @@ export const postRestaurarOrigen = async (req, res) => {
     if (!id) throw new Error("El origen es inválido");
 
     res.json(await restaurarOrigen(req.usuario.id, id));
+  } catch (error) {
+    responderError(res, error);
+  }
+};
+
+export const postRestaurarCategoria = async (req, res) => {
+  try {
+    const id = idValido(req.params.id);
+
+    if (!id) throw new Error("La categoría es inválida");
+
+    res.json(await restaurarCategoria(req.usuario.id, id));
   } catch (error) {
     responderError(res, error);
   }

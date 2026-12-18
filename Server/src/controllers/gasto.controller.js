@@ -1,3 +1,4 @@
+import { obtenerCotizacionesReferencia } from "../services/cotizacion.service.js";
 import {
   consultarVencimiento,
   listarCategoriasSugeridas,
@@ -152,6 +153,20 @@ export const getCotizacionSugerida = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       error: error.message,
+    });
+  }
+};
+
+
+export const getCotizacionesReferencia = async (req, res) => {
+  try {
+    res.json({
+      referencias: await obtenerCotizacionesReferencia(),
+    });
+  } catch (error) {
+    // no es un error de la persona: el servicio externo no respondió
+    res.status(502).json({
+      error: "No se pudo traer la cotización de referencia",
     });
   }
 };
