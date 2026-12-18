@@ -29,11 +29,21 @@ export const obtenerGastosMensuales = async (
         g.pagado,
         g.gasto_fijo_id,
         g.monto_usd,
-        g.cotizacion
+        g.cotizacion,
+        g.creado_en,
+        g.actualizado_en,
+        cp.nombre AS creado_por_nombre,
+        ap.nombre AS actualizado_por_nombre
       FROM gastos g
 
       LEFT JOIN categorias c
         ON c.id = g.categoria_id
+
+      LEFT JOIN usuarios cp
+        ON cp.id = g.creado_por
+
+      LEFT JOIN usuarios ap
+        ON ap.id = g.actualizado_por
 
       WHERE g.origen_id = $1
         AND g.usuario_id = $2
@@ -69,7 +79,8 @@ const crearCuotasFuturas = async (
   usuarioId,
   origenId,
   gastos,
-  maxMeses = null
+  maxMeses = null,
+  personaId = null
 ) => {
   let creadas = 0;
 
@@ -180,7 +191,8 @@ const crearCuotasFuturas = async (
             pagado,
             observaciones,
             monto_usd,
-            cotizacion
+            cotizacion,
+            creado_por
           )
           VALUES (
             $1,
@@ -194,7 +206,8 @@ const crearCuotasFuturas = async (
             FALSE,
             $10,
             $11,
-            $12
+            $12,
+            $13
           )
           RETURNING id
         `,
@@ -211,6 +224,7 @@ const crearCuotasFuturas = async (
           gasto.observaciones,
           gasto.montoUsd ?? null,
           gasto.cotizacion ?? null,
+          personaId,
         ]
       );
 
@@ -233,7 +247,7 @@ export const cargarCuotasSiguientes = async (
   origenId,
   anio,
   mes,
-  { ids = null, cantidad = null } = {}
+  { ids = null, cantidad = null, personaId = null } = {}
 ) => {
   const client = await pool.connect();
 
@@ -295,7 +309,8 @@ export const cargarCuotasSiguientes = async (
         cotizacion:
           fila.cotizacion === null ? null : Number(fila.cotizacion),
       })),
-      cantidad
+      cantidad,
+      personaId
     );
 
     await client.query("COMMIT");
@@ -396,7 +411,8 @@ const guardarVencimiento = async (
 export const guardarCambiosGastos = async (
   usuarioId,
   origenId,
-  cambios
+  cambios,
+  personaId = null
 ) => {
   const client = await pool.connect();
 
@@ -472,7 +488,8 @@ export const guardarCambiosGastos = async (
             pagado,
             observaciones,
             monto_usd,
-            cotizacion
+            cotizacion,
+            creado_por
           )
           VALUES (
             $1,
@@ -486,7 +503,8 @@ export const guardarCambiosGastos = async (
             $9,
             $10,
             $11,
-            $12
+            $12,
+            $13
           )
 
           RETURNING
@@ -517,6 +535,7 @@ export const guardarCambiosGastos = async (
           gasto.observaciones,
           gasto.montoUsd,
           gasto.cotizacion,
+          personaId,
         ]
       );
 
@@ -538,7 +557,9 @@ export const guardarCambiosGastos = async (
       client,
       usuarioId,
       origenId,
-      crear
+      crear,
+      null,
+      personaId
     );
 
     // ============================
@@ -560,6 +581,7 @@ export const guardarCambiosGastos = async (
             observaciones = $8,
             monto_usd = $12,
             cotizacion = $13,
+            actualizado_por = $14,
             actualizado_en = CURRENT_TIMESTAMP
 
           WHERE id = $9
@@ -594,6 +616,7 @@ export const guardarCambiosGastos = async (
           usuarioId,
           gasto.montoUsd,
           gasto.cotizacion,
+          personaId,
         ]
       );
 
@@ -647,7 +670,8 @@ export const guardarCambiosGastos = async (
         client,
         usuarioId,
         origenId,
-        eliminar
+        eliminar,
+        personaId
       );
 
       const result = await client.query(

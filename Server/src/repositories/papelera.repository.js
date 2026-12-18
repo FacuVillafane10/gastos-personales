@@ -23,20 +23,26 @@ export const archivarGastos = async (
   client,
   usuarioId,
   origenId,
-  ids
+  ids,
+  personaId = null
 ) => {
   await purgarVencidos(client, usuarioId);
 
   await client.query(
     `
-      INSERT INTO papelera_gastos (usuario_id, gasto_id, datos)
-      SELECT g.usuario_id, g.id, TO_JSONB(g)
+      INSERT INTO papelera_gastos (
+        usuario_id,
+        gasto_id,
+        datos,
+        eliminado_por
+      )
+      SELECT g.usuario_id, g.id, TO_JSONB(g), $4
       FROM gastos g
       WHERE g.origen_id = $1
         AND g.usuario_id = $2
         AND g.id = ANY($3::INTEGER[])
     `,
-    [origenId, usuarioId, ids]
+    [origenId, usuarioId, ids, personaId]
   );
 };
 
@@ -55,8 +61,12 @@ export const obtenerPapelera = async (usuarioId) => {
         p.datos->>'cuotas_totales' AS cuotas_totales,
         o.nombre AS origen,
         o.activo AS origen_activo,
-        p.eliminado_en
+        p.eliminado_en,
+        u.nombre AS eliminado_por_nombre
       FROM papelera_gastos p
+
+      LEFT JOIN usuarios u
+        ON u.id = p.eliminado_por
 
       LEFT JOIN origenes_gasto o
         ON o.id = (p.datos->>'origen_id')::INTEGER
@@ -150,7 +160,8 @@ export const restaurarGasto = async (usuarioId, id) => {
           id, usuario_id, origen_id, categoria_id, fecha,
           descripcion, monto, cuota_actual, cuotas_totales,
           pagado, observaciones, creado_en, actualizado_en,
-          gasto_fijo_id, monto_usd, cotizacion
+          gasto_fijo_id, monto_usd, cotizacion,
+          creado_por, actualizado_por
         )
         SELECT
           r.id, r.usuario_id, r.origen_id,
@@ -167,7 +178,9 @@ export const restaurarGasto = async (usuarioId, id) => {
             WHERE f.id = r.gasto_fijo_id
               AND f.usuario_id = r.usuario_id
           ),
-          r.monto_usd, r.cotizacion
+          r.monto_usd, r.cotizacion,
+          (SELECT u.id FROM usuarios u WHERE u.id = r.creado_por),
+          (SELECT u.id FROM usuarios u WHERE u.id = r.actualizado_por)
         FROM papelera_gastos p,
           JSONB_POPULATE_RECORD(NULL::gastos, p.datos) r
         WHERE p.id = $1

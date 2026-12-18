@@ -336,6 +336,45 @@ const COLUMNAS = [
   },
 
   {
+    // Gasto fijo en dólares: importe en USD y cotización del último mes
+    // cargado. Cada mes se genera con esa cotización (se puede cambiar
+    // en el gasto del mes y queda para los siguientes).
+    nombre: "gastos_fijos.monto_usd y cotizacion",
+
+    sql: `
+      ALTER TABLE gastos_fijos
+        ADD COLUMN IF NOT EXISTS monto_usd NUMERIC(14,2),
+        ADD COLUMN IF NOT EXISTS cotizacion NUMERIC(14,2);
+    `,
+  },
+
+  {
+    // Quién cargó y quién editó por última vez el gasto (persona que
+    // inició sesión; en una familia compartida son distintas). Vacío en
+    // los gastos anteriores y en los que cargan solos los gastos fijos.
+    nombre: "gastos.creado_por y actualizado_por",
+
+    sql: `
+      ALTER TABLE gastos
+        ADD COLUMN IF NOT EXISTS creado_por INTEGER
+          REFERENCES usuarios(id) ON DELETE SET NULL,
+        ADD COLUMN IF NOT EXISTS actualizado_por INTEGER
+          REFERENCES usuarios(id) ON DELETE SET NULL;
+    `,
+  },
+
+  {
+    // Quién borró el gasto (para mostrarlo en la papelera)
+    nombre: "papelera_gastos.eliminado_por",
+
+    sql: `
+      ALTER TABLE papelera_gastos
+        ADD COLUMN IF NOT EXISTS eliminado_por INTEGER
+          REFERENCES usuarios(id) ON DELETE SET NULL;
+    `,
+  },
+
+  {
     // Si el gasto ya se pagó (tilde en Movimientos)
     nombre: "gastos.pagado",
 

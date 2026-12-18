@@ -21,6 +21,7 @@ import {
   obtenerCategoriasSugeridas,
   obtenerCotizacionSugerida,
   obtenerCotizacionesReferencia,
+  obtenerFamilia,
 } from "../services/api";
 import { calcularPesos } from "../utils/moneda";
 
@@ -81,6 +82,26 @@ const datosDolar = (gasto) =>
         cotizacion: Number(gasto.cotizacion) || "",
       }
     : { montoUsd: null, cotizacion: null };
+
+// "Cargó Ana · Editó Beto el 18/12" (solo si hay datos de quién fue)
+const textoAutoria = (gasto) => {
+  if (!gasto.creadoPor && !gasto.actualizadoPor) return "";
+
+  const fecha = gasto.actualizadoEn
+    ? new Date(gasto.actualizadoEn).toLocaleDateString("es-AR", {
+        day: "2-digit",
+        month: "2-digit",
+      })
+    : "";
+
+  return [
+    gasto.creadoPor && `Cargó ${gasto.creadoPor}`,
+    gasto.actualizadoPor &&
+      `Editó ${gasto.actualizadoPor}${fecha ? ` el ${fecha}` : ""}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+};
 
 const formatearDolares = (valor) =>
   new Intl.NumberFormat("es-AR", {
@@ -351,6 +372,10 @@ const Movimientos = () => {
   // vacío y se carga la cotización a mano)
   const [referencias, setReferencias] = useState([]);
 
+  // Si la cuenta la comparten varias personas, cada gasto muestra
+  // quién lo cargó y quién lo editó
+  const [cuentaCompartida, setCuentaCompartida] = useState(false);
+
   const cargarDatos = async () => {
     try {
       setCargando(true);
@@ -387,6 +412,14 @@ const Movimientos = () => {
 
         obtenerCotizacionSugerida().catch(() => null),
       ]);
+
+      obtenerFamilia()
+        .then((datos) =>
+          setCuentaCompartida(
+            (datos?.miembros?.length || 0) > 1
+          )
+        )
+        .catch(() => setCuentaCompartida(false));
 
       obtenerCotizacionesReferencia()
         .then((datos) =>
@@ -434,6 +467,12 @@ const Movimientos = () => {
             gasto.cuotas_totales ?? "",
 
           pagado: gasto.pagado === true,
+
+          creadoPor: gasto.creado_por_nombre || "",
+
+          actualizadoPor: gasto.actualizado_por_nombre || "",
+
+          actualizadoEn: gasto.actualizado_en || null,
 
           enUsd: gasto.monto_usd != null,
 
@@ -2293,6 +2332,16 @@ const Movimientos = () => {
                             )
                           }
                         />
+
+                        {cuentaCompartida &&
+                          !gasto.esNuevo &&
+                          textoAutoria(gasto) && (
+
+                          <small className="gasto-autor">
+                            {textoAutoria(gasto)}
+                          </small>
+
+                        )}
 
                       </td>
 

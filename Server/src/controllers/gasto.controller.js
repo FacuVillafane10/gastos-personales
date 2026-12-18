@@ -72,7 +72,7 @@ export const postCuotasSiguientes = async (
       origenId,
       anio,
       mes,
-      { ids, cantidad }
+      { ids, cantidad, personaId: req.usuario.personaId }
     );
 
     res.json(resultado);
@@ -104,7 +104,8 @@ export const postCambiosGastos = async (
         actualizar,
         eliminar,
         vencimiento,
-      }
+      },
+      req.usuario.personaId
     );
 
     res.json({

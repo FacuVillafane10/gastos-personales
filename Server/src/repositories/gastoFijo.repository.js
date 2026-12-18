@@ -1,4 +1,5 @@
 import pool from "../database/db.js";
+import { calcularMontoEnPesos } from "../utils/dolares.js";
 
 // Gastos fijos: una plantilla por gasto que se repite (alquiler,
 // Netflix...). Al abrir un mes se carga una vez en ese mes (queda
@@ -62,6 +63,15 @@ export const generarFijosDelMes = async (
 
     if (marca.rowCount === 0) continue;
 
+    // Fijo en dólares: los pesos salen de USD × la cotización del
+    // último mes cargado.
+    const enDolares =
+      fijo.monto_usd !== null && fijo.cotizacion !== null;
+
+    const monto = enDolares
+      ? calcularMontoEnPesos(fijo.monto_usd, fijo.cotizacion).monto
+      : fijo.monto;
+
     await client.query(
       `
         INSERT INTO gastos (
@@ -72,7 +82,9 @@ export const generarFijosDelMes = async (
           descripcion,
           monto,
           gasto_fijo_id,
-          pagado
+          pagado,
+          monto_usd,
+          cotizacion
         )
         VALUES (
           $1,
@@ -85,7 +97,9 @@ export const generarFijosDelMes = async (
           $7,
           $8,
           $9,
-          FALSE
+          FALSE,
+          $10,
+          $11
         )
       `,
       [
@@ -96,8 +110,10 @@ export const generarFijosDelMes = async (
         mes,
         fijo.dia,
         fijo.descripcion,
-        fijo.monto,
+        monto,
         fijo.id,
+        enDolares ? fijo.monto_usd : null,
+        enDolares ? fijo.cotizacion : null,
       ]
     );
 
@@ -171,7 +187,9 @@ export const actualizarDesdeGasto = async (
       SET descripcion = $2,
           monto = $3,
           categoria_id = $4,
-          referencia = $5
+          referencia = $5,
+          monto_usd = $6,
+          cotizacion = $7
       WHERE id = $1
         AND (referencia IS NULL OR referencia <= $5)
     `,
@@ -181,6 +199,8 @@ export const actualizarDesdeGasto = async (
       gasto.monto,
       gasto.categoriaId,
       gasto.fecha,
+      gasto.montoUsd ?? null,
+      gasto.cotizacion ?? null,
     ]
   );
 };
@@ -227,9 +247,11 @@ export const vincularFijo = async (
           dia,
           desde_anio,
           desde_mes,
-          referencia
+          referencia,
+          monto_usd,
+          cotizacion
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
         RETURNING id
       `,
       [
@@ -242,6 +264,8 @@ export const vincularFijo = async (
         anio,
         mes,
         gasto.fecha,
+        gasto.montoUsd ?? null,
+        gasto.cotizacion ?? null,
       ]
     );
 
@@ -309,6 +333,8 @@ const SELECT_FIJO = `
     o.nombre AS origen,
     f.descripcion,
     f.monto,
+    f.monto_usd,
+    f.cotizacion,
     f.categoria_id,
     c.nombre AS categoria,
     f.dia,
@@ -319,6 +345,14 @@ const SELECT_FIJO = `
   LEFT JOIN categorias c
     ON c.id = f.categoria_id
 `;
+
+const aFijo = (fila) => ({
+  ...fila,
+  monto: Number(fila.monto),
+  monto_usd: fila.monto_usd === null ? null : Number(fila.monto_usd),
+  cotizacion:
+    fila.cotizacion === null ? null : Number(fila.cotizacion),
+});
 
 export const obtenerFijos = async (usuarioId) => {
   const { rows } = await pool.query(
@@ -331,10 +365,7 @@ export const obtenerFijos = async (usuarioId) => {
     [usuarioId]
   );
 
-  return rows.map((fila) => ({
-    ...fila,
-    monto: Number(fila.monto),
-  }));
+  return rows.map(aFijo);
 };
 
 // Cambia importe, día o descripción, o lo pausa/reanuda. Al reanudar
@@ -342,7 +373,16 @@ export const obtenerFijos = async (usuarioId) => {
 export const actualizarFijo = async (
   usuarioId,
   id,
-  { descripcion, monto, dia, activo, desdeAnio, desdeMes }
+  {
+    descripcion,
+    monto,
+    dia,
+    activo,
+    desdeAnio,
+    desdeMes,
+    montoUsd = null,
+    cotizacion = null,
+  }
 ) => {
   const { rows } = await pool.query(
     `
@@ -358,7 +398,9 @@ export const actualizarFijo = async (
             WHEN $6::BOOLEAN = TRUE AND activo = FALSE THEN $8
             ELSE desde_mes
           END,
-          activo = COALESCE($6, activo)
+          activo = COALESCE($6, activo),
+          monto_usd = COALESCE($9, monto_usd),
+          cotizacion = COALESCE($10, cotizacion)
       WHERE id = $1
         AND usuario_id = $2
       RETURNING id
@@ -372,6 +414,8 @@ export const actualizarFijo = async (
       activo,
       desdeAnio,
       desdeMes,
+      montoUsd,
+      cotizacion,
     ]
   );
 
@@ -382,7 +426,7 @@ export const actualizarFijo = async (
     [id]
   );
 
-  return { ...fijo, monto: Number(fijo.monto) };
+  return aFijo(fijo);
 };
 
 export const borrarFijo = async (usuarioId, id) => {

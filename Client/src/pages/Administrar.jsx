@@ -551,8 +551,13 @@ const SeccionFijos = ({ fijos, onCambio }) => {
     ejecutar(editando.id, async () => {
       await actualizarGastoFijo(editando.id, {
         descripcion: editando.descripcion,
-        monto: Number(editando.monto),
         dia: Number(editando.dia),
+        ...(editando.enUsd
+          ? {
+              montoUsd: Number(editando.montoUsd),
+              cotizacion: Number(editando.cotizacion),
+            }
+          : { monto: Number(editando.monto) }),
       });
 
       setEditando(null);
@@ -568,7 +573,8 @@ const SeccionFijos = ({ fijos, onCambio }) => {
 
         <p>
           Se cargan solos en cada mes al abrirlo, con el importe del
-          último mes. Para agregar uno, abrí el origen y tocá “Fijo” en
+          último mes (los de dólares, con la cotización del último mes:
+          si la cambiás en el gasto del mes, queda para los siguientes). Para agregar uno, abrí el origen y tocá “Fijo” en
           la fila del gasto (en el celular, tocá la fila primero). Los
           gastos en cuotas no pueden ser fijos. Si lo eliminás deja de
           repetirse, pero los gastos ya cargados quedan.
@@ -618,6 +624,42 @@ const SeccionFijos = ({ fijos, onCambio }) => {
                     />
                   </label>
 
+                  {editando.enUsd ? (
+
+                    <>
+                      <label>
+                        <span>Importe en US$</span>
+
+                        <CampoImporte
+                          className="campo-input"
+                          value={editando.montoUsd}
+                          onChange={(valor) =>
+                            setEditando({
+                              ...editando,
+                              montoUsd: valor,
+                            })
+                          }
+                        />
+                      </label>
+
+                      <label>
+                        <span>Cotización</span>
+
+                        <CampoImporte
+                          className="campo-input"
+                          value={editando.cotizacion}
+                          onChange={(valor) =>
+                            setEditando({
+                              ...editando,
+                              cotizacion: valor,
+                            })
+                          }
+                        />
+                      </label>
+                    </>
+
+                  ) : (
+
                   <label>
                     <span>Importe</span>
 
@@ -632,6 +674,8 @@ const SeccionFijos = ({ fijos, onCambio }) => {
                       }
                     />
                   </label>
+
+                  )}
 
                   <label>
                     <span>Día del mes</span>
@@ -693,7 +737,15 @@ const SeccionFijos = ({ fijos, onCambio }) => {
 
                     <small>
                       {fijo.origen} · día {fijo.dia} ·{" "}
-                      {formatearMonto(fijo.monto)}
+                      {fijo.monto_usd !== null
+                        ? `US$ ${fijo.monto_usd.toLocaleString(
+                            "es-AR",
+                            { minimumFractionDigits: 2 }
+                          )} × ${fijo.cotizacion.toLocaleString(
+                            "es-AR",
+                            { minimumFractionDigits: 2 }
+                          )} = ${formatearMonto(fijo.monto)}`
+                        : formatearMonto(fijo.monto)}
                       {fijo.categoria && ` · ${fijo.categoria}`}
                     </small>
 
@@ -744,6 +796,9 @@ const SeccionFijos = ({ fijos, onCambio }) => {
                                 id: fijo.id,
                                 descripcion: fijo.descripcion,
                                 monto: fijo.monto,
+                                enUsd: fijo.monto_usd !== null,
+                                montoUsd: fijo.monto_usd ?? "",
+                                cotizacion: fijo.cotizacion ?? "",
                                 dia: fijo.dia,
                               });
                             },
@@ -790,7 +845,7 @@ const SeccionFijos = ({ fijos, onCambio }) => {
 };
 
 // Gastos borrados (30 días) y orígenes eliminados, para restaurarlos.
-const SeccionPapelera = ({ onCambio }) => {
+const SeccionPapelera = ({ onCambio, compartida }) => {
   const [papelera, setPapelera] = useState(null);
 
   const [error, setError] = useState("");
@@ -980,6 +1035,9 @@ const SeccionPapelera = ({ onCambio }) => {
                         formatearFecha(gasto.fecha),
                         gasto.cuota_actual &&
                           `Cuota ${gasto.cuota_actual}/${gasto.cuotas_totales}`,
+                        compartida &&
+                          gasto.eliminado_por_nombre &&
+                          `Borrado por ${gasto.eliminado_por_nombre}`,
                       ]
                         .filter(Boolean)
                         .join(" · ")}
@@ -1785,7 +1843,10 @@ const Administrar = () => {
         onCambio={cargar}
       />
 
-      <SeccionPapelera onCambio={cargar} />
+      <SeccionPapelera
+        onCambio={cargar}
+        compartida={(familia?.miembros?.length || 0) > 1}
+      />
 
       <SeccionFamilia
         familia={familia}

@@ -1676,3 +1676,14 @@
 
   color: var(--texto);
 }
+
+/* quién cargó y quién editó el gasto (cuentas compartidas) */
+.gasto-autor {
+  display: block;
+
+  padding: 0 10px;
+
+  color: var(--texto-tenue);
+
+  font-size: 11.5px;
+}
