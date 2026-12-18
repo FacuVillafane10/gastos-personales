@@ -336,6 +336,19 @@ const COLUMNAS = [
   },
 
   {
+    // Gasto fijo en dólares: importe en USD y cotización del último mes
+    // cargado. Cada mes se genera con esa cotización (se puede cambiar
+    // en el gasto del mes y queda para los siguientes).
+    nombre: "gastos_fijos.monto_usd y cotizacion",
+
+    sql: `
+      ALTER TABLE gastos_fijos
+        ADD COLUMN IF NOT EXISTS monto_usd NUMERIC(14,2),
+        ADD COLUMN IF NOT EXISTS cotizacion NUMERIC(14,2);
+    `,
+  },
+
+  {
     // Quién cargó y quién editó por última vez el gasto (persona que
     // inició sesión; en una familia compartida son distintas). Vacío en
     // los gastos anteriores y en los que cargan solos los gastos fijos.

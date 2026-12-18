@@ -30,7 +30,7 @@ Aplicación web para llevar las finanzas personales mes a mes: gastos por tarjet
 - **Importación de resúmenes PDF** de tarjetas (Visa, Mastercard, Naranja X). El PDF se procesa en el navegador con pdf.js; se detectan consumos, cuotas, vencimiento y titulares adicionales, y el total se controla contra el del resumen.
 - **Reglas de importación**: renombran y categorizan automáticamente las descripciones que se repiten, y sugieren la categoría según el historial.
 - **Cuotas**: al cargar una compra en cuotas, las cuotas restantes se generan solas en los meses siguientes.
-- **Gastos fijos**: los gastos marcados como fijos se cargan solos al abrir cada mes.
+- **Gastos fijos**: los gastos marcados como fijos se cargan solos al abrir cada mes. Si el gasto está en dólares, se carga cada mes con la cotización del último mes cargado.
 - **Ingresos y ahorros** en ARS y USD, con depósitos, retiros y compra de dólares.
 - **Ingreso con Google**: no hay contraseñas; la cuenta se crea la primera vez que entrás con Google.
 - **Familias**: el titular invita por mail a otras personas y todos ven y cargan los mismos gastos. Una persona puede estar en varias familias y elige cuál usar en Administrar. Cada familia ve solo sus datos.

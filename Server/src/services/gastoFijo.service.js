@@ -3,6 +3,7 @@ import {
   borrarFijo,
   obtenerFijos,
 } from "../repositories/gastoFijo.repository.js";
+import { calcularMontoEnPesos } from "../utils/dolares.js";
 
 const validarId = (id) => {
   const numero = Number(id);
@@ -54,6 +55,18 @@ export const editarFijo = async (usuarioId, id, datos = {}) => {
     cambios.monto = monto;
   }
 
+  // Fijo en dólares: el servidor calcula los pesos (USD × cotización)
+  if (datos.montoUsd !== undefined || datos.cotizacion !== undefined) {
+    const calculo = calcularMontoEnPesos(
+      datos.montoUsd,
+      datos.cotizacion
+    );
+
+    cambios.monto = calculo.monto;
+    cambios.montoUsd = calculo.montoUsd;
+    cambios.cotizacion = calculo.cotizacion;
+  }
+
   if (datos.dia !== undefined) {
     const dia = Number(datos.dia);
 
@@ -83,6 +96,8 @@ export const editarFijo = async (usuarioId, id, datos = {}) => {
       activo: null,
       desdeAnio: null,
       desdeMes: null,
+      montoUsd: null,
+      cotizacion: null,
       ...cambios,
     }
   );
