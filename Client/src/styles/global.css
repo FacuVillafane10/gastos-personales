@@ -1193,3 +1193,73 @@ a:focus-visible {
 
   color: var(--sobre-acento);
 }
+
+
+/* =========================
+   AVISO: SERVIDOR DESPERTANDO
+   (components/AvisoServidor.jsx)
+========================= */
+
+.aviso-servidor-zona {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  z-index: 110;
+
+  display: flex;
+  justify-content: center;
+
+  padding: 0 16px;
+
+  /* la zona vacía no tapa los clics de abajo */
+  pointer-events: none;
+}
+
+.aviso-servidor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  max-width: 420px;
+  margin: 0;
+  padding: 10px 16px;
+
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio-chico);
+
+  background: var(--superficie-2);
+  color: var(--texto);
+
+  font-size: 14px;
+  font-weight: 600;
+
+  box-shadow: 0 10px 30px var(--sombra-color);
+
+  animation: subir 0.2s ease;
+}
+
+.aviso-servidor-punto {
+  flex: none;
+
+  width: 10px;
+  height: 10px;
+
+  border-radius: 50%;
+
+  background: var(--pendiente);
+
+  animation: latir-servidor 1.2s ease-in-out infinite;
+}
+
+@keyframes latir-servidor {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso-servidor {
+    animation: fundir 0.2s ease both !important;
+  }
+}

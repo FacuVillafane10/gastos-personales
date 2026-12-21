@@ -1,4 +1,15 @@
+import {
+  despertarServidor,
+  seguimientoServidor,
+} from "../utils/servidor";
+
 const API_URL = import.meta.env.VITE_API_URL;
+
+
+// Pedido silencioso al abrir la página para que Render prenda el
+// servidor mientras la persona elige la cuenta (ver utils/servidor.js).
+export const despertarApi = () =>
+  despertarServidor(API_URL);
 
 
 // ===================================
@@ -8,6 +19,20 @@ const API_URL = import.meta.env.VITE_API_URL;
 const apiFetch = async (
   ruta,
   opciones = {}
+) => {
+  // Si tarda más de 5 s se ve el aviso "Despertando el servidor…"
+  const terminar = seguimientoServidor.empezar();
+
+  try {
+    return await pedirALaApi(ruta, opciones);
+  } finally {
+    terminar();
+  }
+};
+
+const pedirALaApi = async (
+  ruta,
+  opciones
 ) => {
   const response = await fetch(
     `${API_URL}${ruta}`,

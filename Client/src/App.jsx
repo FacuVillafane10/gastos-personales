@@ -17,6 +17,7 @@ import Administrar from "./pages/Administrar";
 import Login from "./pages/Login";
 
 import RutaProtegida from "./components/RutaProtegida";
+import AvisoServidor from "./components/AvisoServidor";
 import Inicio from "./pages/Inicio";
 import Privacidad from "./pages/Privacidad";
 
@@ -36,6 +37,8 @@ function App() {
   return (
     <>
     <MarcarActividad />
+
+    <AvisoServidor />
 
     <Routes>
 
