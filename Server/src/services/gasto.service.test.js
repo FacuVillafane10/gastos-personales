@@ -101,3 +101,34 @@ test("categoría y observaciones", () => {
     /1000/
   );
 });
+
+test("gasto en dólares sin importe en pesos: lo calcula el servidor", () => {
+  const g = normalizarGasto({
+    fecha: "2026-12-10",
+    descripcion: "Netflix",
+    montoUsd: 10,
+    cotizacion: 1000,
+  });
+
+  assert.equal(g.monto, 10000);
+});
+
+test("rechaza importes que no entran en la base (NUMERIC 14,2)", () => {
+  assert.equal(normalizarGasto({ ...base, monto: 999999999999.99 }).monto, 999999999999.99);
+  assert.throws(() => normalizarGasto({ ...base, monto: 1e12 }), /demasiado grande/);
+  assert.throws(
+    () => normalizarGasto({ ...base, montoUsd: 1e7, cotizacion: 1e5 }),
+    /demasiado grande/
+  );
+});
+
+test("limita la cantidad de cuotas totales", () => {
+  assert.equal(
+    normalizarGasto({ ...base, cuotaActual: 1, cuotasTotales: 120 }).cuotasTotales,
+    120
+  );
+  assert.throws(
+    () => normalizarGasto({ ...base, cuotaActual: 1, cuotasTotales: 121 }),
+    /no pueden superar 120/
+  );
+});

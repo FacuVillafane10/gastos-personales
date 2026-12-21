@@ -17,6 +17,9 @@ import {
   validarPeriodo,
 } from "./validaciones.js";
 
+// Mismo tope que "cargar cuotas siguientes"
+const MAX_CUOTAS = 120;
+
 const validarOrigenId = (origenId) => {
   const id = Number(origenId);
 
@@ -50,14 +53,9 @@ export const normalizarGasto = (gasto, requiereId = false) => {
     );
   }
 
-  let monto = Number(gasto.monto);
-
-  if (!Number.isFinite(monto) || monto <= 0) {
-    throw new Error("El monto debe ser mayor a cero");
-  }
-
   // Gasto en dólares: el importe en pesos lo calcula el servidor
   // (USD × cotización) y reemplaza al que mande el cliente.
+  let monto;
   let montoUsd = null;
   let cotizacion = null;
 
@@ -66,10 +64,21 @@ export const normalizarGasto = (gasto, requiereId = false) => {
       gasto.montoUsd,
       gasto.cotizacion
     ));
+  } else {
+    monto = Number(gasto.monto);
 
-    if (monto >= 1e12) {
-      throw new Error("El importe en pesos es demasiado grande");
+    if (!Number.isFinite(monto) || monto <= 0) {
+      throw new Error("El monto debe ser mayor a cero");
     }
+  }
+
+  // La columna es NUMERIC(14,2): hasta 999.999.999.999,99
+  if (monto >= 1e12) {
+    throw new Error(
+      montoUsd === null
+        ? "El monto es demasiado grande"
+        : "El importe en pesos es demasiado grande"
+    );
   }
 
   let cuotaActual = null;
@@ -97,6 +106,12 @@ if (tieneCuotaActual || tieneCuotasTotales) {
   ) {
     throw new Error(
       "Las cuotas deben ser números enteros mayores a cero"
+    );
+  }
+
+  if (cuotasTotales > MAX_CUOTAS) {
+    throw new Error(
+      `Las cuotas no pueden superar ${MAX_CUOTAS}`
     );
   }
 
@@ -264,7 +279,7 @@ export const generarCuotasSiguientes = async (
     if (
       !Number.isInteger(cantidadCuotas) ||
       cantidadCuotas <= 0 ||
-      cantidadCuotas > 120
+      cantidadCuotas > MAX_CUOTAS
     ) {
       throw new Error(
         "La cantidad de cuotas a cargar es inválida"

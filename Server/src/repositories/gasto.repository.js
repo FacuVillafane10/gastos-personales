@@ -260,6 +260,7 @@ export const cargarCuotasSiguientes = async (
         FROM origenes_gasto
         WHERE id = $1
           AND usuario_id = $2
+          AND activo = TRUE
       `,
       [origenId, usuarioId]
     );
@@ -433,6 +434,7 @@ export const guardarCambiosGastos = async (
         FROM origenes_gasto
         WHERE id = $1
           AND usuario_id = $2
+          AND activo = TRUE
       `,
       [origenId, usuarioId]
     );
@@ -441,7 +443,9 @@ export const guardarCambiosGastos = async (
       throw new Error("Origen no encontrado");
     }
 
-    // Las categorías deben pertenecer al usuario
+    // Las categorías deben pertenecer al usuario y estar activas. Un
+    // gasto que se edita puede conservar la categoría que ya tenía
+    // aunque se haya eliminado después.
     const categoriaIds = [
       ...new Set(
         [...crear, ...actualizar]
@@ -453,12 +457,32 @@ export const guardarCambiosGastos = async (
     if (categoriaIds.length > 0) {
       const categorias = await client.query(
         `
-          SELECT id
-          FROM categorias
-          WHERE usuario_id = $1
-            AND id = ANY($2::INTEGER[])
+          SELECT c.id
+          FROM categorias c
+          WHERE c.usuario_id = $1
+            AND c.id = ANY($2::INTEGER[])
+            AND (
+              c.activo = TRUE
+              OR c.id = ANY($3::INTEGER[])
+            )
         `,
-        [usuarioId, categoriaIds]
+        [
+          usuarioId,
+          categoriaIds,
+          // categorías que esos gastos ya tienen
+          (
+            await client.query(
+              `
+                SELECT DISTINCT categoria_id
+                FROM gastos
+                WHERE usuario_id = $1
+                  AND id = ANY($2::INTEGER[])
+                  AND categoria_id IS NOT NULL
+              `,
+              [usuarioId, actualizar.map((gasto) => gasto.id)]
+            )
+          ).rows.map((fila) => fila.categoria_id),
+        ]
       );
 
       if (categorias.rowCount !== categoriaIds.length) {
