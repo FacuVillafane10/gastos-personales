@@ -27,7 +27,7 @@ const validarOrigenId = (origenId) => {
   return id;
 };
 
-const normalizarGasto = (gasto, requiereId = false) => {
+export const normalizarGasto = (gasto, requiereId = false) => {
   let id;
 
   if (requiereId) {
