@@ -6,8 +6,13 @@ import { BrowserRouter } from "react-router";
 import "./styles/global.css";
 import App from "./App.jsx";
 import { registrarServiceWorker } from "./utils/instalar";
+import { despertarApi } from "./services/api";
 
 registrarServiceWorker();
+
+// El servidor gratis de Render se duerme: se lo despierta ya, sin
+// esperar al primer pedido de verdad.
+despertarApi();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
