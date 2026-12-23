@@ -3,6 +3,7 @@ import { Router } from "express";
 import {
   loginGoogle,
   logout,
+  logoutTodos,
   me,
 } from "../controllers/auth.controller.js";
 
@@ -37,6 +38,13 @@ router.get(
   "/me",
   requerirAutenticacion,
   me
+);
+
+// Cierra la sesión en todos los dispositivos de quien lo pide.
+router.post(
+  "/logout-todos",
+  requerirAutenticacion,
+  logoutTodos
 );
 
 

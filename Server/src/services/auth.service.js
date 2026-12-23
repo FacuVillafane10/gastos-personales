@@ -125,11 +125,17 @@ export const ingresarConGoogle = async (credencial) => {
   // Si invitaron a este mail a una familia, entra a esa familia.
   await aceptarInvitaciones(usuario.id, email);
 
-  const token = jwt.sign({}, process.env.JWT_SECRET, {
-    subject: String(usuario.id),
-    expiresIn: "30d",
-    algorithm: "HS256",
-  });
+  // sv: versión de sesión. Si después se cierra la sesión en todos los
+  // dispositivos, este token deja de valer (ver utils/sesion.js).
+  const token = jwt.sign(
+    { sv: usuario.sesion_version ?? 0 },
+    process.env.JWT_SECRET,
+    {
+      subject: String(usuario.id),
+      expiresIn: "30d",
+      algorithm: "HS256",
+    }
+  );
 
   return {
     token,

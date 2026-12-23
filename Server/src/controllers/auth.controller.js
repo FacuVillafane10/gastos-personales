@@ -2,6 +2,7 @@ import {
   ingresarConGoogle,
   obtenerUsuarioActual,
 } from "../services/auth.service.js";
+import { cerrarSesionesDe } from "../repositories/usuario.repository.js";
 
 const opcionesCookieBase = {
   httpOnly: true,
@@ -86,6 +87,51 @@ export const logout = (
     message:
       "Sesión cerrada correctamente",
   });
+};
+
+
+// ===================================
+// CERRAR SESIÓN EN TODOS LOS DISPOSITIVOS
+// ===================================
+
+// Invalida todas las sesiones de quien lo pide (incluida la de este
+// dispositivo). Las de los demás miembros de la familia siguen igual.
+export const logoutTodos = async (
+  req,
+  res
+) => {
+  try {
+    const resultado = await cerrarSesionesDe(
+      req.usuario.personaId
+    );
+
+    if (!resultado) {
+      return res.status(401).json({
+        error: "Usuario inválido",
+      });
+    }
+
+    res.clearCookie(
+      "session",
+      opcionesCookieBase
+    );
+
+    res.json({
+      message:
+        "Sesión cerrada en todos los dispositivos",
+    });
+
+  } catch (error) {
+    console.error(
+      "❌ Error al cerrar las sesiones:",
+      error.message
+    );
+
+    res.status(500).json({
+      error:
+        "No se pudo cerrar la sesión en todos los dispositivos",
+    });
+  }
 };
 
 

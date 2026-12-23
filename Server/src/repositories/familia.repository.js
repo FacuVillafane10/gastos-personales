@@ -10,7 +10,8 @@ export const cuentaDeUsuario = async (personaId) => {
         CASE
           WHEN t.id IS NOT NULL THEN t.id
           ELSE u.id
-        END AS cuenta_id
+        END AS cuenta_id,
+        u.sesion_version
       FROM usuarios u
       LEFT JOIN miembros_familia m
         ON m.usuario_id = u.id
@@ -24,7 +25,12 @@ export const cuentaDeUsuario = async (personaId) => {
     [personaId]
   );
 
-  return rows[0] ? { cuentaId: rows[0].cuenta_id } : null;
+  return rows[0]
+    ? {
+        cuentaId: rows[0].cuenta_id,
+        sesionVersion: rows[0].sesion_version,
+      }
+    : null;
 };
 
 // Al ingresar con Google: la persona se suma a todas las familias que

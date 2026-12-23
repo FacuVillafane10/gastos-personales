@@ -423,6 +423,18 @@ const COLUMNAS_USUARIOS = [
         ADD COLUMN IF NOT EXISTS cuenta_activa INTEGER;
     `,
   },
+
+  {
+    // Versión de sesión: va dentro del token al ingresar. "Cerrar
+    // sesión en todos los dispositivos" la sube en 1 y así invalida
+    // todos los tokens anteriores de esa persona (ver utils/sesion.js).
+    nombre: "usuarios.sesion_version",
+
+    sql: `
+      ALTER TABLE usuarios
+        ADD COLUMN IF NOT EXISTS sesion_version INTEGER NOT NULL DEFAULT 0;
+    `,
+  },
 ];
 
 const agregarColumnas = async () => {
