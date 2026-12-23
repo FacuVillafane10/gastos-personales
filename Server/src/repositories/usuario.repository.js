@@ -5,7 +5,8 @@ const COLUMNAS = `
   nombre,
   email,
   activo,
-  google_sub
+  google_sub,
+  sesion_version
 `;
 
 export const buscarUsuarioPorId = async (id) => {
@@ -95,4 +96,21 @@ export const crearUsuarioGoogle = async ({
   );
 
   return rows[0];
+};
+
+// Cierra la sesión de la persona en todos los dispositivos: sube su
+// versión de sesión y todos sus tokens anteriores dejan de valer.
+// Solo afecta a esa persona, no a los demás miembros de su familia.
+export const cerrarSesionesDe = async (id) => {
+  const { rows } = await pool.query(
+    `
+      UPDATE usuarios
+      SET sesion_version = sesion_version + 1
+      WHERE id = $1
+      RETURNING sesion_version
+    `,
+    [id]
+  );
+
+  return rows[0] || null;
 };

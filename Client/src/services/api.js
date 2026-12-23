@@ -143,6 +143,19 @@ export const cerrarSesion =
   };
 
 
+// CERRAR SESIÓN EN TODOS LOS DISPOSITIVOS (incluido este)
+
+export const cerrarSesionEnTodos =
+  async () => {
+    return await apiFetch(
+      "/auth/logout-todos",
+      {
+        method: "POST",
+      }
+    );
+  };
+
+
 // ===================================
 // FAMILIA (cuentas que comparten los gastos)
 // ===================================

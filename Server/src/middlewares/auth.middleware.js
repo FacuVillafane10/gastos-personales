@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 
 import { cuentaDeUsuario } from "../repositories/familia.repository.js";
+import { sesionVigente } from "../utils/sesion.js";
 
 // req.usuario.id es la cuenta cuyos datos se usan: la del titular de
 // la familia (para el titular, su propio id). Todas las consultas de
@@ -26,9 +27,10 @@ export const requerirAutenticacion = async (
   }
 
   let personaId;
+  let payload;
 
   try {
-    const payload = jwt.verify(
+    payload = jwt.verify(
       token,
       process.env.JWT_SECRET,
       {
@@ -70,6 +72,14 @@ export const requerirAutenticacion = async (
   if (!cuenta) {
     return res.status(401).json({
       error: "Sesión inválida",
+    });
+  }
+
+  // Se cerró la sesión en todos los dispositivos después de emitir
+  // este token.
+  if (!sesionVigente(payload, cuenta.sesionVersion)) {
+    return res.status(401).json({
+      error: "Sesión cerrada",
     });
   }
 

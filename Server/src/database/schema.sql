@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   password_hash TEXT NOT NULL,
   activo        BOOLEAN NOT NULL DEFAULT TRUE,
   google_sub    VARCHAR(255) UNIQUE,
+  sesion_version INTEGER NOT NULL DEFAULT 0,
   creado_en     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

@@ -36,6 +36,7 @@ import Suscripciones from "../components/Suscripciones";
 import ElegirGastos from "../components/ElegirGastos";
 import GastoRapido from "../components/GastoRapido";
 import MenuAcciones from "../components/MenuAcciones";
+import CerrarSesionTodos from "../components/CerrarSesionTodos";
 import BarraReparto from "../components/BarraReparto";
 import PiePagina from "../components/PiePagina";
 import { TarjetaInstalar } from "../components/InstalarApp";
@@ -158,6 +159,10 @@ const Dashboard = () => {
   const [cargando, setCargando] = useState(true);
 
   const [error, setError] = useState("");
+
+  // Confirmación de "Cerrar sesión en todos los dispositivos"
+  const [confirmarCerrarTodos, setConfirmarCerrarTodos] =
+    useState(false);
 
   // Modal nuevo origen
   const [modalAbierto, setModalAbierto] =
@@ -850,6 +855,11 @@ const handleCerrarSesion = async () => {
           onClick: handleCerrarSesion,
           peligro: true,
         },
+        {
+          texto: "Salir de todos los dispositivos",
+          onClick: () => setConfirmarCerrarTodos(true),
+          peligro: true,
+        },
       ]}
     />
 
@@ -1471,6 +1481,22 @@ const handleCerrarSesion = async () => {
           />
 
         </>
+      )}
+
+
+      {/* CERRAR SESIÓN EN TODOS LOS DISPOSITIVOS */}
+
+      {confirmarCerrarTodos && (
+        <CerrarSesionTodos
+          onCerrado={() =>
+            navigate("/login", {
+              replace: true,
+            })
+          }
+          onCancelar={() =>
+            setConfirmarCerrarTodos(false)
+          }
+        />
       )}
 
 
