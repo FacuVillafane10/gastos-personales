@@ -23,6 +23,7 @@ import {
   obtenerCotizacionesReferencia,
   obtenerFamiliaGuardada,
 } from "../services/api";
+import { enfocarFila } from "../utils/enfocar";
 import { calcularPesos } from "../utils/moneda";
 
 import {
@@ -996,23 +997,6 @@ const Movimientos = () => {
   // AGREGAR FILA
   // ============================
 
-  // Lleva la pantalla a la fila y deja el cursor en la descripción
-  // (en el celular abre el teclado).
-  const enfocarDescripcion = (gastoId) => {
-    const campo = document.querySelector(
-      `[data-descripcion="${gastoId}"]`
-    );
-
-    if (!campo) return;
-
-    campo.focus({ preventScroll: true });
-
-    campo.scrollIntoView({
-      block: "center",
-      behavior: "smooth",
-    });
-  };
-
   const agregarFila = () => {
     setMensaje("");
     setError("");
@@ -1028,7 +1012,7 @@ const Movimientos = () => {
     if (vacia) {
       flushSync(() => abrirFila(vacia.id));
 
-      enfocarDescripcion(vacia.id);
+      enfocarFila(vacia.id);
 
       return;
     }
@@ -1079,7 +1063,7 @@ const Movimientos = () => {
       abrirFila(nuevaFila.id);
     });
 
-    enfocarDescripcion(nuevaFila.id);
+    enfocarFila(nuevaFila.id);
   };
 
   // ============================
@@ -2312,7 +2296,7 @@ const Movimientos = () => {
                             gasto.descripcion
                           }
                           placeholder="Descripción"
-                          data-descripcion={
+                          data-foco={
                             gasto.id
                           }
                           onBlur={() =>
