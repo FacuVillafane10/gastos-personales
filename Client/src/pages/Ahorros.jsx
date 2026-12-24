@@ -3,6 +3,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 
 import {
   useNavigate,
@@ -17,6 +18,7 @@ import {
   obtenerAhorrosMensuales,
 } from "../services/api";
 
+import { enfocarFila } from "../utils/enfocar";
 import { obtenerFechaSugerida } from "../utils/fechas";
 import { formatearMonto } from "../utils/moneda";
 
@@ -170,28 +172,49 @@ const Ahorros = () => {
   // ============================
 
   const agregarFila = (tipo = "deposito") => {
-    setMovimientos((actuales) => [
-      ...actuales,
-      {
-        id: crypto.randomUUID(),
-        fecha: obtenerFechaSugerida(anio, mes),
-        tipo,
-        // la compra de dólares siempre es en dólares
-        moneda: tipo === "compra_usd" ? "USD" : "ARS",
-        descripcion:
-          tipo === "compra_usd"
-            ? "Compra de dólares"
-            : "",
-        monto: "",
-        montoPesos: "",
-        observaciones: "",
-        esNuevo: true,
-        modificado: true,
-      },
-    ]);
-
     setMensaje("");
     setError("");
+
+    // La compra de dólares ya viene con la descripción escrita
+    const descripcion =
+      tipo === "compra_usd" ? "Compra de dólares" : "";
+
+    // Si ya hay una fila nueva de ese tipo sin completar, se va a esa en
+    // vez de sumar otra.
+    const vacia = movimientos.find(
+      (movimiento) =>
+        movimiento.esNuevo &&
+        movimiento.tipo === tipo &&
+        movimiento.descripcion.trim() === descripcion &&
+        !Number(movimiento.monto) &&
+        !Number(movimiento.montoPesos)
+    );
+
+    if (vacia) {
+      enfocarFila(vacia.id);
+
+      return;
+    }
+
+    const nuevaFila = {
+      id: crypto.randomUUID(),
+      fecha: obtenerFechaSugerida(anio, mes),
+      tipo,
+      // la compra de dólares siempre es en dólares
+      moneda: tipo === "compra_usd" ? "USD" : "ARS",
+      descripcion,
+      monto: "",
+      montoPesos: "",
+      observaciones: "",
+      esNuevo: true,
+      modificado: true,
+    };
+
+    flushSync(() =>
+      setMovimientos((actuales) => [...actuales, nuevaFila])
+    );
+
+    enfocarFila(nuevaFila.id);
   };
 
   const actualizarCampo = (
@@ -700,6 +723,11 @@ const Ahorros = () => {
 
                       <input
                         type="text"
+                        data-foco={
+                          movimiento.tipo === "compra_usd"
+                            ? undefined
+                            : movimiento.id
+                        }
                         value={movimiento.descripcion}
                         placeholder="Ej: Plazo fijo"
                         onChange={(event) =>
@@ -717,6 +745,11 @@ const Ahorros = () => {
 
                       <CampoImporte
                         aria-label="Importe"
+                        data-foco={
+                          movimiento.tipo === "compra_usd"
+                            ? movimiento.id
+                            : undefined
+                        }
                         value={movimiento.monto}
                         placeholder={
                           movimiento.tipo ===

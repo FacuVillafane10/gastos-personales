@@ -3,6 +3,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 
 import {
   useNavigate,
@@ -18,6 +19,7 @@ import {
 } from "../services/api";
 
 import { emparejarPorDescripcion } from "../utils/copiarGastos";
+import { enfocarFila } from "../utils/enfocar";
 import { obtenerFechaSugerida } from "../utils/fechas";
 
 import ConfirmarSalida from "../components/ConfirmarSalida";
@@ -161,21 +163,38 @@ const Ingresos = () => {
   // ============================
 
   const agregarFila = () => {
-    setIngresos((actuales) => [
-      ...actuales,
-      {
-        id: crypto.randomUUID(),
-        fecha: obtenerFechaSugerida(anio, mes),
-        descripcion: "",
-        monto: "",
-        observaciones: "",
-        esNuevo: true,
-        modificado: true,
-      },
-    ]);
-
     setMensaje("");
     setError("");
+
+    // Si ya hay una fila nueva vacía, se va a esa en vez de sumar otra.
+    const vacia = ingresos.find(
+      (ingreso) =>
+        ingreso.esNuevo &&
+        !ingreso.descripcion.trim() &&
+        !Number(ingreso.monto)
+    );
+
+    if (vacia) {
+      enfocarFila(vacia.id);
+
+      return;
+    }
+
+    const nuevaFila = {
+      id: crypto.randomUUID(),
+      fecha: obtenerFechaSugerida(anio, mes),
+      descripcion: "",
+      monto: "",
+      observaciones: "",
+      esNuevo: true,
+      modificado: true,
+    };
+
+    flushSync(() =>
+      setIngresos((actuales) => [...actuales, nuevaFila])
+    );
+
+    enfocarFila(nuevaFila.id);
   };
 
   const actualizarCampo = (
@@ -676,6 +695,7 @@ const Ingresos = () => {
 
                       <input
                         type="text"
+                        data-foco={ingreso.id}
                         value={
                           ingreso.descripcion
                         }
