@@ -1,5 +1,5 @@
 import "../styles/dashboard.css";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   Link,
@@ -10,12 +10,16 @@ import {
 import {
   crearOrigen,
   guardarCambiosGastos,
+  leerMesGuardado,
   obtenerCategorias,
   obtenerEvolucionGastos,
   obtenerGastosMensuales,
   obtenerResumenMensual,
   obtenerSuscripciones,
   obtenerUsuarioActual,
+  precargarAhorros,
+  precargarIngresos,
+  precargarOrigen,
   cerrarSesion,
 } from "../services/api";
 
@@ -77,6 +81,13 @@ const formatearDinero = (valor) => {
     maximumFractionDigits: 0,
   }).format(valor);
 };
+
+// Props para precargar una sección antes del clic (al tocar, el celular
+// también dispara onPointerEnter; onFocus es para el teclado).
+const alAcercarse = (precargar) => ({
+  onPointerEnter: precargar,
+  onFocus: precargar,
+});
 
 const Dashboard = () => {
   const fechaActual = new Date();
@@ -147,16 +158,22 @@ const Dashboard = () => {
     );
   };
 
-  const [resumen, setResumen] = useState(null);
+  // Lo último que se vio de este mes: al volver de otra sección se
+  // muestra desde el primer cuadro (ver cargarResumen).
+  const [inicial] = useState(() => leerMesGuardado(anio, mes));
+
+  const [resumen, setResumen] = useState(inicial.resumen);
 
   // Totales de los últimos 6 meses (gráfico de evolución). Guarda el mes
   // pedido para no mostrar datos de otro mes si se cambió mientras cargaba.
-  const [evolucion, setEvolucion] = useState(null);
+  const [evolucion, setEvolucion] = useState(inicial.evolucion);
 
   // Cobros que se repiten cada mes (se pide después del resumen)
-  const [suscripciones, setSuscripciones] = useState(null);
+  const [suscripciones, setSuscripciones] = useState(
+    inicial.suscripciones
+  );
 
-  const [cargando, setCargando] = useState(true);
+  const [cargando, setCargando] = useState(!inicial.resumen);
 
   const [error, setError] = useState("");
 
@@ -224,64 +241,80 @@ const Dashboard = () => {
   // CARGAR RESUMEN
   // =========================
 
-  // Se pide después del resumen, que es el que carga los gastos fijos del
-  // mes. Si falla, el resto del dashboard se muestra igual.
-  const cargarEvolucion = async () => {
-    try {
-      const data = await obtenerEvolucionGastos(
-        anio,
-        mes
-      );
+  // Número del último pedido: si se cambia de mes mientras carga, la
+  // respuesta del mes anterior se descarta.
+  const pedidoRef = useRef(0);
 
-      setEvolucion(data);
+  // Se piden después del resumen, que es el que carga los gastos fijos
+  // del mes. Si alguno falla, su tarjeta no se muestra y el resto sigue
+  // igual.
+  const cargarComplemento = async (
+    pedir,
+    guardar,
+    pedido,
+    nombre
+  ) => {
+    try {
+      const data = await pedir(anio, mes);
+
+      if (pedido === pedidoRef.current) guardar(data);
     } catch (error) {
       console.error(
-        "No se pudo cargar la evolución de gastos",
+        `No se pudo cargar: ${nombre}`,
         error
       );
 
-      setEvolucion(null);
-    }
-  };
-
-  // Igual que la evolución: se pide después del resumen y, si falla,
-  // la tarjeta no se muestra.
-  const cargarSuscripciones = async () => {
-    try {
-      const data = await obtenerSuscripciones(
-        anio,
-        mes
-      );
-
-      setSuscripciones(data);
-    } catch (error) {
-      console.error(
-        "No se pudieron cargar las suscripciones",
-        error
-      );
-
-      setSuscripciones(null);
+      if (pedido === pedidoRef.current) guardar(null);
     }
   };
 
   const cargarResumen = async () => {
-    try {
-      setCargando(true);
-      setError("");
+    const pedido = ++pedidoRef.current;
 
+    // Si ese mes se vio hace poco, se muestra ya y se actualiza en
+    // cuanto llega la respuesta.
+    const guardado = leerMesGuardado(anio, mes);
+
+    if (guardado.resumen) {
+      setResumen(guardado.resumen);
+      setEvolucion(guardado.evolucion);
+      setSuscripciones(guardado.suscripciones);
+    }
+
+    setCargando(!guardado.resumen);
+    setError("");
+
+    try {
       const data = await obtenerResumenMensual(
         anio,
         mes
       );
 
+      if (pedido !== pedidoRef.current) return;
+
       setResumen(data);
 
-      cargarEvolucion();
-      cargarSuscripciones();
+      cargarComplemento(
+        obtenerEvolucionGastos,
+        setEvolucion,
+        pedido,
+        "evolución de gastos"
+      );
+
+      cargarComplemento(
+        obtenerSuscripciones,
+        setSuscripciones,
+        pedido,
+        "suscripciones"
+      );
     } catch (error) {
-      setError(error.message);
+      if (pedido === pedidoRef.current) {
+        setError(error.message);
+      }
     } finally {
-      setCargando(false);
+      if (pedido === pedidoRef.current) {
+        setCargando(false);
+      }
     }
   };
 
@@ -1123,6 +1156,9 @@ const handleCerrarSesion = async () => {
                             ? "vencimiento-item urgente"
                             : "vencimiento-item"
                         }
+                        {...alAcercarse(() =>
+                          precargarOrigen(origen.id, anio, mes)
+                        )}
                         onClick={() =>
                           navigate(
                             `/origen/${origen.id}?anio=${anio}&mes=${mes}`
@@ -1233,6 +1269,9 @@ const handleCerrarSesion = async () => {
                       type="button"
                       key={origen.id}
                       className="origen-card"
+                      {...alAcercarse(() =>
+                        precargarOrigen(origen.id, anio, mes)
+                      )}
                       onClick={() =>
                         navigate(
                           `/origen/${origen.id}?anio=${anio}&mes=${mes}`
@@ -1318,6 +1357,9 @@ const handleCerrarSesion = async () => {
           <button
             type="button"
             className="origen-card ingresos-card"
+            {...alAcercarse(() =>
+              precargarIngresos(anio, mes)
+            )}
             onClick={() =>
               navigate(
                 `/ingresos?anio=${anio}&mes=${mes}`
@@ -1359,6 +1401,9 @@ const handleCerrarSesion = async () => {
           <button
             type="button"
             className="origen-card ahorros-card"
+            {...alAcercarse(() =>
+              precargarAhorros(anio, mes)
+            )}
             onClick={() =>
               navigate(
                 `/ahorros?anio=${anio}&mes=${mes}`

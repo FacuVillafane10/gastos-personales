@@ -119,42 +119,30 @@ export const generarResumenMensual = async (
     );
   }
 
-  const origenes = await obtenerResumenMensual(
-    usuarioId,
-    anioNumero,
-    mesNumero
-  );
-
-  const origenesFormateados = origenes.map(
-    (origen) => ({
-      ...origen,
-      total: Number(origen.total),
-      pagado: Number(origen.pagado),
-    })
-  );
-
-  const totalGeneral = origenesFormateados.reduce(
-    (acumulador, origen) =>
-      acumulador + origen.total,
-    0
-  );
-
-  const totalIngresos =
-    await obtenerTotalIngresos(
-      usuarioId,
-      anioNumero,
-      mesNumero
-    );
-
   const anterior = sumarMeses(anioNumero, mesNumero, -1);
 
+  // Todas juntas: ninguna depende de otra (solo de los fijos de arriba)
   const [
+    origenes,
+    totalIngresos,
     categorias,
     totalAnterior,
     filasCuotas,
     totalesAhorro,
     filasTarjetas,
   ] = await Promise.all([
+    obtenerResumenMensual(
+      usuarioId,
+      anioNumero,
+      mesNumero
+    ),
+
+    obtenerTotalIngresos(
+      usuarioId,
+      anioNumero,
+      mesNumero
+    ),
+
     obtenerGastosPorCategoria(
       usuarioId,
       anioNumero,
@@ -185,6 +173,20 @@ export const generarResumenMensual = async (
       mesNumero
     ),
   ]);
+
+  const origenesFormateados = origenes.map(
+    (origen) => ({
+      ...origen,
+      total: Number(origen.total),
+      pagado: Number(origen.pagado),
+    })
+  );
+
+  const totalGeneral = origenesFormateados.reduce(
+    (acumulador, origen) =>
+      acumulador + origen.total,
+    0
+  );
 
   return {
     periodo: {

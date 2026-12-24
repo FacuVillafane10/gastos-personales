@@ -150,15 +150,14 @@ export const ingresarConGoogle = async (credencial) => {
 // Quien inició sesión, si es titular de la familia cuyos datos ve y,
 // si no lo es, el nombre del titular de esa familia.
 export const obtenerUsuarioActual = async (usuario) => {
-  const persona = await buscarUsuarioPorId(usuario.personaId);
+  const [persona, titular] = await Promise.all([
+    buscarUsuarioPorId(usuario.personaId),
+    usuario.esTitular ? null : buscarUsuarioPorId(usuario.id),
+  ]);
 
   if (!persona) {
     return null;
   }
-
-  const titular = usuario.esTitular
-    ? null
-    : await buscarUsuarioPorId(usuario.id);
 
   return {
     ...persona,

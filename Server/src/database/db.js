@@ -43,9 +43,26 @@ const configuracion =
       };
 
 
-const pool = new Pool(
-  configuracion
-);
+// Abrir una conexión con Neon lleva varias idas y vueltas (TLS y clave).
+// Por defecto pg las cierra a los 10 s sin uso, y casi cada cambio de
+// sección las volvía a abrir. Se conservan 4 minutos: menos que los 5 que
+// espera Neon para suspender la base (una conexión sin uso no lo impide).
+const INACTIVIDAD_MAXIMA_MS = 4 * 60 * 1000;
+
+const pool = new Pool({
+  ...configuracion,
+  idleTimeoutMillis: INACTIVIDAD_MAXIMA_MS,
+  keepAlive: true,
+});
+
+// Si la base corta una conexión sin uso, el pool la descarta y abre otra.
+// Sin este oyente, ese corte tiraría abajo el servidor.
+pool.on("error", (error) => {
+  console.error(
+    "Se cortó una conexión sin uso con PostgreSQL:",
+    error.message
+  );
+});
 
 
 export default pool;

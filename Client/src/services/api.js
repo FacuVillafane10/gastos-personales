@@ -2,6 +2,11 @@ import {
   despertarServidor,
   seguimientoServidor,
 } from "../utils/servidor";
+import { crearCache } from "../utils/cache";
+import {
+  olvidarSesion,
+  recordarSesion,
+} from "../utils/sesion";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -20,15 +25,51 @@ const apiFetch = async (
   ruta,
   opciones = {}
 ) => {
-  // Si tarda más de 5 s se ve el aviso "Despertando el servidor…"
+  // Si tarda más de 5 s se ve un aviso de demora
   const terminar = seguimientoServidor.empezar();
+
+  const esCambio =
+    (opciones.method || "GET") !== "GET";
+
+  // Se vacía antes y después: lo pedido mientras se guarda también
+  // puede traer datos anteriores al cambio.
+  if (esCambio) cache.vaciar();
 
   try {
     return await pedirALaApi(ruta, opciones);
   } finally {
+    if (esCambio) cache.vaciar();
+
     terminar();
   }
 };
+
+
+// ===================================
+// RESPUESTAS GUARDADAS EN MEMORIA
+// ===================================
+
+const cache = crearCache();
+
+// Datos que casi no cambian: se reutiliza la respuesta unos minutos.
+const apiGuardada = (ruta) =>
+  cache.obtener(ruta, () => apiFetch(ruta));
+
+// Datos que se editan: solo se reutiliza lo que se acaba de pedir, para
+// aprovechar la precarga (ver precargarOrigen).
+const VIGENCIA_PRECARGA_MS = 15 * 1000;
+
+const apiReciente = (ruta) =>
+  cache.obtener(
+    ruta,
+    () => apiFetch(ruta),
+    VIGENCIA_PRECARGA_MS
+  );
+
+// Datos que se piden siempre, pero se guardan para mostrarlos mientras
+// llegan los nuevos (se leen con respuestaGuardada).
+const apiActualizada = (ruta) =>
+  cache.actualizar(ruta, () => apiFetch(ruta));
 
 const pedirALaApi = async (
   ruta,
@@ -70,6 +111,10 @@ const pedirALaApi = async (
     data = await response.json();
   }
 
+  if (response.status === 401) {
+    olvidarSesion();
+  }
+
   // Sesión vencida en una pantalla privada: volver al login.
   // Las rutas /auth/* manejan su propio 401 (login, verificación).
   if (
@@ -107,7 +152,7 @@ const pedirALaApi = async (
 
 export const ingresarConGoogle =
   async (credential) => {
-    return await apiFetch(
+    const data = await apiFetch(
       "/auth/google",
       {
         method: "POST",
@@ -117,6 +162,10 @@ export const ingresarConGoogle =
         }),
       }
     );
+
+    recordarSesion();
+
+    return data;
   };
 
 
@@ -124,9 +173,13 @@ export const ingresarConGoogle =
 
 export const obtenerUsuarioActual =
   async () => {
-    return await apiFetch(
+    const usuario = await apiGuardada(
       "/auth/me"
     );
+
+    recordarSesion();
+
+    return usuario;
   };
 
 
@@ -134,12 +187,16 @@ export const obtenerUsuarioActual =
 
 export const cerrarSesion =
   async () => {
-    return await apiFetch(
+    const data = await apiFetch(
       "/auth/logout",
       {
         method: "POST",
       }
     );
+
+    olvidarSesion();
+
+    return data;
   };
 
 
@@ -147,12 +204,16 @@ export const cerrarSesion =
 
 export const cerrarSesionEnTodos =
   async () => {
-    return await apiFetch(
+    const data = await apiFetch(
       "/auth/logout-todos",
       {
         method: "POST",
       }
     );
+
+    olvidarSesion();
+
+    return data;
   };
 
 
@@ -162,6 +223,10 @@ export const cerrarSesionEnTodos =
 
 export const obtenerFamilia = async () =>
   await apiFetch("/familia");
+
+// La misma, reutilizando la respuesta unos minutos
+export const obtenerFamiliaGuardada = async () =>
+  await apiGuardada("/familia");
 
 export const invitarAFamilia = async (email) =>
   await apiFetch("/familia/invitaciones", {
@@ -194,13 +259,31 @@ export const elegirFamilia = async (cuentaId) =>
 // RESUMEN
 // ===================================
 
+const rutasResumen = (anio, mes) => ({
+  resumen: `/resumen?anio=${anio}&mes=${mes}`,
+  evolucion: `/resumen/evolucion?anio=${anio}&mes=${mes}`,
+  suscripciones: `/resumen/suscripciones?anio=${anio}&mes=${mes}`,
+});
+
+// Lo último que se vio de ese mes (null en lo que no se tenga), para
+// mostrarlo al instante mientras se actualiza.
+export const leerMesGuardado = (anio, mes) => {
+  const rutas = rutasResumen(anio, mes);
+
+  return {
+    resumen: cache.leer(rutas.resumen),
+    evolucion: cache.leer(rutas.evolucion),
+    suscripciones: cache.leer(rutas.suscripciones),
+  };
+};
+
 export const obtenerResumenMensual =
   async (
     anio,
     mes
   ) => {
-    return await apiFetch(
-      `/resumen?anio=${anio}&mes=${mes}`
+    return await apiActualizada(
+      rutasResumen(anio, mes).resumen
     );
   };
 
@@ -212,8 +295,8 @@ export const obtenerEvolucionGastos =
     anio,
     mes
   ) => {
-    return await apiFetch(
-      `/resumen/evolucion?anio=${anio}&mes=${mes}`
+    return await apiActualizada(
+      rutasResumen(anio, mes).evolucion
     );
   };
 
@@ -225,8 +308,8 @@ export const obtenerSuscripciones =
     anio,
     mes
   ) => {
-    return await apiFetch(
-      `/resumen/suscripciones?anio=${anio}&mes=${mes}`
+    return await apiActualizada(
+      rutasResumen(anio, mes).suscripciones
     );
   };
 
@@ -263,7 +346,7 @@ export const obtenerOrigen =
   async (
     id
   ) => {
-    return await apiFetch(
+    return await apiGuardada(
       `/origenes/${id}`
     );
   };
@@ -331,7 +414,7 @@ export const obtenerGastosMensuales =
     anio,
     mes
   ) => {
-    return await apiFetch(
+    return await apiReciente(
       `/gastos?origenId=${origenId}&anio=${anio}&mes=${mes}`
     );
   };
@@ -341,7 +424,7 @@ export const obtenerGastosMensuales =
 
 export const obtenerVencimiento =
   async (origenId, anio, mes) => {
-    const { fecha } = await apiFetch(
+    const { fecha } = await apiReciente(
       `/gastos/vencimiento?origenId=${origenId}&anio=${anio}&mes=${mes}`
     );
 
@@ -449,7 +532,7 @@ export const eliminarGastoFijo = async (id) =>
 // { "super mami": 3, ... }
 
 export const obtenerCategoriasSugeridas = async () =>
-  await apiFetch("/gastos/categorias-sugeridas");
+  await apiGuardada("/gastos/categorias-sugeridas");
 
 
 // OBTENER CATEGORÍAS
@@ -460,6 +543,11 @@ export const obtenerCategorias =
       "/categorias"
     );
   };
+
+// Las mismas, reutilizando la respuesta unos minutos (Administrar usa la
+// de arriba para mostrar siempre lo último).
+export const obtenerCategoriasGuardadas = async () =>
+  await apiGuardada("/categorias");
 
 
 // CREAR CATEGORÍA
@@ -544,7 +632,7 @@ export const obtenerIngresosMensuales =
     anio,
     mes
   ) => {
-    return await apiFetch(
+    return await apiReciente(
       `/ingresos?anio=${anio}&mes=${mes}`
     );
   };
@@ -581,7 +669,7 @@ export const obtenerAhorrosMensuales =
     anio,
     mes
   ) => {
-    return await apiFetch(
+    return await apiReciente(
       `/ahorros?anio=${anio}&mes=${mes}`
     );
   };
@@ -612,7 +700,7 @@ export const guardarCambiosAhorros =
 
 // Última cotización usada en un gasto en dólares ({ cotizacion })
 export const obtenerCotizacionSugerida = async () =>
-  await apiFetch("/gastos/cotizacion");
+  await apiGuardada("/gastos/cotizacion");
 
 export const obtenerPapelera = async () =>
   await apiFetch("/papelera");
@@ -630,9 +718,38 @@ export const restaurarOrigenPapelera = async (id) =>
 // Cotizaciones de referencia del dólar: { referencias: [{ casa, nombre,
 // venta }] } (oficial, MEP y tarjeta)
 export const obtenerCotizacionesReferencia = async () =>
-  await apiFetch("/gastos/cotizacion/referencia");
+  await apiGuardada("/gastos/cotizacion/referencia");
 
 export const restaurarCategoriaPapelera = async (id) =>
   await apiFetch(`/papelera/categorias/${id}/restaurar`, {
     method: "POST",
   });
+
+
+// ===================================
+// PRECARGA
+// ===================================
+
+// Se piden los datos de una sección al apoyar el dedo o el mouse en su
+// tarjeta, un instante antes del clic. Si falla no pasa nada: la sección
+// los vuelve a pedir y muestra el error.
+
+const enSilencio = (pedidos) => {
+  Promise.allSettled(pedidos);
+};
+
+export const precargarOrigen = (id, anio, mes) =>
+  enSilencio([
+    obtenerOrigen(id),
+    obtenerGastosMensuales(id, anio, mes),
+    obtenerVencimiento(id, anio, mes),
+    obtenerCategoriasGuardadas(),
+    obtenerCategoriasSugeridas(),
+    obtenerCotizacionSugerida(),
+  ]);
+
+export const precargarIngresos = (anio, mes) =>
+  enSilencio([obtenerIngresosMensuales(anio, mes)]);
+
+export const precargarAhorros = (anio, mes) =>
+  enSilencio([obtenerAhorrosMensuales(anio, mes)]);

@@ -22,9 +22,6 @@ import { ejecutarMigraciones } from "./database/migraciones.js";
 import {
   requerirAutenticacion,
 } from "./middlewares/auth.middleware.js";
-import {
-  limitarAuth,
-} from "./middlewares/limitador.middleware.js";
 
 const app = express();
 
@@ -59,7 +56,7 @@ app.use(cookieParser());
 // RUTAS PÚBLICAS
 // ==============================
 
-app.use("/api/auth", limitarAuth, authRoutes);
+app.use("/api/auth", authRoutes);
 
 
 // ==============================

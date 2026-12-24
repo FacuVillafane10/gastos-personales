@@ -3,8 +3,8 @@ import { useSyncExternalStore } from "react";
 import { seguimientoServidor } from "../utils/servidor";
 
 // Aparece arriba de todo cuando algún pedido a la API tarda más de
-// 5 segundos (casi siempre, el servidor de Render despertándose) y se
-// va solo cuando responde.
+// 5 segundos y se va solo cuando responde. El texto es genérico a
+// propósito: a quien usa la app no le interesa el motivo.
 const AvisoServidor = () => {
   const lento = useSyncExternalStore(
     seguimientoServidor.suscribir,
@@ -23,7 +23,7 @@ const AvisoServidor = () => {
             className="aviso-servidor-punto"
             aria-hidden="true"
           />
-          Despertando el servidor, puede tardar un minuto…
+          Esto puede demorar unos segundos. Aguardá, por favor…
         </p>
       )}
     </div>

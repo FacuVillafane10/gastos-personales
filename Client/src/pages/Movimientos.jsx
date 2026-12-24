@@ -14,14 +14,14 @@ import {
   cargarCuotasSiguientes,
   crearCategoria,
   guardarCambiosGastos,
-  obtenerCategorias,
+  obtenerCategoriasGuardadas,
   obtenerGastosMensuales,
   obtenerOrigen,
   obtenerVencimiento,
   obtenerCategoriasSugeridas,
   obtenerCotizacionSugerida,
   obtenerCotizacionesReferencia,
-  obtenerFamilia,
+  obtenerFamiliaGuardada,
 } from "../services/api";
 import { calcularPesos } from "../utils/moneda";
 
@@ -397,7 +397,7 @@ const Movimientos = () => {
           mes
         ),
 
-        obtenerCategorias(),
+        obtenerCategoriasGuardadas(),
 
         // Si el servidor todavía no tiene la ruta, no se rompe la carga
         obtenerVencimiento(
@@ -413,7 +413,7 @@ const Movimientos = () => {
         obtenerCotizacionSugerida().catch(() => null),
       ]);
 
-      obtenerFamilia()
+      obtenerFamiliaGuardada()
         .then((datos) =>
           setCuentaCompartida(
             (datos?.miembros?.length || 0) > 1

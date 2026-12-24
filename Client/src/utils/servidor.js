@@ -3,8 +3,8 @@
 // puede tardar cerca de un minuto. Acá está lo necesario para:
 // - despertarlo apenas se abre la página (mientras la persona elige
 //   la cuenta de Google), sin mostrar nada;
-// - avisar "Despertando el servidor…" si un pedido tarda más de 5 s,
-//   en vez de que la app parezca trabada.
+// - avisar que hay una demora si un pedido tarda más de 5 s, en vez de
+//   que la app parezca trabada (ver components/AvisoServidor.jsx).
 
 export const DEMORA_AVISO_MS = 5000;
 
