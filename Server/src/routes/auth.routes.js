@@ -10,6 +10,9 @@ import {
 import {
   requerirAutenticacion,
 } from "../middlewares/auth.middleware.js";
+import {
+  limitarAuth,
+} from "../middlewares/limitador.middleware.js";
 
 const router = Router();
 
@@ -19,8 +22,11 @@ const router = Router();
 // ===================================
 
 // Se ingresa solo con Google (también crea la cuenta la primera vez).
+// El límite de intentos va acá y no en todo /auth: "/me" se pide al usar
+// la app y agotarlo sacaba a la persona de su sesión.
 router.post(
   "/google",
+  limitarAuth,
   loginGoogle
 );
 
@@ -43,6 +49,7 @@ router.get(
 // Cierra la sesión en todos los dispositivos de quien lo pide.
 router.post(
   "/logout-todos",
+  limitarAuth,
   requerirAutenticacion,
   logoutTodos
 );

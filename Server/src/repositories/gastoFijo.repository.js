@@ -21,16 +21,16 @@ const SQL_FECHA_DEL_MES = `
   )
 `;
 
-// Carga en el mes los fijos activos que falten (de un origen o de
-// todos). Devuelve cuántos gastos creó.
-export const generarFijosDelMes = async (
-  client,
+// Fijos activos que todavía no se cargaron en el mes (de un origen o de
+// todos). `conexion`: el pool o el cliente de una transacción.
+const buscarFijosPendientes = async (
+  conexion,
   usuarioId,
   anio,
   mes,
-  origenId = null
+  origenId
 ) => {
-  const { rows: fijos } = await client.query(
+  const { rows } = await conexion.query(
     `
       SELECT f.*
       FROM gastos_fijos f
@@ -40,17 +40,43 @@ export const generarFijosDelMes = async (
         AND o.activo = TRUE
       WHERE f.usuario_id = $1
         AND f.activo = TRUE
-        AND f.desde_anio * 12 + f.desde_mes <= $2 * 12 + $3
+        AND f.desde_anio * 12 + f.desde_mes <= $2::INTEGER * 12 + $3::INTEGER
         AND ($4::INTEGER IS NULL OR f.origen_id = $4)
+        AND NOT EXISTS (
+          SELECT 1
+          FROM gastos_fijos_generados gen
+          WHERE gen.gasto_fijo_id = f.id
+            AND gen.anio = $2
+            AND gen.mes = $3
+        )
     `,
     [usuarioId, anio, mes, origenId]
+  );
+
+  return rows;
+};
+
+// Carga en el mes los fijos activos que falten (de un origen o de
+// todos). Devuelve cuántos gastos creó.
+export const generarFijosDelMes = async (
+  client,
+  usuarioId,
+  anio,
+  mes,
+  origenId = null
+) => {
+  const fijos = await buscarFijosPendientes(
+    client,
+    usuarioId,
+    anio,
+    mes,
+    origenId
   );
 
   let creados = 0;
 
   for (const fijo of fijos) {
-    // Si ya se generó este mes (aunque después se haya borrado), no
-    // se vuelve a cargar.
+    // Si otro pedido lo cargó mientras tanto, no se repite.
     const marca = await client.query(
       `
         INSERT INTO gastos_fijos_generados (gasto_fijo_id, anio, mes)
@@ -130,6 +156,18 @@ export const generarFijos = async (
   mes,
   origenId = null
 ) => {
+  // Casi siempre el mes ya está cargado: se resuelve con una sola
+  // consulta, sin abrir una transacción.
+  const pendientes = await buscarFijosPendientes(
+    pool,
+    usuarioId,
+    anio,
+    mes,
+    origenId
+  );
+
+  if (pendientes.length === 0) return 0;
+
   const client = await pool.connect();
 
   try {

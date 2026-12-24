@@ -4,6 +4,16 @@ import { BrowserRouter } from "react-router";
 
 //import "./index.css";
 import "./styles/global.css";
+// Todos los estilos juntos y en este orden: las pantallas se bajan por
+// separado y comparten clases, así ninguna depende de cuál se abrió antes.
+import "./styles/dashboard.css";
+import "./styles/graficos.css";
+import "./styles/movimientos.css";
+import "./styles/ingresos.css";
+import "./styles/ahorros.css";
+import "./styles/administrar.css";
+import "./styles/auth.css";
+import "./styles/inicio.css";
 import App from "./App.jsx";
 import { registrarServiceWorker } from "./utils/instalar";
 import { despertarApi } from "./services/api";
