@@ -4,6 +4,14 @@ import {
   obtenerTotalesAhorro,
 } from "../repositories/ahorro.repository.js";
 
+import { obtenerMetas } from "../repositories/metaAhorro.repository.js";
+
+import {
+  calcularAvanceMeta,
+  mesActualArgentina,
+  primerDiaDelMes,
+} from "../utils/metas.js";
+
 import {
   fechaValida,
   normalizarLote,
@@ -123,6 +131,21 @@ const normalizarAhorro = (
     );
   }
 
+  // Meta a la que va el movimiento (vacía = ninguna)
+  let metaId = null;
+
+  if (
+    ahorro.metaId !== undefined &&
+    ahorro.metaId !== null &&
+    ahorro.metaId !== ""
+  ) {
+    metaId = Number(ahorro.metaId);
+
+    if (!Number.isInteger(metaId) || metaId <= 0) {
+      throw new Error("La meta elegida es inválida");
+    }
+  }
+
   return {
     ...(requiereId && { id }),
     fecha: ahorro.fecha,
@@ -132,6 +155,7 @@ const normalizarAhorro = (
     monto,
     montoPesos,
     observaciones: observaciones || null,
+    metaId,
   };
 };
 
@@ -142,7 +166,9 @@ export const listarAhorrosMensuales = async (
 ) => {
   const periodo = validarPeriodo(anio, mes);
 
-  const [movimientos, totales] =
+  const hoy = mesActualArgentina();
+
+  const [movimientos, totales, metas] =
     await Promise.all([
       obtenerAhorrosMensuales(
         usuarioId,
@@ -155,6 +181,8 @@ export const listarAhorrosMensuales = async (
         periodo.anio,
         periodo.mes
       ),
+
+      obtenerMetas(usuarioId, primerDiaDelMes(hoy)),
     ]);
 
   return {
@@ -170,6 +198,9 @@ export const listarAhorrosMensuales = async (
 
     // Acumulado antes de este mes: la pantalla le suma lo del mes
     acumuladoAnterior: totales.anterior,
+
+    // Metas con su avance (no dependen del mes que se está viendo)
+    metas: metas.map((meta) => calcularAvanceMeta(meta, hoy)),
   };
 };
 

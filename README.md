@@ -31,7 +31,7 @@ Aplicación web para llevar las finanzas personales mes a mes: gastos por tarjet
 - **Reglas de importación**: renombran y categorizan automáticamente las descripciones que se repiten, y sugieren la categoría según el historial.
 - **Cuotas**: al cargar una compra en cuotas, las cuotas restantes se generan solas en los meses siguientes.
 - **Gastos fijos**: los gastos marcados como fijos se cargan solos al abrir cada mes. Si el gasto está en dólares, se carga cada mes con la cotización del último mes cargado.
-- **Ingresos y ahorros** en ARS y USD, con depósitos, retiros y compra de dólares.
+- **Ingresos y ahorros** en ARS y USD, con depósitos, retiros y compra de dólares, y **metas de ahorro** (objetivo con monto y mes, barra de avance y cuánto guardar por mes para llegar).
 - **Ingreso con Google**: no hay contraseñas; la cuenta se crea la primera vez que entrás con Google.
 - **Familias**: el titular invita por mail a otras personas y todos ven y cargan los mismos gastos. Una persona puede estar en varias familias y elige cuál usar en Administrar. Cada familia ve solo sus datos.
 - **Diseño adaptable**: en el celular las tablas pasan a tarjetas y la barra de guardado queda fija. Modo claro por defecto y oscuro automático según el dispositivo.
@@ -76,7 +76,7 @@ createdb gastos_personales
 psql -d gastos_personales -f Server/src/database/schema.sql
 ```
 
-Las tablas más nuevas (vencimientos, gastos fijos, reglas, ahorros) las crea el servidor al arrancar.
+Las tablas más nuevas (vencimientos, gastos fijos, reglas, ahorros, metas de ahorro) las crea el servidor al arrancar.
 
 **2. Backend**
 
