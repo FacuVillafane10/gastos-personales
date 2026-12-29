@@ -694,6 +694,26 @@ export const guardarCambiosAhorros =
   };
 
 
+// METAS DE AHORRO (el avance viene con obtenerAhorrosMensuales)
+
+const enviarMeta = (ruta, method, meta) =>
+  apiFetch(ruta, {
+    method,
+    body: JSON.stringify(meta),
+  });
+
+export const crearMetaAhorro = async (meta) =>
+  await enviarMeta("/ahorros/metas", "POST", meta);
+
+export const actualizarMetaAhorro = async (id, meta) =>
+  await enviarMeta(`/ahorros/metas/${id}`, "PUT", meta);
+
+export const eliminarMetaAhorro = async (id) =>
+  await apiFetch(`/ahorros/metas/${id}`, {
+    method: "DELETE",
+  });
+
+
 // ===================================
 // COTIZACIÓN Y PAPELERA
 // ===================================

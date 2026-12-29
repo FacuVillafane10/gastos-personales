@@ -133,7 +133,8 @@
   }
 
   /* en la grilla de gastos la 7.ª celda es el tilde de pagado;
-     acá es "Observaciones" y el botón eliminar es la 8.ª */
+     acá es "Observaciones". Después va "Meta" (si hay metas) y el
+     botón eliminar, que puede ser la 8.ª o la 9.ª */
   .tabla-gastos.tabla-ahorros td:nth-child(7) {
     position: static;
 
@@ -141,10 +142,20 @@
     grid-column: 1 / -1;
   }
 
-  .tabla-gastos.tabla-ahorros td:nth-child(8) {
+  .tabla-gastos.tabla-ahorros td.celda-meta {
+    position: static;
+
+    display: block;
+    order: 8;
+    grid-column: 1 / -1;
+  }
+
+  .tabla-gastos.tabla-ahorros td.celda-eliminar {
     position: absolute;
     top: 8px;
     right: 8px;
+
+    display: flex;
   }
 
   .tabla-ahorros td:nth-child(2) select {
@@ -173,5 +184,222 @@
 @media (min-width: 701px) {
   .tabla-ahorros td:nth-child(3) select {
     min-width: 84px;
+  }
+}
+
+/* "Sin meta" se ve como texto de ejemplo, no como dato cargado */
+.tabla-ahorros select.sin-meta {
+  color: var(--texto-tenue);
+}
+
+@media (min-width: 701px) {
+  .tabla-ahorros td.celda-meta select {
+    min-width: 130px;
+  }
+}
+
+
+/* =========================
+   METAS DE AHORRO
+========================= */
+
+.metas-ahorro {
+  margin-bottom: 24px;
+}
+
+.metas-ahorro .grilla-header {
+  margin-bottom: 12px;
+}
+
+.metas-vacio,
+.metas-ayuda {
+  margin: 0;
+
+  color: var(--texto-suave);
+
+  font-size: 14px;
+}
+
+.metas-ayuda {
+  margin-top: 10px;
+}
+
+.metas-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.meta-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  padding: 16px 18px;
+
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+
+  background: var(--superficie);
+}
+
+.meta-encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.meta-titulo {
+  min-width: 0;
+}
+
+.meta-titulo h3 {
+  margin: 0;
+
+  overflow-wrap: anywhere;
+
+  font-size: 17px;
+}
+
+.meta-detalle {
+  color: var(--texto-suave);
+
+  font-size: 13px;
+}
+
+.meta-acciones {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.boton-meta {
+  padding: 6px 10px;
+
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+
+  background: transparent;
+  color: var(--texto-suave);
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.boton-meta:hover {
+  border-color: var(--borde-fuerte);
+
+  color: var(--texto);
+}
+
+.meta-barra {
+  height: 10px;
+  margin-top: 6px;
+
+  overflow: hidden;
+
+  border-radius: 999px;
+
+  background: var(--superficie-2);
+}
+
+.meta-barra span {
+  display: block;
+
+  height: 100%;
+
+  border-radius: inherit;
+
+  background: var(--ahorro);
+
+  transition: width 0.6s ease;
+}
+
+.meta-cumplida .meta-barra span {
+  background: var(--verde);
+}
+
+.meta-montos {
+  margin: 2px 0 0;
+
+  color: var(--texto-suave);
+
+  font-size: 14px;
+}
+
+.meta-montos strong {
+  color: var(--texto);
+
+  font-size: 16px;
+}
+
+.meta-principal {
+  margin: 4px 0 0;
+
+  color: var(--ahorro);
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.meta-cumplida .meta-principal {
+  color: var(--verde);
+}
+
+.meta-vencida .meta-principal {
+  color: var(--texto);
+}
+
+.meta-secundaria {
+  margin: 0;
+
+  color: var(--texto-suave);
+
+  font-size: 14px;
+}
+
+/* formulario de la meta */
+.form-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-meta .modal-header,
+.form-meta .modal-acciones {
+  margin: 0;
+}
+
+.form-meta .campo-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  margin: 0;
+}
+
+.form-meta .modal-ayuda,
+.form-meta .modal-error {
+  margin: -6px 0 0;
+}
+
+.form-meta-fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meta-barra span {
+    transition: none;
   }
 }
