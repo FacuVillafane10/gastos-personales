@@ -64,6 +64,8 @@ test("armarCopia incluye todas las tablas, aunque estén vacías", () => {
   assert.equal(copia.totales.gastos, 1);
   assert.equal(copia.totales.ingresos, 1);
   assert.equal(copia.totales.ahorros, 0);
+  assert.equal(copia.totales.metasAhorro, 0);
+  assert.deepEqual(copia.datos.metasAhorro, []);
   assert.deepEqual(copia.datos.ahorros, []);
 
   assert.deepEqual(copia.periodoGastos, {

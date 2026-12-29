@@ -22,12 +22,18 @@ test("nombreMes pasa AAAA-MM a texto", () => {
 test("textoCopiaBajada resume lo que bajó", () => {
   const texto = textoCopiaBajada({
     periodoGastos: { desde: "2025-11", hasta: "2026-12" },
-    totales: { gastos: 1234, ingresos: 1, ahorros: 2, gastosFijos: 0 },
+    totales: {
+      gastos: 1234,
+      ingresos: 1,
+      ahorros: 2,
+      metasAhorro: 1,
+      gastosFijos: 0,
+    },
   });
 
   assert.match(texto, /1\.234 gastos de noviembre 2025 a diciembre 2026/);
   assert.match(texto, /1 ingreso,/);
-  assert.match(texto, /2 movimientos de ahorro/);
+  assert.match(texto, /2 movimientos de ahorro, 1 meta de ahorro/);
   assert.equal(texto.includes("gasto fijo"), false);
 });
 

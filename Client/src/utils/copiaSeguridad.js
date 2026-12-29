@@ -45,6 +45,8 @@ export const textoCopiaBajada = (copia) => {
       cantidad(totales.ingresos, "ingreso", "ingresos"),
     totales.ahorros &&
       cantidad(totales.ahorros, "movimiento de ahorro", "movimientos de ahorro"),
+    totales.metasAhorro &&
+      cantidad(totales.metasAhorro, "meta de ahorro", "metas de ahorro"),
     totales.gastosFijos &&
       cantidad(totales.gastosFijos, "gasto fijo", "gastos fijos"),
   ].filter(Boolean);

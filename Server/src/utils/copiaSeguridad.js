@@ -28,6 +28,8 @@ export const TABLAS_COPIA = [
   ["vencimientos", "vencimientos"],
   ["reglas", "reglas_descripcion"],
   ["ingresos", "ingresos"],
+  // Antes que ahorros: cada movimiento puede apuntar a una meta (meta_id).
+  ["metasAhorro", "metas_ahorro"],
   ["ahorros", "ahorros"],
   ["papelera", "papelera_gastos"],
 ];
