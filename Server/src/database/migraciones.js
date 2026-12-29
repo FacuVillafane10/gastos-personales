@@ -181,6 +181,34 @@ const TABLAS = [
   },
 
   {
+    // Metas de ahorro: un objetivo ("Vacaciones, $ 2.000.000 para julio")
+    // en pesos o dólares. El avance es lo que ya tenía al crearla
+    // (monto_inicial) más los movimientos de ahorro asignados a la meta
+    // (ahorros.meta_id). fecha_objetivo es el día 1 del mes elegido
+    // (vacía = sin fecha).
+    nombre: "metas_ahorro",
+
+    sql: (conClaveForanea) => `
+      CREATE TABLE IF NOT EXISTS metas_ahorro (
+        id             SERIAL PRIMARY KEY,
+        usuario_id     INTEGER NOT NULL ${claveUsuario(conClaveForanea)},
+        nombre         VARCHAR(100) NOT NULL,
+        moneda         CHAR(3) NOT NULL
+          CHECK (moneda IN ('ARS', 'USD')),
+        monto_objetivo NUMERIC(14,2) NOT NULL CHECK (monto_objetivo > 0),
+        monto_inicial  NUMERIC(14,2) NOT NULL DEFAULT 0
+          CHECK (monto_inicial >= 0),
+        fecha_objetivo DATE,
+        creado_en      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        actualizado_en TIMESTAMP
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_metas_ahorro_usuario
+        ON metas_ahorro(usuario_id);
+    `,
+  },
+
+  {
     // Familias: los datos (gastos, orígenes, ingresos...) siguen
     // guardados con el usuario_id del titular; cada miembro ve y edita
     // los del titular. Quien no está en esta tabla es titular de su
@@ -392,6 +420,21 @@ const COLUMNAS = [
       ALTER TABLE gastos
         ADD COLUMN IF NOT EXISTS gasto_fijo_id INTEGER
         REFERENCES gastos_fijos(id) ON DELETE SET NULL;
+    `,
+  },
+
+  {
+    // Meta a la que va un movimiento de ahorro (vacía = sin meta). Si
+    // se borra la meta, el movimiento queda y pierde la asignación.
+    nombre: "ahorros.meta_id",
+
+    sql: `
+      ALTER TABLE ahorros
+        ADD COLUMN IF NOT EXISTS meta_id INTEGER
+        REFERENCES metas_ahorro(id) ON DELETE SET NULL;
+
+      CREATE INDEX IF NOT EXISTS idx_ahorros_meta
+        ON ahorros(meta_id);
     `,
   },
 ];

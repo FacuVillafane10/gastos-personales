@@ -25,6 +25,7 @@ import { formatearMonto } from "../utils/moneda";
 import ConfirmarSalida from "../components/ConfirmarSalida";
 import CampoImporte from "../components/CampoImporte";
 import MontoAnimado from "../components/MontoAnimado";
+import MetasAhorro from "../components/MetasAhorro";
 import { useAvisoAlCerrar } from "../hooks/useAvisoAlCerrar";
 
 const nombresMeses = [
@@ -102,6 +103,8 @@ const Ahorros = () => {
 
   const [eliminados, setEliminados] = useState([]);
 
+  const [metas, setMetas] = useState([]);
+
   const [cargando, setCargando] = useState(true);
 
   const [guardando, setGuardando] = useState(false);
@@ -142,6 +145,8 @@ const Ahorros = () => {
           observaciones:
             movimiento.observaciones || "",
 
+          metaId: movimiento.meta_id ?? "",
+
           esNuevo: false,
 
           modificado: false,
@@ -155,6 +160,8 @@ const Ahorros = () => {
         }
       );
 
+      setMetas(data.metas || []);
+
       setEliminados([]);
     } catch (error) {
       setError(error.message);
@@ -162,6 +169,31 @@ const Ahorros = () => {
       setCargando(false);
     }
   }, [anio, mes]);
+
+  // Después de crear, editar o borrar una meta: solo se actualizan las
+  // metas, así no se pierde lo que se está editando en la grilla.
+  const recargarMetas = async () => {
+    const data = await obtenerAhorrosMensuales(anio, mes);
+
+    const nuevas = data.metas || [];
+
+    setMetas(nuevas);
+
+    // Una meta borrada ya no se puede elegir
+    const ids = new Set(nuevas.map((meta) => meta.id));
+
+    setMovimientos((actuales) =>
+      actuales.map((movimiento) =>
+        movimiento.metaId && !ids.has(Number(movimiento.metaId))
+          ? { ...movimiento, metaId: "" }
+          : movimiento
+      )
+    );
+  };
+
+  // Metas de la moneda del movimiento (una meta en pesos no suma dólares)
+  const metasDeMoneda = (moneda) =>
+    metas.filter((meta) => meta.moneda === moneda);
 
   useEffect(() => {
     cargarDatos();
@@ -206,6 +238,7 @@ const Ahorros = () => {
       monto: "",
       montoPesos: "",
       observaciones: "",
+      metaId: "",
       esNuevo: true,
       modificado: true,
     };
@@ -240,6 +273,16 @@ const Ahorros = () => {
           } else {
             actualizado.montoPesos = "";
           }
+        }
+
+        // Si cambió la moneda, la meta elegida tiene que ser de esa
+        // moneda: si no, se saca.
+        const meta = metas.find(
+          (item) => item.id === Number(actualizado.metaId)
+        );
+
+        if (meta && meta.moneda !== actualizado.moneda) {
+          actualizado.metaId = "";
         }
 
         return actualizado;
@@ -318,6 +361,10 @@ const Ahorros = () => {
         ? Number(movimiento.montoPesos)
         : null,
     observaciones: movimiento.observaciones,
+    metaId:
+      movimiento.metaId === ""
+        ? null
+        : Number(movimiento.metaId),
   });
 
   const guardarCambios = async () => {
@@ -542,6 +589,12 @@ const Ahorros = () => {
       </section>
 
 
+      <MetasAhorro
+        metas={metas}
+        onCambio={recargarMetas}
+      />
+
+
       <section className="grilla-container">
 
         <div className="grilla-header">
@@ -616,6 +669,7 @@ const Ahorros = () => {
                   <th>Importe</th>
                   <th>Pesos pagados</th>
                   <th>Observaciones</th>
+                  {metas.length > 0 && <th>Meta</th>}
                   <th />
                 </tr>
 
@@ -821,7 +875,48 @@ const Ahorros = () => {
 
                     </td>
 
-                    <td>
+                    {metas.length > 0 && (
+
+                      <td
+                        data-label="Meta"
+                        className="celda-meta"
+                      >
+
+                        <select
+                          value={movimiento.metaId}
+                          className={
+                            movimiento.metaId === ""
+                              ? "sin-meta"
+                              : undefined
+                          }
+                          onChange={(event) =>
+                            actualizarCampo(
+                              movimiento.id,
+                              "metaId",
+                              event.target.value
+                            )
+                          }
+                        >
+                          <option value="">
+                            Sin meta
+                          </option>
+                          {metasDeMoneda(
+                            movimiento.moneda
+                          ).map((meta) => (
+                            <option
+                              key={meta.id}
+                              value={meta.id}
+                            >
+                              {meta.nombre}
+                            </option>
+                          ))}
+                        </select>
+
+                      </td>
+
+                    )}
+
+                    <td className="celda-eliminar">
 
                       <button
                         type="button"

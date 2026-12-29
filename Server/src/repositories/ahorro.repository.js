@@ -8,7 +8,8 @@ const COLUMNAS = `
   descripcion,
   monto,
   monto_pesos,
-  observaciones
+  observaciones,
+  meta_id
 `;
 
 export const obtenerAhorrosMensuales = async (
@@ -102,6 +103,53 @@ export const obtenerTotalesAhorro = async (
   return totales;
 };
 
+// Cada movimiento con meta tiene que ir a una meta de la cuenta y de su
+// misma moneda.
+const validarMetas = async (client, usuarioId, movimientos) => {
+  const conMeta = movimientos.filter(
+    (movimiento) => movimiento.metaId !== null
+  );
+
+  if (conMeta.length === 0) return;
+
+  const { rows } = await client.query(
+    `
+      SELECT id, moneda
+      FROM metas_ahorro
+      WHERE usuario_id = $1
+        AND id = ANY($2::INTEGER[])
+    `,
+    [
+      usuarioId,
+      [...new Set(conMeta.map((movimiento) => movimiento.metaId))],
+    ]
+  );
+
+  const monedas = new Map(
+    rows.map((meta) => [meta.id, meta.moneda.trim()])
+  );
+
+  for (const movimiento of conMeta) {
+    const moneda = monedas.get(movimiento.metaId);
+
+    if (!moneda) {
+      throw new Error(
+        "Una de las metas elegidas ya no existe. Volvé a cargar la pantalla."
+      );
+    }
+
+    if (moneda !== movimiento.moneda) {
+      throw new Error(
+        `"${movimiento.descripcion}" está en ${
+          movimiento.moneda === "USD" ? "dólares" : "pesos"
+        } y la meta elegida en ${
+          moneda === "USD" ? "dólares" : "pesos"
+        }`
+      );
+    }
+  }
+};
+
 export const guardarCambiosAhorros = async (
   usuarioId,
   cambios
@@ -117,6 +165,11 @@ export const guardarCambiosAhorros = async (
   try {
     await client.query("BEGIN");
 
+    await validarMetas(client, usuarioId, [
+      ...crear,
+      ...actualizar,
+    ]);
+
     const creados = [];
     const actualizados = [];
 
@@ -131,9 +184,10 @@ export const guardarCambiosAhorros = async (
             descripcion,
             monto,
             monto_pesos,
-            observaciones
+            observaciones,
+            meta_id
           )
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
           RETURNING ${COLUMNAS}
         `,
         [
@@ -145,6 +199,7 @@ export const guardarCambiosAhorros = async (
           ahorro.monto,
           ahorro.montoPesos,
           ahorro.observaciones,
+          ahorro.metaId,
         ]
       );
 
@@ -163,9 +218,10 @@ export const guardarCambiosAhorros = async (
             monto = $5,
             monto_pesos = $6,
             observaciones = $7,
+            meta_id = $8,
             actualizado_en = CURRENT_TIMESTAMP
-          WHERE id = $8
-            AND usuario_id = $9
+          WHERE id = $9
+            AND usuario_id = $10
           RETURNING ${COLUMNAS}
         `,
         [
@@ -176,6 +232,7 @@ export const guardarCambiosAhorros = async (
           ahorro.monto,
           ahorro.montoPesos,
           ahorro.observaciones,
+          ahorro.metaId,
           ahorro.id,
           usuarioId,
         ]
