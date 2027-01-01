@@ -105,6 +105,20 @@ cp src/.env.example .env   # VITE_API_URL=http://localhost:3000/api y VITE_GOOGL
 npm run dev                 # http://localhost:5173
 ```
 
+**4. Pruebas**
+
+```bash
+cd Server
+npm test
+```
+
+Las pruebas de aislamiento de datos (`Server/src/pruebas`) confirman que ninguna cuenta ni familia ve ni cambia datos de otra. Usan una base PostgreSQL local y descartable, que borran y vuelven a crear: solo corren si está `PRUEBA_DATABASE_URL`, que tiene que apuntar a `localhost` y a una base con "prueba" o "test" en el nombre. En el CI las corre una base de GitHub Actions; en tu compu:
+
+```bash
+createdb gastos_prueba
+PRUEBA_DATABASE_URL=postgresql://usuario:clave@localhost:5432/gastos_prueba npm test
+```
+
 ## Autor
 
 **Facundo Villafañe**, Córdoba, Argentina. [GitHub](https://github.com/FacuVillafane10)
