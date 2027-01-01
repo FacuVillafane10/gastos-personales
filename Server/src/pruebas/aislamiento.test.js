@@ -185,6 +185,7 @@ describe(
       "/api/gastos-fijos",
       "/api/papelera",
       "/api/familia",
+      "/api/copia-seguridad",
     ];
 
     // Pedidos que intentan cambiar datos de la víctima. debeFallar: la
@@ -609,6 +610,33 @@ describe(
           assert.equal(estado, 401, `GET ${ruta} dio ${estado}`);
           assert.ok(!texto.includes(ana.marca));
         }
+      }
+    });
+
+    test("La copia de seguridad trae solo la cuenta que se está usando, sin emails", async () => {
+      const { ana, marcos, beto } = personas;
+
+      const deMarcos = await pedir(marcos, "GET", "/api/copia-seguridad");
+
+      assert.equal(deMarcos.estado, 200);
+      assert.equal(deMarcos.datos.cuenta.id, ana.id);
+      assert.ok(deMarcos.datos.totales.gastos > 0);
+      assert.ok(deMarcos.datos.totales.metasAhorro > 0);
+      assert.ok(deMarcos.texto.includes(ana.marca));
+      assert.ok(!deMarcos.texto.includes(marcos.marca));
+      assert.ok(!deMarcos.texto.includes(beto.marca));
+
+      const deBeto = await pedir(beto, "GET", "/api/copia-seguridad");
+
+      assert.equal(deBeto.estado, 200);
+      assert.equal(deBeto.datos.cuenta.id, beto.id);
+      assert.ok(deBeto.texto.includes(beto.marca));
+      assert.ok(!deBeto.texto.includes(ana.marca));
+      assert.ok(!deBeto.texto.includes(marcos.marca));
+
+      for (const persona of Object.values(personas)) {
+        assert.ok(!deMarcos.texto.includes(persona.email));
+        assert.ok(!deBeto.texto.includes(persona.email));
       }
     });
 
