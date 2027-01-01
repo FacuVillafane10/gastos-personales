@@ -221,4 +221,10 @@ const iniciarServidor = async () => {
   }
 };
 
-iniciarServidor();
+// Las pruebas (src/pruebas) importan la app para hacerle pedidos sin
+// abrir el puerto de siempre: ahí esta variable vale "1".
+if (process.env.SIN_INICIAR_SERVIDOR !== "1") {
+  iniciarServidor();
+}
+
+export default app;
