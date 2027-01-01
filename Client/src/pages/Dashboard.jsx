@@ -12,6 +12,7 @@ import {
   guardarCambiosGastos,
   leerMesGuardado,
   obtenerCategorias,
+  obtenerCopiaSeguridad,
   obtenerEvolucionGastos,
   obtenerGastosMensuales,
   obtenerResumenMensual,
@@ -32,6 +33,10 @@ import {
   filasMesCompleto,
   nombreArchivoExcel,
 } from "../utils/exportarExcel";
+import {
+  descargarCopia,
+  textoCopiaBajada,
+} from "../utils/copiaSeguridad";
 
 import ComparativaTarjetas from "../components/ComparativaTarjetas";
 import CuotasPendientes from "../components/CuotasPendientes";
@@ -237,6 +242,10 @@ const Dashboard = () => {
   const [avisoExportar, setAvisoExportar] =
     useState({ texto: "", error: false });
 
+  // Copia de seguridad con todos los datos de la cuenta
+  const [bajandoCopia, setBajandoCopia] =
+    useState(false);
+
   // =========================
   // CARGAR RESUMEN
   // =========================
@@ -375,6 +384,41 @@ const handleCerrarSesion = async () => {
 
     setModalCopia(false);
     setErrorCopia("");
+  };
+
+  // =========================
+  // COPIA DE SEGURIDAD
+  // =========================
+
+  // Baja en un archivo todos los datos de la cuenta que se está viendo
+  // (la propia o la de la familia elegida): todos los meses, orígenes,
+  // categorías, gastos fijos, ingresos y ahorros.
+  const bajarCopiaSeguridad = async () => {
+    try {
+      setBajandoCopia(true);
+      setAvisoExportar({
+        texto: "Preparando la copia de seguridad...",
+        error: false,
+      });
+
+      const copia = await obtenerCopiaSeguridad();
+
+      descargarCopia(copia);
+
+      setAvisoExportar({
+        texto: textoCopiaBajada(copia),
+        error: false,
+      });
+    } catch (error) {
+      setAvisoExportar({
+        texto:
+          error.message ||
+          "No se pudo bajar la copia de seguridad",
+        error: true,
+      });
+    } finally {
+      setBajandoCopia(false);
+    }
   };
 
   // =========================
@@ -882,6 +926,13 @@ const handleCerrarSesion = async () => {
         {
           texto: "👪 Familia",
           to: "/administrar",
+        },
+        {
+          texto: bajandoCopia
+            ? "Preparando la copia..."
+            : "💾 Descargar copia de seguridad",
+          onClick: bajarCopiaSeguridad,
+          disabled: bajandoCopia,
         },
         {
           texto: "Cerrar sesión",

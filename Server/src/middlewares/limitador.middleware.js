@@ -29,3 +29,18 @@ export const limitarInvitaciones = rateLimit({
     "Enviaste muchas invitaciones. Probá de nuevo más tarde."
   ),
 });
+
+// Copia de seguridad: lee todas las tablas de la cuenta, así que se
+// limita por persona que inició sesión para no cargar la base gratis.
+export const limitarCopias = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  keyGenerator: (req) =>
+    `copia-${req.usuario?.personaId ?? req.ip}`,
+  validate: { keyGeneratorIpFallback: false },
+  handler: respuesta(
+    "Bajaste varias copias seguidas. Probá de nuevo en un rato."
+  ),
+});

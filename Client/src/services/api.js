@@ -218,6 +218,15 @@ export const cerrarSesionEnTodos =
 
 
 // ===================================
+// COPIA DE SEGURIDAD (todos los datos de la cuenta)
+// ===================================
+
+// Sin caché: siempre se pide la copia al momento.
+export const obtenerCopiaSeguridad = async () =>
+  await apiFetch("/copia-seguridad");
+
+
+// ===================================
 // FAMILIA (cuentas que comparten los gastos)
 // ===================================
 
