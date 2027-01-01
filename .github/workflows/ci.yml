@@ -11,6 +11,24 @@ jobs:
     defaults:
       run:
         working-directory: Server
+    # Base descartable para las pruebas de aislamiento de datos
+    # (src/pruebas). Nunca se usa la base real.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: gastos_prueba
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PRUEBA_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/gastos_prueba
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
